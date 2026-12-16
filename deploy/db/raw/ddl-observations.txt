@@ -1,0 +1,47 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.observations (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  statement text NOT NULL,
+  confidence real NOT NULL DEFAULT 0.5,
+  evidence jsonb NOT NULL DEFAULT '[]'::jsonb,
+  proof_count integer NOT NULL DEFAULT 1,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  embedding workspace_aadkzyogiuqfw.vector NULL,
+  source_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+  bm25_terms text NULL,
+  entities jsonb NOT NULL DEFAULT '[]'::jsonb,
+  entities_backfilled_at timestamp with time zone NULL,
+  occurred_at timestamp(3) with time zone NULL,
+  CONSTRAINT observations_pkey PRIMARY KEY (id),
+  CONSTRAINT observations_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_bank ON workspace_aadkzyogiuqfw.observations USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_embedding ON workspace_aadkzyogiuqfw.observations USING hnsw (embedding workspace_aadkzyogiuqfw.vector_cosine_ops) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_bm25 ON workspace_aadkzyogiuqfw.observations USING gin (to_tsvector('simple'::regconfig, bm25_terms)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_entities_backfill ON workspace_aadkzyogiuqfw.observations USING btree (id)  TABLESPACE pg_default WHERE (entities_backfilled_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_observations_entities_gin ON workspace_aadkzyogiuqfw.observations USING gin (entities) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_occurred_at ON workspace_aadkzyogiuqfw.observations USING btree (occurred_at) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_observations_bank_created ON workspace_aadkzyogiuqfw.observations USING btree (bank_id, _created_at) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.observations.source_ids IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.observations.evidence IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.observations.entities IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.observations.embedding IS 'AI embedding：由 rds_ai.ai_embed 根据 statement 生成；模型 Doubao-embedding-vision，1024 维。';
+
+
+
+CREATE TRIGGER tg_observations_embedding 
+    BEFORE INSERT OR UPDATE OF statement ON workspace_aadkzyogiuqfw.observations 
+    FOR EACH ROW 
+EXECUTE FUNCTION fn_memory_refresh_embedding() 
+;

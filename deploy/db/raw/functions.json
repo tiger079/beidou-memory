@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "def": "CREATE OR REPLACE FUNCTION workspace_aadkzyogiuqfw.fn_memory_backfill_embed(v_text text)\n RETURNS vector\n LANGUAGE plpgsql\nAS $function$ BEGIN RETURN rds_ai.ai_embed(v_text)::vector; EXCEPTION WHEN OTHERS THEN RETURN NULL; END; $function$\n",
+      "proname": "fn_memory_backfill_embed"
+    },
+    {
+      "def": "CREATE OR REPLACE FUNCTION workspace_aadkzyogiuqfw.fn_memory_embed_input(v_text text, v_occurred_at timestamp with time zone, v_entities jsonb)\n RETURNS text\n LANGUAGE sql\n STABLE\nAS $function$\n  SELECT nullif(\n    trim(concat_ws(' ',\n      to_char(v_occurred_at, 'YYYY-MM-DD'),\n      (SELECT string_agg(elem, ' ')\n       FROM jsonb_array_elements_text(coalesce(v_entities, '[]'::jsonb)) AS elem),\n      v_text\n    )),\n    ''\n  );\n$function$\n",
+      "proname": "fn_memory_embed_input"
+    },
+    {
+      "def": "CREATE OR REPLACE FUNCTION workspace_aadkzyogiuqfw.fn_memory_embed_query(v_text text)\n RETURNS vector\n LANGUAGE plpgsql\nAS $function$ BEGIN RETURN rds_ai.ai_embed(v_text)::vector; EXCEPTION WHEN OTHERS THEN RETURN NULL; END; $function$\n",
+      "proname": "fn_memory_embed_query"
+    },
+    {
+      "def": "CREATE OR REPLACE FUNCTION workspace_aadkzyogiuqfw.fn_memory_refresh_embedding()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE\n  v_text text;\nBEGIN\n  IF TG_TABLE_NAME = 'observations' THEN\n    v_text := nullif(trim(NEW.statement), '');\n  ELSE\n    v_text := nullif(trim(NEW.content), '');\n  END IF;\n\n  v_text := fn_memory_embed_input(v_text, NEW.occurred_at, NEW.entities);\n\n  IF v_text IS NULL THEN\n    NEW.embedding := NULL;\n  ELSE\n    BEGIN\n      NEW.embedding := rds_ai.ai_embed(v_text)::vector;\n    EXCEPTION WHEN OTHERS THEN\n      NEW.embedding := NULL;\n    END;\n  END IF;\n\n  RETURN NEW;\nEND;\n$function$\n",
+      "proname": "fn_memory_refresh_embedding"
+    }
+  ]
+}

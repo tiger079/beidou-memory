@@ -1,0 +1,236 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "relforcerowsecurity": false,
+      "relname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "agents",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "app_mapping",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "app_resources",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "banks",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "belief_events",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "buckets",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "consolidation_runs",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "content_refs",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "contradiction_pairs",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "default_model_list",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "documents",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "entities",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "experiences",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "invalidated_memory_units",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "key_info",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "link_build_runs",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "memory_links",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mental_models",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "model_list",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_enum",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_foreign_server",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_function",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_migration",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_table",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_trigger",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "mt_workspace",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "objects",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "observations",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "proxy_info",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "relations",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "rerank_key_info",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "retain_audit",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "skill_cards",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "skill_events",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "suda_buckets",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "suda_objects",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "suda_pats",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "suda_users",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "usage_metrics",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "users",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "workspace_admin",
+      "relrowsecurity": false
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "world_facts",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "skill_candidates",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "task_episodes",
+      "relrowsecurity": true
+    },
+    {
+      "relforcerowsecurity": false,
+      "relname": "entity_merge_decisions",
+      "relrowsecurity": true
+    }
+  ]
+}

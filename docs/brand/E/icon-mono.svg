@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="北斗">
+  <mask id="bd-cut-em">
+    <rect width="24" height="24" fill="#fff"/>
+    <path d="M7.2 17.2 L13.6 12.2 L7.6 7" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="13.6" cy="12.2" r="2.6" fill="#000"/>
+    <circle cx="7.2" cy="17.2" r="1.55" fill="#000"/>
+    <circle cx="7.6" cy="7" r="1.55" fill="#000"/>
+  </mask>
+  <rect x="2.5" y="2.5" width="19" height="19" rx="5.2" fill="#000000" mask="url(#bd-cut-em)"/>
+</svg>

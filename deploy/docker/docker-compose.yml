@@ -1,0 +1,86 @@
+# 自部署编排：PostgreSQL(pgvector) + 应用（前后端同容器）
+# 用法：
+#   1. cp deploy/docker/env.example deploy/docker/.env 并填写
+#   2. docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env up -d --build
+#   3. 浏览器打开 http://<host>:8080
+#
+# 配置来源（v1.60.0 起三层，后者覆盖前者）：
+#   1) 本文件 environment: 只放派生值/固定值（DATABASE_URL、SERVER_PORT…）
+#   2) ./.env 经 env_file 注入容器（部署级：LLM 接入、嵌入维度、库参数）
+#   3) ./config/runtime.env 由安装向导写入，应用启动时白名单加载（应用级，优先级最高）
+#   ⚠️ 不要再往 environment: 加用户可配键：compose 的 environment 优先级高于 env_file，
+#      加回去就会把向导写入的值盖掉（v1.59.0 及以前的老问题）。
+# 回退：本轮改造前的完整编排保存在 docker-compose.legacy.yml，直接 -f 它即可回滚。
+#
+# 数据库首次启动由 000-render.sh 按 LLM_EMBED_DIMS 现场渲染 deploy/db/*.sql
+# （embedding 列维度、>2000 维时跳过 HNSW）再按固定顺序回放；
+# 卷为空时才执行，后续结构变更见 deploy/docker/README.md。
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-beidou}
+      POSTGRES_USER: ${DB_USER:-beidou}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 必填}
+      TZ: Asia/Shanghai
+      # initdb 按此维度渲染建库 SQL，必须与应用侧同名变量一致（同源于 .env）
+      LLM_EMBED_DIMS: ${LLM_EMBED_DIMS:-1024}
+      # 查询计划固化（initdb 末尾的 plan-settings.sql 写入库级设置）：
+      # 不设 random_page_cost=1.1，planner 会在万行级表上选 btree+Sort（~1.5s）
+      # 绕过 13ms 的 HNSW，且不报错。effective_cache_size 取物理内存 50-75%。
+      PG_RANDOM_PAGE_COST: ${PG_RANDOM_PAGE_COST:-1.1}
+      PG_EFFECTIVE_CACHE_SIZE: ${PG_EFFECTIVE_CACHE_SIZE:-4GB}
+      # 影子列开关必须与 app 侧同名同值：initdb 读它决定是否回放 local/ann-shadow.sql
+      EMBED_ANN_SHADOW: ${EMBED_ANN_SHADOW:-off}
+    # HNSW 建索引时并行维护 worker 的动态共享内存需求（缺省 64MB 会 OOM）
+    shm_size: 512m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # 建库 SQL 不再逐个挂进 initdb：整目录只读挂在 /opt/beidou-db，
+      # 由 000-render.sh 渲染（改列维度 / >2000 维跳过 HNSW）后再回放，
+      # 这样客户机换维度只需改 .env，无需重生成 SQL。
+      - ../../deploy/db:/opt/beidou-db:ro
+      - ../../deploy/db/initdb-render.sh:/docker-entrypoint-initdb.d/000-render.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-beidou} -d ${DB_NAME:-beidou}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    # 发布镜像（启用 GitHub Actions 的 docker-publish 后可用）：docker compose pull && docker compose up -d
+    image: ${BEIDOU_IMAGE:-ghcr.io/tiger079/beidou-memory:latest}
+    build:
+      # 上下文 = 导出包根（lock 已净化）。本仓调试时显式指向产物：
+      #   APP_BUILD_CONTEXT=../../tmp/selfhost/package
+      # 两个 Dockerfile 的分工见 deploy/docker/README.md。
+      context: ${APP_BUILD_CONTEXT:-../..}
+      dockerfile: deploy/docker/Dockerfile.local
+      args:
+        APP_TITLE: ${APP_TITLE:-北斗}
+    depends_on:
+      db:
+        condition: service_healthy
+    # 部署级配置全部经 env_file 注入（不再逐个写 ${VAR:-默认}）：
+    # 缺省值住在 env.example，代码侧另有兜底，见 docs/dev-handbook.md §2.12。
+    env_file:
+      - ./.env
+    environment:
+      # 只保留派生值与固定值：这些不该由运维或向导覆盖
+      PLATFORM_RUNTIME: local
+      DATABASE_URL: postgres://${DB_USER:-beidou}:${DB_PASSWORD}@db:5432/${DB_NAME:-beidou}
+      AI_PROVIDER: openai-compat
+      SERVER_PORT: "3000"
+      TZ: Asia/Shanghai
+    volumes:
+      # 安装向导的落盘目录（runtime.env / setup-state.json / setup-token）。
+      # 必须用 bind mount 而不是命名卷：down -v 重建数据卷时这些文件要存活，
+      # 否则换维度重建后向导会从零开始、把已填配置当成未初始化。
+      - ./config:/app/config
+    ports:
+      - "${APP_PORT:-8080}:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

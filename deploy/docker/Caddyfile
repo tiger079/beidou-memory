@@ -1,0 +1,67 @@
+# 北斗自部署的反向代理模板（Caddy 2）—— 配合 docker-compose.tls.yml 使用。
+#
+# 站点地址由环境变量 SITE_ADDRESS 决定（compose 里从 .env 读，缺省 localhost）。
+# ⚠️ SITE_ADDRESS 写**裸主机名**（`203.0.113.10` / `memory.corp.internal`），不要带 `https://`：
+#    同一个值还要喂给下面的 `default_sni`，带 scheme 的值不能当 SNI。见硬要求 0。
+# 证书二选一，见下方 `tls` 段。
+#
+# 硬要求（换任何反代都一样，见 deploy/docker/README.md「HTTPS / 反向代理」）：
+#   0. **用 IP 访问时必须兜一个 SNI**：浏览器/curl 对 IP 不发 SNI，而 `tls internal` 按 SNI
+#      选证书，收不到就握手失败（`TLS alert internal error` / 浏览器 `ERR_SSL_*`）。
+#      证书其实已签发成功，纯粹是匹配不上。`default_sni` 就是兜底名（v1.78.5）。
+#   1. X-Forwarded-Proto / X-Forwarded-For 必须**覆盖**为真实值，不能追加
+#      —— 应用侧 `app.set('trust proxy', true)` 信任这些头，追加会让客户端伪造的值生效；
+#   2. 流式（MCP 的 SSE / Streamable HTTP）必须**不缓冲**：flush_interval -1；
+#   3. 上游固定 HTTP/1.1，避免个别 SDK 客户端在 h2 分块下的兼容性问题。
+
+{
+	# 内网设备没有必要开管理 API
+	admin off
+
+	# 无 SNI 时的兜底证书名（v1.78.5）。
+	# 为什么必须有：`https://10.x.x.x` 是客户内网最常见的访问方式，而浏览器与 curl
+	# **对 IP 地址不发 SNI**；`tls internal` 按 SNI 选证书，收不到就回 TLS alert，
+	# 表现为 `curl: (35) … tlsv1 alert internal error`、浏览器 `ERR_SSL_*`（证书其实已签发）。
+	# 取值与站点地址同源（SITE_ADDRESS 必须是不带 scheme 的裸主机名）。
+	default_sni {$SITE_ADDRESS:localhost}
+}
+
+# 非 443 的宿主端口（TLS_HTTPS_PORT）：下面这行的站点地址决定 http→https 的 308 Location，
+# 而容器内固定监听 443，所以宿主端口不是 443 时 Location 会丢端口。**不代表可以把端口写进
+# SITE_ADDRESS**——那个值同时是 default_sni，SNI 只能是纯主机名。详见 README「非 443 端口」。
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# 方式 A（缺省）：Caddy 自建内部 CA，零外部依赖。
+	# 客户端需信任 /data/caddy/pki/authorities/local/root.crt，取回方式见 README。
+	tls internal
+
+	# 方式 B：企业 CA 或自签证书。把 server.crt / server.key 放进 deploy/docker/certs/，
+	# 注释掉上面的 `tls internal`，改用下面这行：
+	# tls /certs/server.crt /certs/server.key
+
+	reverse_proxy app:3000 {
+		# 覆盖而不是追加（见文件头第 1 条）
+		header_up X-Forwarded-Proto {scheme}
+		# 覆盖而不是追加（见文件头第 1 条）。
+		# Caddy 会为下一行打 `warn: Unnecessary header_up X-Forwarded-For: the reverse
+		# proxy's default behavior is to pass headers to the upstream`——**这条警告是预期的，
+		# 必须保留本行**：Caddy 默认「追加」客户端传来的 XFF，只有 `header_up … {remote_host}`
+		# 才是覆盖；删掉就等于允许客户端伪造入口 IP，登录限流（按 req.ip 计数）随之可绕过。
+		header_up X-Forwarded-For {remote_host}
+		header_up Host {host}
+
+		# SSE / Streamable HTTP：每个 chunk 立即下发。
+		# 缺省值会攒包，症状是 /mcp 的 initialize 迟迟不来、客户端报 stream closed。
+		flush_interval -1
+
+		transport http {
+			versions 1.1
+		}
+	}
+
+	log {
+		output stderr
+		format console
+	}
+}

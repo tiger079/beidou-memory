@@ -1,0 +1,9 @@
+/**
+ * 自部署基础样式。
+ * 同源的本地副本（主题层 / 主题变量 / 基础覆盖 / 字体回退）。
+ * 业务自己的 `tailwind-theme.css` 覆盖同名变量，层叠顺序与托管形态一致。
+ */
+@import './vendor/theme-layer.css';
+@import './vendor/tailwind-theme.css';
+@import './vendor/override.css';
+@import './vendor/font-family.css';

@@ -1,0 +1,744 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "agents",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "agents",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "agents",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "banks",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "banks",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "banks",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "belief_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "belief_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "belief_events",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "belief_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "consolidation_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "consolidation_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "consolidation_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "consolidation_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "content_refs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "content_refs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "content_refs",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "content_refs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "contradiction_pairs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "contradiction_pairs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "contradiction_pairs",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "contradiction_pairs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "documents",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "documents",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "documents",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "entities",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "entities",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "entities",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "experiences",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "experiences",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "experiences",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "invalidated_memory_units",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "invalidated_memory_units",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "invalidated_memory_units",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "invalidated_memory_units",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "link_build_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "link_build_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "link_build_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "link_build_runs",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "memory_links",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "memory_links",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "memory_links",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "memory_links",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "mental_models",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "mental_models",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "mental_models",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "observations",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "observations",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "observations",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "relations",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "relations",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "relations",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "retain_audit",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "retain_audit",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "retain_audit",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_cards",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_cards",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_cards",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_cards",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_events",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_events",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "usage_metrics",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "usage_metrics",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "usage_metrics",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "usage_metrics",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "world_facts",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "world_facts",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "world_facts",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_candidates",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_candidates",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_candidates",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "skill_candidates",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "task_episodes",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "task_episodes",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "task_episodes",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "task_episodes",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "service_role_bypass_policy",
+      "qual": "true",
+      "roles": "{service_role_workspace_aadkzyogiuqfw}",
+      "tablename": "entity_merge_decisions",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改全部数据",
+      "qual": "true",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "entity_merge_decisions",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "修改本人数据",
+      "qual": "((current_setting('app.user_id'::text) = ANY (ARRAY[]::text[])) AND (current_setting('app.user_id'::text) = ((_created_by).user_id)::text))",
+      "roles": "{authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "entity_merge_decisions",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "查看全部数据",
+      "qual": "true",
+      "roles": "{anon_workspace_aadkzyogiuqfw,authenticated_workspace_aadkzyogiuqfw}",
+      "tablename": "entity_merge_decisions",
+      "with_check": null
+    }
+  ]
+}

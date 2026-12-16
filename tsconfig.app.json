@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.selfhost.client.json",
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "@client/*": ["client/*"],
+      "@shared/*": ["shared/*"],
+      "@/*": ["./client/src/*"]
+    }
+  },
+  "include": ["client/**/*", "shared/**/*"]
+}

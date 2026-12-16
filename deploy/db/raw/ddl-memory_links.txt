@@ -1,0 +1,38 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.memory_links (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  src_memory_id uuid NOT NULL,
+  dst_memory_id uuid NOT NULL,
+  src_network character varying(20) NOT NULL,
+  dst_network character varying(20) NOT NULL,
+  link_family character varying(32) NOT NULL,
+  relation text NULL,
+  weight double precision NOT NULL DEFAULT 1.0,
+  valid_from timestamp(3) with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  link_type character varying(32) NOT NULL,
+  CONSTRAINT memory_links_pkey PRIMARY KEY (id),
+  CONSTRAINT memory_links_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_memory_links_bank ON workspace_aadkzyogiuqfw.memory_links USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_memory_links_src ON workspace_aadkzyogiuqfw.memory_links USING btree (src_memory_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_memory_links_dst ON workspace_aadkzyogiuqfw.memory_links USING btree (dst_memory_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_memory_links_family ON workspace_aadkzyogiuqfw.memory_links USING btree (link_family) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_memory_links_typed_edge ON workspace_aadkzyogiuqfw.memory_links USING btree (src_memory_id, dst_memory_id, link_type, COALESCE(relation, ''::text)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_memory_links_type ON workspace_aadkzyogiuqfw.memory_links USING btree (link_type) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.memory_links.src_network IS '边起点所在网络表：world_facts / experiences / observations';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.memory_links.link_type IS 'v1.23.0 七型边：temporal/semantic/entity/causes/caused_by/enables/prevents；caused_by 有向 src=结果记忆 dst=原因记忆；link_family 为派生统计列';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.memory_links.link_family IS '链接族：temporal / semantic / entity / causal';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.memory_links.dst_network IS '边终点所在网络表：world_facts / experiences / observations';
+

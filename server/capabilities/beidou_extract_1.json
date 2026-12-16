@@ -1,0 +1,58 @@
+{
+  "id": "beidou_extract_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "智能体记忆写入信息提取",
+  "description": "从智能体写入的原文文本中提取结构化信息，用于智能体记忆retain写入，包含客观事实、自身经历、实体、关系和发生时间等字段",
+  "icon": "",
+  "paramsSchema": {
+    "properties": {
+      "original_text": {
+        "description": "智能体写入的原文文本内容",
+        "type": "string"
+      }
+    },
+    "required": [
+      "original_text"
+    ],
+    "type": "object"
+  },
+  "formValue": {
+    "prompt": "你是一位专业的智能体记忆处理专家，擅长从文本中提取结构化信息用于记忆存储。请从以下原文文本中提取指定的结构化信息：\n\n原文文本：{{input.original_text}}\n\n提取要求：\n1. facts：提取文本中所有客观事实句子，组成对象数组，没有则返回空数组。每个对象包含content（客观事实句子内容）、occurredAt（该条事实自身的发生时间，ISO 8601格式如2026-10-18，无法确定则为空字符串）、occurredEnd（该条事实的区间终点，仅当原文明确表达跨期持续事件（如「X月X日至X月X日」「从X持续到X」「X月全月」）时输出区间结束日期，ISO 8601格式；单点事件或无法确定时为空字符串）、entities（该条事实自身涉及的实体名列表，元素为string，必须是顶级entities中存在的实体名，共指消解后输出规范名，该条不涉及时为空数组）、datePrecision（该条事实occurredAt的日期粒度，取值day/month/year：能确定到具体日为day，原文只到年月为month，只到年份为year，occurredAt为空字符串时输出空字符串）、causedBy（导致该条事实的原因描述列表，元素为string；优先逐字复用本批facts中作为原因的事实content原文；原文未表达因果关系时为空数组）、speaker（该条事实来源轮次的行首标记角色，取值user/assistant/system/tool/external，无标记时为空字符串）\n2. experiences：提取文本中所有描述智能体自身经历的句子，组成字符串数组，没有则返回空数组\n3. entities：提取文本中出现的所有实体名称，组成字符串数组，没有则返回空数组\n4. relations：提取实体之间的关系，每个关系为对象{src: string, dst: string, relation: string}，src和dst必须是entities中已存在的实体名，没有则返回空数组\n5. occurredAt：提取文本中表达的事件发生时间，转换为ISO 8601格式字符串，没有则返回空字符串\n\n额外规则：\n- 时间归一化：occurredAt与各fact的日期必须输出真实事件日期的ISO格式（YYYY-MM-DD或完整ISO时间）；原文无法确定真实日期时输出空字符串，禁止输出1970-01-01、2100-12-31等占位日期；相对时间（如「上周五」「三个月前」）以原文开头的【当前日期 YYYY-MM-DD】标记为基准归一化为绝对日期，年份必须落在1900-2100区间内。\n- 选择性：只保留长期有价值的核心信息，过滤闲聊、语气词、一次性琐碎细节\n- 共指消解：代词（他/她/它/该系统）必须还原为明确的实体全称后再输出\n- per-fact 实体：每条 fact 的 entities 只列该条事实涉及的实体，禁止把全文实体全集赋给每条事实\n- 日期粒度：datePrecision 与 occurredAt 配套输出，只有年月粒度时 occurredAt 输出该月第一天且 datePrecision 为 month，只有年份时输出该年第一天且 datePrecision 为 year\n- 跨期区间：occurredEnd 与 occurredAt 配套，occurredAt 为区间起点、occurredEnd 为区间终点；只有原文明确表达起止或持续时段才输出 occurredEnd，且必须晚于 occurredAt；「X月全月」这类整月表达 occurredAt 输出该月第一天、occurredEnd 输出该月最后一天、datePrecision 为 day；单点事件 occurredEnd 一律空字符串，禁止把 occurredAt 复制进 occurredEnd\n- 因果链接：causedBy 只在原文明确表达因果（导致/因为/由于/引发/所以）时输出，原因描述优先逐字复用本批 facts 中原因句的 content；无因果时输出空数组，禁止臆造因果\n\n- 说话人归属：原文每轮行首可能带「[user]」「[assistant]」「[system]」「[tool]」标记。每条 fact 的 speaker 必须取该条事实来源轮次的行首标记角色（user/assistant/system/tool/external），禁止按语气或人称猜测；原文没有任何标记时输出空字符串。\n\n请严格按照要求返回JSON结构，确保数据准确完整。",
+    "jsonStructure": [
+      {
+        "paramDescription": "客观事实列表，items schema: {content: string(事实句子), occurredAt: string(发生时间或区间起点，ISO 8601如2026-10-18，无法确定为空串), occurredEnd: string(区间终点，仅原文明确表达跨期时段（如X月X日至X月X日、X月全月）时输出结束日期，须晚于occurredAt；单点事件为空串), entities: array(string，该条涉及的实体规范名，须存在于顶级entities，不涉及时空数组), datePrecision: string(day/month/year，occurredAt的日期粒度，空时间时为空串), causedBy: array(string，原因描述，优先逐字复用本批原因句content，无因果为空数组), speaker: string(该条事实来源轮次的行首标记角色：user/assistant/system/tool/external，无标记时为空串)}",
+        "name": "facts",
+        "paramType": "Array"
+      },
+      {
+        "name": "experiences",
+        "paramType": "Array",
+        "paramDescription": "智能体自身经历句子列表，items schema: string(经历句子内容)"
+      },
+      {
+        "name": "entities",
+        "paramType": "Array",
+        "paramDescription": "文中出现的实体名称列表，items schema: string(实体名称)"
+      },
+      {
+        "paramType": "Array",
+        "paramDescription": "实体间关系列表，items schema: {src: string(源实体名，必须是entities中存在的实体), dst: string(目标实体名，必须是entities中存在的实体), relation: string(实体间关系描述。因果关系（A 导致 B）的 relation 固定用 caused_by，src 为原因实体、dst 为结果实体)}",
+        "name": "relations"
+      },
+      {
+        "paramType": "String",
+        "paramDescription": "文本中表达的事件发生时间，ISO 8601格式，没有则为空字符串",
+        "name": "occurredAt"
+      }
+    ],
+    "modelID": "2015",
+    "modelParams": {
+      "temperature": 0.5,
+      "maxTokens": 8192
+    }
+  },
+  "createdAt": 1792396857067,
+  "updatedAt": 1797350794044,
+  "createdBy": 7652571148699012286
+}

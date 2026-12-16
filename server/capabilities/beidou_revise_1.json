@@ -1,0 +1,38 @@
+{
+  "id": "beidou_revise_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "智能体记忆反思修订",
+  "description": "对reflect后的结构化记忆进行修订，判断是否需要撤回过时记忆或更新心智模型，输出操作指令数组",
+  "icon": "",
+  "paramsSchema": {
+    "required": [
+      "reflection_content"
+    ],
+    "type": "object",
+    "properties": {
+      "reflection_content": {
+        "type": "string",
+        "description": "反思内容文本，包含反思主题、推理回答、引用的记忆条目（含条目ID、所属网络、内容）以及当前心智模型现状（含模型ID、问题、答案）"
+      }
+    }
+  },
+  "formValue": {
+    "modelID": "2015",
+    "modelParams": {
+      "maxTokens": 8192,
+      "temperature": 0.5
+    },
+    "prompt": "你是智能体记忆系统的修订专家，负责基于反思内容判断是否需要修订既有记忆。\n\n请仔细分析以下反思内容：\n{{input.reflection_content}}\n\n判定规则：\n1. 仅当推理结论明确表明某条被引用的记忆已过时或与最新结论矛盾时，才输出op=\"invalidate_memory\"的操作，此时targetId与network必填（network只能是world_facts/experiences/observations之一），modelId与revisedAnswer留空字符串\n2. 当推理结论对已有心智模型的答案有实质性更新（补充了新信息或纠正了旧答案）时，输出op=\"revise_mental_model\"的操作，此时modelId与revisedAnswer必填（revisedAnswer为更新后的完整答案文本），targetId与network留空字符串\n3. 无充分依据时输出空数组，禁止臆测任何修订操作\n\n请严格按照规则输出结果，确保准确性。",
+    "jsonStructure": [
+      {
+        "name": "ops",
+        "paramType": "Array",
+        "paramDescription": "修订操作列表，items schema: {\"op\": \"invalidate_memory\"或\"revise_mental_model\", \"targetId\": \"被撤回的记忆条目ID字符串，invalidate_memory操作时必填，否则为空\", \"network\": \"被撤回条目所属网络字符串（world_facts/experiences/observations之一），invalidate_memory操作时必填，否则为空\", \"modelId\": \"需修订的心智模型ID字符串，revise_mental_model操作时必填，否则为空\", \"revisedAnswer\": \"修订后的完整答案字符串，revise_mental_model操作时必填，否则为空\", \"reason\": \"修订理由字符串\"}"
+      }
+    ]
+  },
+  "createdAt": 1792461523173,
+  "updatedAt": 1792461523173,
+  "createdBy": 7652571148699012286
+}

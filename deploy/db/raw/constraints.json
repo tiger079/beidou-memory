@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "conname": "contradiction_pairs_status_check",
+      "def": "CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'keep_a'::character varying, 'keep_b'::character varying, 'dismissed'::character varying])::text[])))",
+      "tbl": "contradiction_pairs"
+    },
+    {
+      "conname": "link_build_runs_family_check",
+      "def": "CHECK (((family)::text = ANY ((ARRAY['temporal'::character varying, 'semantic'::character varying, 'entity'::character varying, 'causal'::character varying])::text[])))",
+      "tbl": "link_build_runs"
+    },
+    {
+      "conname": "link_build_runs_status_check",
+      "def": "CHECK (((status)::text = ANY ((ARRAY['running'::character varying, 'ok'::character varying, 'failed'::character varying])::text[])))",
+      "tbl": "link_build_runs"
+    },
+    {
+      "conname": "skill_cards_status_check",
+      "def": "CHECK (((status)::text = ANY ((ARRAY['candidate'::character varying, 'active'::character varying, 'archived'::character varying])::text[])))",
+      "tbl": "skill_cards"
+    },
+    {
+      "conname": "skill_events_type_check",
+      "def": "CHECK (((event_type)::text = ANY ((ARRAY['created'::character varying, 'trial'::character varying, 'promoted'::character varying, 'archived'::character varying, 'rehabbed'::character varying, 'note'::character varying, 'thumbs_up'::character varying, 'thumbs_down'::character varying, 'revised'::character varying])::text[])))",
+      "tbl": "skill_events"
+    },
+    {
+      "conname": "task_episodes_outcome_check",
+      "def": "CHECK (((outcome)::text = ANY ((ARRAY['success'::character varying, 'failure'::character varying, 'unknown'::character varying])::text[])))",
+      "tbl": "task_episodes"
+    },
+    {
+      "conname": "skill_candidates_status_check",
+      "def": "CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'accepted'::character varying, 'rejected'::character varying, 'merged'::character varying, 'superseded'::character varying, 'verify_failed'::character varying])::text[])))",
+      "tbl": "skill_candidates"
+    },
+    {
+      "conname": "entity_merge_decisions_status_check",
+      "def": "CHECK (((status)::text = ANY ((ARRAY['dismissed'::character varying, 'merged'::character varying, 'restored'::character varying])::text[])))",
+      "tbl": "entity_merge_decisions"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.relations (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  src character varying(255) NOT NULL,
+  dst character varying(255) NOT NULL,
+  relation character varying(255) NOT NULL,
+  valid_from timestamp(3) with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  relation_type character varying(64) NULL,
+  link_family character varying(32) NULL,
+  CONSTRAINT relations_pkey PRIMARY KEY (id),
+  CONSTRAINT relations_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_relations_bank ON workspace_aadkzyogiuqfw.relations USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_relations_relation_type ON workspace_aadkzyogiuqfw.relations USING btree (relation_type) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_relations_link_family ON workspace_aadkzyogiuqfw.relations USING btree (link_family) TABLESPACE pg_default;
+

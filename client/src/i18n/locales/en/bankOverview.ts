@@ -1,0 +1,40 @@
+export default {
+  title: 'Bank Overview',
+  descriptionWithBank: 'Volume, trend, governance backlog and recent activity of {{name}}',
+  descriptionFallback: 'Volume, trend, governance backlog and recent activity of the current bank',
+  loadFailed: 'Failed to load the bank overview',
+  noBanks: 'No memory banks yet. Create your first bank on the Profile page, then come back here for its overview.',
+  openProfile: 'Open profile',
+  selectBank: 'Select a memory bank at the top',
+  memoryTotal: 'Total memories',
+  memoryHint: '{{facts}} facts, {{experiences}} experiences, {{observations}} observations, {{models}} mental models',
+  entities: 'Entities',
+  relationsHint: '{{count}} relations',
+  skillCards: 'Skill cards',
+  candidatesPending: '{{count}} candidates awaiting review',
+  noCandidates: 'No candidates awaiting review',
+  documents: 'Document tasks',
+  agentsHint: '{{count}} connected agents',
+  trendTitle: 'New entries in the last 14 days',
+  governance: 'Governance backlog',
+  governanceTotal: 'Total {{count}}',
+  govAria: '{{label}}: {{count}} items, open the governance page',
+  govItems: {
+    contradictionsPending: {
+      label: 'Contradictions to resolve',
+      hint: 'Pending contradictions found by the L5 consistency scan',
+    },
+    invalidatedActive: {
+      label: 'Invalidated units to restore',
+      hint: 'Memories judged stale by consolidation but not yet restored',
+    },
+    degradedAudits: {
+      label: 'Degraded writes',
+      hint: 'Retain degraded; part of the unstructured extraction failed',
+    },
+    failedAudits: {
+      label: 'Failed writes',
+      hint: 'Retain failed entirely; the source needs investigation',
+    },
+  },
+};

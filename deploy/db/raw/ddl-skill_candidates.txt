@@ -1,0 +1,37 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.skill_candidates (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  status character varying(20) NOT NULL DEFAULT 'pending'::character varying,
+  fingerprint character varying(64) NOT NULL,
+  name character varying(255) NOT NULL,
+  draft_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  classifier_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  verifier_json jsonb NULL,
+  evidence_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  decided_by workspace_aadkzyogiuqfw.user_profile NULL,
+  decided_at timestamp(3) with time zone NULL,
+  reject_reason character varying(500) NULL,
+  skill_id uuid NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT skill_candidates_pkey PRIMARY KEY (id),
+  CONSTRAINT skill_candidates_bank_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT skill_candidates_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'accepted'::character varying, 'rejected'::character varying, 'merged'::character varying, 'superseded'::character varying, 'verify_failed'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_skill_candidates_bank_fp ON workspace_aadkzyogiuqfw.skill_candidates USING btree (bank_id, fingerprint)  TABLESPACE pg_default WHERE ((status)::text = 'pending'::text);
+CREATE INDEX IF NOT EXISTS idx_skill_candidates_status ON workspace_aadkzyogiuqfw.skill_candidates USING btree (bank_id, status, _created_at) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_candidates.verifier_json IS '@type { toolCoverage: number, resonance: number, structural: boolean, refsAlive: boolean, passed: boolean }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_candidates.evidence_json IS '@type { memoryIds: string[], episodeIds: string[], toolWhitelist: string[] }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_candidates.draft_json IS '@type { name: string, trigger: string[], steps: { step: string, detail?: string, tool?: string, onFail?: string }[], parameters: { name: string, description?: string }[], examples: string[], preconditions: string[], preference: string[], antiPattern: string[], verification: { type: string, content: string }[], invalidators: string[] }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_candidates.classifier_json IS '@type { action: string, reason: string, similarCardIds?: string[], similarity?: number, support: number, gain: number, targetId?: string }';
+

@@ -1,0 +1,26 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.content_refs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  ref_type character varying(30) NOT NULL DEFAULT 'degraded_fulltext'::character varying,
+  source character varying(255) NULL,
+  content_hash character varying(128) NULL,
+  fulltext text NOT NULL,
+  char_count integer NOT NULL DEFAULT 0,
+  token_estimate integer NOT NULL DEFAULT 0,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT content_refs_pkey PRIMARY KEY (id),
+  CONSTRAINT content_refs_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_content_refs_bank ON workspace_aadkzyogiuqfw.content_refs USING btree (bank_id) TABLESPACE pg_default;
+

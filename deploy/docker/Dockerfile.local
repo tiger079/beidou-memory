@@ -1,0 +1,98 @@
+# 自部署镜像（本地版）——从 `pack-local` 导出包构建，**不碰私有 npm 源**
+#
+# 与同目录 `Dockerfile` 的分工：
+# - `Dockerfile`：本仓构建
+# - `Dockerfile.local`：导出包构建（package-lock.json 只指向公共 npm 源）
+#   与 143 条误锁的私有源地址），客户机只有公网也能装
+#
+# 构建上下文必须是 `node scripts/selfhost/pack-local.mjs` 的产物目录
+# （`tmp/selfhost/package`，或客户机解压后的包根）。上下文里多带一个含私有源
+# 的 lock（例如误用仓库根）都会让 `npm ci` 挂在防火墙后 —— 这就是 v1.55.2 的 P0-1。
+#
+# 本仓调试：
+#   node scripts/selfhost/make-local-package.mjs
+#   node scripts/selfhost/pack-local.mjs
+#   APP_BUILD_CONTEXT=../../tmp/selfhost/package \
+#     docker compose -f deploy/docker/docker-compose.yml up -d --build
+#
+# 包内 `deploy/docker/Dockerfile.local` 的每条 COPY 源路径都在
+# `scripts/selfhost/package-contents.mjs` 清单里，由 check-portability 断言。
+
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+ENV TZ=Asia/Shanghai
+
+# 依赖清单来自导出包（零平台包、零私有源）。不再 COPY .npmrc：
+# 包内没有它，且 lock 的 resolved 已指向公共镜像。
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+COPY tsconfig.selfhost.server.json tsconfig.selfhost.client.json ./
+COPY nest-cli.selfhost.json vite.config.selfhost.ts vite-plugin-app-title.mjs ./
+COPY postcss.config.js tailwind.config.ts ./
+COPY LICENSE THIRD-PARTY-NOTICES.md ./
+COPY client ./client
+COPY server ./server
+COPY shared ./shared
+COPY scripts ./scripts
+# check-portability 在包内/镜像构建阶段要读 deploy/docker/Dockerfile.local 做 COPY 一致性断言；
+# 不拷贝 deploy 会让「包与 Dockerfile 自洽」这条断言在镜像构建时失败（v1.57.0 实测）。
+COPY deploy ./deploy
+# docs 随包（产品说明 / 品牌 / 部署文档）。版本说明已内联在 client/src/version-notes/index.ts，
+# 前端构建不再依赖 docs 下的 ?raw 导入；docs 仍随发布包与镜像分发。
+COPY docs ./docs
+
+# 页面标题：构建期注入（client/index.html 是平台保护文件，不改它）
+ARG APP_TITLE=北斗
+ENV APP_TITLE=${APP_TITLE}
+
+RUN node scripts/selfhost/build.mjs \
+  && test -f dist/server/main.local.js \
+  && test -f dist/client/index.html
+
+FROM node:22-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    TZ=Asia/Shanghai \
+    SERVER_PORT=3000 \
+    PLATFORM_RUNTIME=local \
+    AI_PROVIDER=openai-compat
+
+# 迁移前自动备份需要 pg_dump。Debian bookworm 自带的是 PostgreSQL 15 客户端，
+# 而服务端镜像是 pgvector:pg16——pg_dump 必须 >= 服务端主版本，否则直接
+# `server version mismatch` 拒绝导出。这里从 PGDG 装 17（向下兼容 16/15）。
+# 若客户机无法访问 apt.postgresql.org（内网离线构建）：构建会在这一层失败，
+# 届时的可行替代是 `BACKUP_BEFORE_MIGRATE=false` + 宿主机 `scripts/selfhost/backup.sh`
+# （它走 db 容器内的 pg_dump，版本天然匹配）。
+ARG PG_CLIENT_MAJOR=17
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+  && install -d /usr/share/postgresql-common/pgdg \
+  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+       https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+  && . /etc/os-release \
+  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+       > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends "postgresql-client-${PG_CLIENT_MAJOR}" \
+  && apt-get purge -y --auto-remove curl gnupg \
+  && rm -rf /var/lib/apt/lists/* \
+  && pg_dump --version
+
+COPY package.json package-lock.json ./
+COPY LICENSE THIRD-PARTY-NOTICES.md ./
+RUN npm ci --omit=dev --ignore-scripts \
+  && npm cache clean --force
+
+COPY --from=build /app/dist ./dist
+COPY deploy/db ./deploy/db
+
+EXPOSE 3000
+
+# 健康检查必须用**不鉴权**的端点：配置 CONSOLE_USERS 后 /api/* 读接口
+# 也要求登录（401），拿它做健康检查会把正常容器判成 unhealthy。
+# /api/auth/me 永远放行，且能真实反映 Nest 已就绪。
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.SERVER_PORT||3000)+'/api/auth/me').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "dist/server/main.local.js"]

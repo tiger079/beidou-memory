@@ -1,0 +1,46 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.experiences (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  content text NOT NULL,
+  agent character varying(255) NOT NULL DEFAULT ''::character varying,
+  task_id character varying(255) NULL,
+  occurred_at timestamp(3) with time zone NULL,
+  entities jsonb NOT NULL DEFAULT '[]'::jsonb,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  embedding workspace_aadkzyogiuqfw.vector NULL,
+  bm25_terms text NULL,
+  ref_id uuid NULL,
+  entities_backfilled_at timestamp with time zone NULL,
+  occurred_end timestamp(3) with time zone NULL,
+  CONSTRAINT experiences_pkey PRIMARY KEY (id),
+  CONSTRAINT experiences_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT experiences_ref_id_fkey FOREIGN KEY (ref_id) REFERENCES workspace_aadkzyogiuqfw.content_refs(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_bank ON workspace_aadkzyogiuqfw.experiences USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_occurred ON workspace_aadkzyogiuqfw.experiences USING btree (bank_id, occurred_at) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_embedding ON workspace_aadkzyogiuqfw.experiences USING hnsw (embedding workspace_aadkzyogiuqfw.vector_cosine_ops) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_bm25 ON workspace_aadkzyogiuqfw.experiences USING gin (to_tsvector('simple'::regconfig, bm25_terms)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_entities_gin ON workspace_aadkzyogiuqfw.experiences USING gin (entities) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_experiences_entities_backfill ON workspace_aadkzyogiuqfw.experiences USING btree (id)  TABLESPACE pg_default WHERE (entities_backfilled_at IS NULL);
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.experiences.occurred_end IS '跨期事件区间终点（v1.47.0）：NULL=单点事件；提取链路暂不产出，预留与 world_facts 同构';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.experiences.entities IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.experiences.embedding IS 'AI embedding：由 rds_ai.ai_embed 根据 content 生成；模型 Doubao-embedding-vision，1024 维。';
+
+
+
+CREATE TRIGGER tg_experiences_embedding 
+    BEFORE INSERT OR UPDATE OF content, entities, occurred_at ON workspace_aadkzyogiuqfw.experiences 
+    FOR EACH ROW 
+EXECUTE FUNCTION fn_memory_refresh_embedding() 
+;

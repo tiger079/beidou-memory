@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北斗 · 星图图标候选 D′ / E′ / F′</title>
+<style>
+  :root{
+    --bg:#070d17; --panel:#0b1220; --card:#111b2b; --line:#1e2a3d;
+    --ink:#e8edf5; --dim:#8b98ad; --brand:#0fa2e6; --brand-deep:#0b5f8a; --accent:#7fd4f5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:38px 28px 72px}
+  header.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  .kicker{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:25px;font-weight:500;letter-spacing:-.01em;margin:10px 0 10px}
+  .thesis{font-size:17px;color:var(--ink);margin:0 0 10px;letter-spacing:.01em}
+  .thesis em{color:var(--accent);font-style:normal}
+  .sub{color:var(--dim);max-width:860px;margin:0}
+  h2{font-size:16px;font-weight:500;margin:40px 0 6px}
+  h2 .idx{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim);margin-right:10px}
+  .hint{color:var(--dim);font-size:13px;margin:0 0 16px;max-width:900px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+  .card h3{font-size:14px;font-weight:500;margin:0 0 2px}
+  .card .tag{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim)}
+  .card .say{font-size:13px;color:#cfe3f2;margin:12px 0 0;padding-left:10px;border-left:2px solid rgba(15,162,230,.5)}
+  .row{display:flex;align-items:center;gap:14px}
+  .panel{border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:center}
+  .panel.d{background:var(--panel)}
+  .panel.l{background:#fff}
+  .stack{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .cell .cap{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim)}
+  .s16{width:16px;height:16px}
+  .s24{width:24px;height:24px}
+  .s32{width:32px;height:32px}
+  .s48{width:48px;height:48px}
+  .s180{width:180px;height:180px}
+  .on-brand{color:var(--brand)}
+  .on-light{color:var(--brand-deep)}
+  .black{color:#000}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim);font-weight:400;letter-spacing:.04em}
+  td.num{font-family:ui-monospace,Menlo,monospace}
+  .side{width:250px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:9px}
+  .side .cn{font-size:14px;font-weight:500;letter-spacing:.02em}
+  .side .en{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.13em;color:var(--dim)}
+  .login{width:350px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+  .login .b{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim)}
+  .login h4{margin:10px 0 6px;font-size:20px;font-weight:500}
+  .login .say2{margin:0 0 10px;color:var(--accent);font-size:13px}
+  .login p{margin:0;color:var(--dim);font-size:12px}
+  .sil{background:#fff;border-radius:16px;padding:22px;display:flex;flex-wrap:wrap;gap:34px;align-items:flex-end}
+  .sil .cell .cap{color:#68707d}
+  .note{background:rgba(15,162,230,.06);border:1px solid rgba(15,162,230,.28);border-radius:14px;padding:14px 16px;margin:20px 0 0;font-size:13px;color:#cfe3f2}
+  .note b{color:var(--accent)}
+  .kill{background:rgba(240,163,163,.06);border:1px solid rgba(240,163,163,.25);border-radius:14px;padding:14px 16px;margin:18px 0 0;font-size:13px;color:#f2d4d4}
+  ul.clean{margin:8px 0 0;padding-left:20px;color:var(--dim);font-size:13px}
+  ul.clean li{margin:4px 0}
+  .good{color:#8fd6a8}
+  .bad{color:#f0a3a3}
+  footer{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:12px}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0f1a29;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="d24" viewBox="0 0 24 24">
+      <path d="M4.6 9.5 L12.4 7.7 L13.8 16 L5.6 17.7 Z" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.4 7.7 L25 1.4" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="12.4" cy="7.7" r="2.4" fill="currentColor"/>
+      <circle cx="13.8" cy="16" r="1.45" fill="currentColor"/>
+      <circle cx="4.6" cy="9.5" r="1.45" fill="currentColor"/>
+      <circle cx="5.6" cy="17.7" r="1.45" fill="currentColor"/>
+    </symbol>
+    <symbol id="d16" viewBox="0 0 24 24">
+      <path d="M4.6 9.5 L12.4 7.7 L13.8 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.4 7.7 L25 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="12.4" cy="7.7" r="3.1" fill="currentColor"/>
+      <circle cx="13.8" cy="16" r="1.9" fill="currentColor"/>
+      <circle cx="4.6" cy="9.5" r="1.9" fill="currentColor"/>
+    </symbol>
+    <symbol id="e24" viewBox="0 0 24 24">
+      <mask id="cutE24">
+        <rect width="24" height="24" fill="#fff"/>
+        <path d="M7.2 17.2 L13.6 12.2 L7.6 7" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="13.6" cy="12.2" r="2.6" fill="#000"/>
+        <circle cx="7.2" cy="17.2" r="1.55" fill="#000"/>
+        <circle cx="7.6" cy="7" r="1.55" fill="#000"/>
+      </mask>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.2" fill="currentColor" mask="url(#cutE24)"/>
+    </symbol>
+    <symbol id="e16" viewBox="0 0 24 24">
+      <mask id="cutE16">
+        <rect width="24" height="24" fill="#fff"/>
+        <path d="M7.2 17.2 L13.6 12.2 L7.6 7" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="13.6" cy="12.2" r="3" fill="#000"/>
+        <circle cx="7.2" cy="17.2" r="1.8" fill="#000"/>
+        <circle cx="7.6" cy="7" r="1.8" fill="#000"/>
+      </mask>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor" mask="url(#cutE16)"/>
+    </symbol>
+    <symbol id="f24" viewBox="0 0 24 24">
+      <path d="M21.55 11 A9.6 9.6 0 1 1 19.56 6.09" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M8.4 17 L10 10.4" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M10 10.4 L19.2 10.5" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round"/>
+      <circle cx="10" cy="10.4" r="2.2" fill="currentColor"/>
+      <circle cx="8.4" cy="17" r="1.3" fill="currentColor"/>
+      <circle cx="19.2" cy="10.5" r="1.3" fill="currentColor"/>
+    </symbol>
+    <symbol id="f16" viewBox="0 0 24 24">
+      <path d="M21.55 11 A9.6 9.6 0 1 1 19.56 6.09" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M8.4 17 L10 10.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M10 10.4 L18.6 10.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="10" cy="10.4" r="3.1" fill="currentColor"/>
+      <circle cx="8.4" cy="17" r="1.8" fill="currentColor"/>
+      <circle cx="18.6" cy="10.4" r="1.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="fav" viewBox="0 0 24 24">
+      <rect width="24" height="24" rx="5.5" fill="#0B1220"/>
+      <g transform="translate(0.7 1.2) scale(0.92)" fill="none" stroke="#7FD4F5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.6 9.5 L12.4 7.7 L13.8 16"/><path d="M12.4 7.7 L25 1.4"/>
+      </g>
+      <g transform="translate(0.7 1.2) scale(0.92)" fill="#7FD4F5">
+        <circle cx="12.4" cy="7.7" r="2.7"/><circle cx="13.8" cy="16" r="1.9"/><circle cx="4.6" cy="9.5" r="1.6"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">BEIDOU MEMORY · Brand Mark / round 3</div>
+    <h1>星图图标候选 D′ / E′ / F′</h1>
+    <p class="thesis">北斗：<em>知识如星，彼此相连。</em></p>
+    <p class="sub">
+      单颗星没有方位，连成星座才能定位；单条记忆没有价值，连成网络才能导航。
+      所以图标不画勺子，画一张<b>会认路的星图</b>：节点 = 知识单元（记忆 / 事实 / 经验 / 实体），连线 = 它们的关系。
+      这和我们真实的模型同构——<code>entities + relations + memory_links</code>——图标因此不是装饰，而是自解释。
+    </p>
+  </header>
+
+  <div class="kill">
+    <b>因此这一轮的四条硬规则（每条都能在下面被验证）：</b>
+    ① 点径由该节点的<b>连接数</b>决定——孤点最小、交汇点最重，和度中心性同构；
+    ② 连线少而准，一张图 2–4 条，线是语义不是纹样；
+    ③ 16px 只保留「连接的最小证据」：3 个节点 + 2 条线，允许是主图的局部；
+    ④ 允许未连完——勺口留开口、线伸出画布，网络还在生长。
+  </div>
+
+  <h2><span class="idx">00</span>这张图在说什么</h2>
+  <p class="hint">测试点：把任意一张给没看过我们产品的人看 5 秒，他应该说得出「节点连成网络」，而不是「一个勺子」或「一个字母」。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>D′ 开放勺斗</h3>
+      <div class="tag">4 节点 · 5 段 · 1 条线穿出画布</div>
+      <div class="row" style="margin-top:12px"><svg class="s48 on-brand"><use href="#d24"/></svg></div>
+      <p class="say">四个知识点连成闭合的斗，最重的那颗是交汇点，一条线从它右侧继续延伸出去——网络没画完，因为它还在长。</p>
+    </div>
+    <div class="card">
+      <h3>E′ 负形星图</h3>
+      <div class="tag">3 节点 · 2 段 · 全部是挖出来的洞</div>
+      <div class="row" style="margin-top:12px"><svg class="s48 on-brand"><use href="#e24"/></svg></div>
+      <p class="say">一方印记里拓下三个节点和两段连线，中间那颗最大；图形是底色的形状，切口才是内容。</p>
+    </div>
+    <div class="card">
+      <h3>F′ 环内星图</h3>
+      <div class="tag">3 节点 · 2 段 · 环上开一口</div>
+      <div class="row" style="margin-top:12px"><svg class="s48 on-brand"><use href="#f24"/></svg></div>
+      <p class="say">圆环是被框定的视野，环内三点连成一条折线，最重的那颗在拐点上，连线朝环的缺口指向外面。</p>    </div>
+  </div>
+
+  <h2><span class="idx">01</span>16px 纯黑剪影（硬判据）</h2>
+  <p class="hint">白底、纯 <code>#000</code>、真实 16px，没有颜色帮忙。判据不是「看得见细节」，而是「轮廓还是同一个图形语言」。右侧三个是 32px 对照，不是放大镜。</p>
+  <div class="sil">
+    <div class="cell"><svg class="s16 black"><use href="#d16"/></svg><span class="cap">D′ · 16</span></div>
+    <div class="cell"><svg class="s16 black"><use href="#e16"/></svg><span class="cap">E′ · 16</span></div>
+    <div class="cell"><svg class="s16 black"><use href="#f16"/></svg><span class="cap">F′ · 16</span></div>
+    <div class="cell" style="margin-left:8px"><svg class="s32 black"><use href="#d24"/></svg><span class="cap">D′ · 32</span></div>
+    <div class="cell"><svg class="s32 black"><use href="#e24"/></svg><span class="cap">E′ · 32</span></div>
+    <div class="cell"><svg class="s32 black"><use href="#f24"/></svg><span class="cap">F′ · 32</span></div>
+  </div>
+
+  <h2><span class="idx">02</span>三方向总览</h2>
+  <p class="hint">左：深底 <code>#0b1220</code> 主色；中：浅底 <code>#ffffff</code> 深青；右：单色版（纯黑，可直接做 mask / 位图源）。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>D′ · 开放勺斗</h3>
+      <div class="tag">斗口不闭合，柄出画</div>
+      <div class="row" style="margin-top:14px">
+        <div class="panel d"><svg class="s32 on-brand"><use href="#d24"/></svg></div>
+        <div class="panel l"><svg class="s32 on-light"><use href="#d24"/></svg></div>
+        <div class="panel l"><svg class="s32 black"><use href="#d24"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>E′ · 负形星图</h3>
+      <div class="tag">方章为底，洞即内容</div>
+      <div class="row" style="margin-top:14px">
+        <div class="panel d"><svg class="s32 on-brand"><use href="#e24"/></svg></div>
+        <div class="panel l"><svg class="s32 on-light"><use href="#e24"/></svg></div>
+        <div class="panel l"><svg class="s32 black"><use href="#e24"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>F′ · 环内星图</h3>
+      <div class="tag">容器收形，环口朝外</div>
+      <div class="row" style="margin-top:14px">
+        <div class="panel d"><svg class="s32 on-brand"><use href="#f24"/></svg></div>
+        <div class="panel l"><svg class="s32 on-light"><use href="#f24"/></svg></div>
+        <div class="panel l"><svg class="s32 black"><use href="#f24"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="idx">03</span>尺寸阶梯 16 / 24 / 32 / 48 / 180</h2>
+  <p class="hint">16px 取 <code>icon-16.svg</code>（节点更大、连线更少），24px 及以上取 <code>icon.svg</code>。全部真实像素；180px 用来验重心。</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>D′ · 开放勺斗</h3>
+    <div class="row" style="margin-top:14px">
+      <div class="panel d" style="flex:1">
+        <div class="stack">
+          <div class="cell"><svg class="s16 on-brand"><use href="#d16"/></svg><span class="cap">16</span></div>
+          <div class="cell"><svg class="s24 on-brand"><use href="#d24"/></svg><span class="cap">24</span></div>
+          <div class="cell"><svg class="s32 on-brand"><use href="#d24"/></svg><span class="cap">32</span></div>
+          <div class="cell"><svg class="s48 on-brand"><use href="#d24"/></svg><span class="cap">48</span></div>
+          <div class="cell"><svg class="s180 on-brand"><use href="#d24"/></svg><span class="cap">180</span></div>
+        </div>
+      </div>
+    </div>
+    <ul class="clean">
+      <li><b>24px</b>：斗是<b>闭合的四边形</b>（4 段，读作「□」），另有一条 0.9 的发丝线从交汇点穿出右边界——真正的「关系线」只有这一条，开口语义交给它，而不是拆掉斗的边。主星（连接数 3）径 4.8，其余三点 2.9。</li>
+      <li><b>16px</b>：只留 3 节点 2 段（去掉斗口最远那一点、连带它的两条边），主星放到 6.2、其余 3.8、线 1.7（低于 2.5 的实心化阈值）。出画线必须保留，它是这一型唯一的语义出口。</li>
+      <li><b>32 / 48</b>：主星与发丝线的反差读成「星图」，出画线在这一档最像「还在延伸」。</li>
+      <li><b>180</b>：斗的留白与出画线的长度比在这里最松，适合作为关于页大图。</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>E′ · 负形星图</h3>
+    <div class="row" style="margin-top:14px">
+      <div class="panel d" style="flex:1">
+        <div class="stack">
+          <div class="cell"><svg class="s16 on-brand"><use href="#e16"/></svg><span class="cap">16</span></div>
+          <div class="cell"><svg class="s24 on-brand"><use href="#e24"/></svg><span class="cap">24</span></div>
+          <div class="cell"><svg class="s32 on-brand"><use href="#e24"/></svg><span class="cap">32</span></div>
+          <div class="cell"><svg class="s48 on-brand"><use href="#e24"/></svg><span class="cap">48</span></div>
+          <div class="cell"><svg class="s180 on-brand"><use href="#e24"/></svg><span class="cap">180</span></div>
+        </div>
+      </div>
+    </div>
+    <ul class="clean">
+      <li><b>24px</b>：19×19 圆角方（rx 5.2）为底，图案全是挖空的——两段 1.5 宽的连线 + 三个洞（交汇处 5.2、两枚叶子 3.1）。深色主题下图形就是底色，只有切口发亮。</li>
+      <li><b>16px</b>：拓扑不变（3 节点 2 连线，正是最小证据），只把洞放大到 6.0 / 3.6、切口加到 2.0 ——负形靠「挖」，不加粗也不变实心。</li>
+      <li><b>32 / 48</b>：方章的圆角与切口宽度在这里最平衡，最像「拓印」。</li>
+      <li><b>180</b>：底板面积大，切口显得客气；选它需要另出一版 180 专用（切口约 1.8、洞按比例放大）。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>F′ · 环内星图</h3>
+    <div class="row" style="margin-top:14px">
+      <div class="panel d" style="flex:1">
+        <div class="stack">
+          <div class="cell"><svg class="s16 on-brand"><use href="#f16"/></svg><span class="cap">16</span></div>
+          <div class="cell"><svg class="s24 on-brand"><use href="#f24"/></svg><span class="cap">24</span></div>
+          <div class="cell"><svg class="s32 on-brand"><use href="#f24"/></svg><span class="cap">32</span></div>
+          <div class="cell"><svg class="s48 on-brand"><use href="#f24"/></svg><span class="cap">48</span></div>
+          <div class="cell"><svg class="s180 on-brand"><use href="#f24"/></svg><span class="cap">180</span></div>
+        </div>
+      </div>
+    </div>
+    <ul class="clean">
+      <li><b>24px</b>：环 r9.6 / 1.3，右上留 32° 的缺口；环内 3 节点（交汇 4.4、叶子 2.6）+ 2 段 0.8 的细线。最右那颗停在缺口内侧、距环 1.1——不贴环，贴上去会读成仪表盘。</li>
+      <li><b>16px</b>：节点放大到 6.2 / 3.6、线 1.2、环 1.4；最右那颗再内收到距环约 0.7，保证 16px 下不与环粘连。</li>
+      <li><b>32 / 48</b>：环是这一型在 16px 仍能被认出的根因，也是它在桌面端最「工具感」的一档。</li>
+      <li><b>180</b>：环偏细，选它需另出 180 版（环约 2.2）；环口在超大尺寸下必须保留，去掉就变成普通圆标。</li>
+    </ul>
+  </div>
+
+  <h2><span class="idx">04</span>侧栏实际位置模拟</h2>
+  <p class="hint">图标 20px + 字标「北斗」+ 等宽副标。D′ 的出画线在 20px 下会被裁掉一点，属预期（语义就是「延伸出去」）。</p>
+  <div class="stack" style="gap:16px">
+    <div class="side">
+      <svg class="on-brand" style="width:20px;height:20px"><use href="#d24"/></svg>
+      <span class="cn">北斗</span><span class="en">BEIDOU MEMORY</span>
+    </div>
+    <div class="side">
+      <svg class="on-brand" style="width:20px;height:20px"><use href="#e24"/></svg>
+      <span class="cn">北斗</span><span class="en">BEIDOU MEMORY</span>
+    </div>
+    <div class="side">
+      <svg class="on-brand" style="width:20px;height:20px"><use href="#f24"/></svg>
+      <span class="cn">北斗</span><span class="en">BEIDOU MEMORY</span>
+    </div>
+  </div>
+
+  <h2><span class="idx">05</span>登录页模拟（D′ 候选 + 新副标）</h2>
+  <p class="hint">副标改用隐喻句，替掉原来的 <code>AGENT MEMORY NETWORK</code>：中文「北斗 · 知识如星，彼此相连」，英文 <code>BEIDOU — knowledge, connected</code>。</p>
+  <div class="panel d" style="padding:32px">
+    <div class="login">
+      <svg style="width:56px;height:56px" class="on-brand"><use href="#d24"/></svg>
+      <div class="b" style="margin-top:14px">BEIDOU</div>
+      <h4>北斗 · 登录</h4>
+      <p class="say2">知识如星，彼此相连</p>
+      <p>该部署已启用账号校验，请输入控制台账号。</p>
+    </div>
+  </div>
+
+  <h2><span class="idx">06</span>度数 → 点径，以及与线宽的数值关系</h2>
+  <p class="hint">点径不是随手定的：<b>连接数越多越大</b>。线宽一律 ≤ 点径的 60%（本轮全部 ≤ 56%），细线是「关系」，不该抢戏。</p>
+  <table>
+    <thead>
+      <tr><th>候选</th><th>交汇点（度数最高）</th><th>其余节点</th><th>倍数</th><th>线宽</th><th>线宽 ÷ 最小点径</th><th>线段数</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>D′ 开放勺斗</td><td class="num">4.8</td><td class="num">2.9</td><td class="num">1.66×</td><td class="num">0.9</td><td class="num">0.31</td><td class="num">5（斗 4 + 出画 1）</td></tr>
+      <tr><td>E′ 负形星图</td><td class="num">5.2（洞）</td><td class="num">3.1（洞）</td><td class="num">1.68×</td><td class="num">1.5（切）</td><td class="num">0.48</td><td class="num">2</td></tr>
+      <tr><td>F′ 环内星图</td><td class="num">4.4</td><td class="num">2.6</td><td class="num">1.69×</td><td class="num">0.8（环 1.3）</td><td class="num">0.31</td><td class="num">2</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <b>16px 档的同一张表</b>（节点放大、连线数不增）：D′ 6.2 / 3.8，线 1.7（0.45）；E′ 洞 6.0 / 3.6，切 2.0（0.56）；F′ 6.2 / 3.6，线 1.2（0.33），环 1.4（0.39）。
+    <b>光学居中：</b>D′ 的斗重心落在 (9.1, 12.7)，刻意偏左 2.9——右上留给出画线，重心与「方向」一起工作，这种偏移是构图而不是失衡；
+    F′ 三节点的面积加权重心在 (11.6, 11.8)，环保持几何居中（偏差 0.44/0.22，肉眼为「环内略偏左」，正是不呆板的原因）；E′ 底板对称，切口取走的重量由右侧留白补回，不做平移。
+  </div>
+
+  <h2><span class="idx">07</span>强调色：只点一个节点</h2>
+  <p class="hint">强调色只用一处——连接数最高的那颗。它在语义上就是「知识网络的枢纽」，也是最该被看见的位置。其余节点、全部连线保持单色。</p>
+  <div class="panel d" style="gap:36px;padding:26px">
+    <svg style="width:64px;height:64px" viewBox="0 0 24 24">
+      <path d="M4.6 9.5 L12.4 7.7 L13.8 16 L5.6 17.7 Z" fill="none" stroke="#0FA2E6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.4 7.7 L25 1.4" fill="none" stroke="#0FA2E6" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="13.8" cy="16" r="1.45" fill="#0FA2E6"/>
+      <circle cx="4.6" cy="9.5" r="1.45" fill="#0FA2E6"/>
+      <circle cx="5.6" cy="17.7" r="1.45" fill="#0FA2E6"/>
+      <circle cx="12.4" cy="7.7" r="2.4" fill="#7FD4F5"/>
+    </svg>
+    <div class="cell"><svg class="s24 on-brand"><use href="#d24"/></svg><span class="cap">单色（默认）</span></div>
+    <span class="tag">强调色 = <code>#7FD4F5</code>，仅交汇节点</span>
+  </div>
+
+  <h2><span class="idx">08</span>对比度（WCAG 2.1）</h2>
+  <table>
+    <thead><tr><th>组合</th><th>前景</th><th>背景</th><th>比值</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr><td>深底 · 主色</td><td class="num">#0FA2E6</td><td class="num">#0B1220</td><td class="num">6.5 : 1</td><td class="good">≥ 4.5 通过</td></tr>
+      <tr><td>深底 · 强调色</td><td class="num">#7FD4F5</td><td class="num">#0B1220</td><td class="num">11.4 : 1</td><td class="good">通过</td></tr>
+      <tr><td>浅底 · 深青</td><td class="num">#0B5F8A</td><td class="num">#FFFFFF</td><td class="num">7.0 : 1</td><td class="good">通过</td></tr>
+      <tr><td>浅底 · 纯黑</td><td class="num">#000000</td><td class="num">#FFFFFF</td><td class="num">21.0 : 1</td><td class="good">通过</td></tr>
+      <tr><td class="bad">浅底直接用主色（勿用）</td><td class="num">#0FA2E6</td><td class="num">#FFFFFF</td><td class="num">2.5 : 1</td><td class="bad">不通过</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="idx">09</span>16px 各自砍了什么</h2>
+  <table>
+    <thead><tr><th>候选</th><th>砍掉的</th><th>留下的「连接证据」</th><th>风险</th></tr></thead>
+    <tbody>
+      <tr><td>D′</td><td>斗口最远的一点及其两条边（4→3 节点、5→3 段）</td><td>交汇点 + 2 段连线 + 出画线</td><td>出画线在 16px 只余 2px，可能被裁成断头；侧栏 20px 需预留右侧内边距</td></tr>
+      <tr><td>E′</td><td>什么都不砍（拓扑已是最小：3 节点 2 连线）</td><td>三个洞 + 两段切口</td><td>切口必须 2.0 才活，负形的固有代价</td></tr>
+      <tr><td>F′</td><td>节点的系留位置（最右节点内收 0.8），不砍节点</td><td>环 + 3 节点 + 2 段线 + 缺口</td><td>环与节点的间隙在 16px 只有约 2px，密屏上会贴住</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="idx">10</span>选完之后我会改什么（现在都没动）</h2>
+  <table>
+    <thead><tr><th>位置</th><th>动作</th></tr></thead>
+    <tbody>
+      <tr><td><code>docs/brand.md</code> §1 / §6</td><td>写入定位句「北斗：知识如星，彼此相连」+ 副标中英文；§6 的「七点连线」改为「节点-连线星图」并附点径/线宽规则</td></tr>
+      <tr><td><code>client/public/favicon.svg</code></td><td>用选中方向的 16px 版覆盖（深底 + 提亮青 <code>#7FD4F5</code>）</td></tr>
+      <tr><td><code>client/src/components/Layout.tsx</code></td><td>品牌区图标 20px + 文案「北斗 / BEIDOU MEMORY」（含移动端 Sheet）</td></tr>
+      <tr><td><code>vite-plugin-app-title.mjs</code> + 两套 vite 配置</td><td><code>APP_TITLE</code> 缺省统一为「北斗」</td></tr>
+      <tr><td>登录页 / 关于页</td><td>副标用「知识如星，彼此相连」/ <code>BEIDOU — knowledge, connected</code>；关于页加大图与这句定位</td></tr>
+      <tr><td><code>docs/brand/{icon,favicon,icon-mono,apple-touch-icon}.svg</code></td><td>当前是 D′ 的副本，按选中方向定稿；E′ / F′ 选中需另出 180 专用版</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    北斗 · 星图图标候选 D′ / E′ / F′ · 资源与 <code>docs/brand/preview.html</code> 同目录 ·
+    全部为 24 网格单色矢量，改一个 <code>currentColor</code> 即为品牌色 · 无外部依赖、无字体、无位图
+  </footer>
+</div>
+</body>
+</html>

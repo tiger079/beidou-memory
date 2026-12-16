@@ -1,0 +1,43 @@
+{
+  "id": "beidou_rerank_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "记忆检索重排",
+  "description": "检索候选记忆的LLM listwise重排，将用户查询与候选记忆列表按语义相关性从高到低排序，输出相关条目的id和相关性理由",
+  "icon": "",
+  "paramsSchema": {
+    "required": [
+      "query",
+      "candidate_memories"
+    ],
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "用户查询内容"
+      },
+      "candidate_memories": {
+        "type": "string",
+        "description": "候选记忆列表，每条包含id与内容，最多20条"
+      }
+    }
+  },
+  "formValue": {
+    "prompt": "你是一位专业的语义匹配专家。请根据用户查询，对候选记忆列表进行相关性排序。\n\n用户查询：{{input.query}}\n\n候选记忆列表：{{input.candidate_memories}}\n\n排序要求：\n1. 仅保留与用户查询真正相关的候选记忆\n2. 按语义相关性从高到低排序\n3. 每个候选记忆输出id和相关性理由，理由要简洁明了，不超过50字\n4. 如果没有相关的候选记忆，返回空数组",
+    "jsonStructure": [
+      {
+        "paramType": "Array",
+        "paramDescription": "排序后的相关候选记忆列表，items schema: {id: string(候选条目的id), reason: string(该条与查询相关性的简要理由)}",
+        "name": "ranked"
+      }
+    ],
+    "modelID": "2015",
+    "modelParams": {
+      "temperature": 0.5,
+      "maxTokens": 8192
+    }
+  },
+  "createdAt": 1792396853788,
+  "updatedAt": 1792396853788,
+  "createdBy": 7652571148699012286
+}

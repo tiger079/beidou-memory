@@ -1,0 +1,35 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.link_build_runs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  family character varying(32) NOT NULL,
+  started_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at timestamp(3) with time zone NULL,
+  edges integer NOT NULL DEFAULT 0,
+  status character varying(16) NOT NULL DEFAULT 'running'::character varying,
+  error text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  mode character varying(16) NOT NULL DEFAULT 'incremental'::character varying,
+  bank_name character varying(255) NOT NULL DEFAULT ''::character varying,
+  switches jsonb NULL,
+  CONSTRAINT link_build_runs_pkey PRIMARY KEY (id),
+  CONSTRAINT link_build_runs_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT link_build_runs_status_check CHECK (((status)::text = ANY ((ARRAY['running'::character varying, 'ok'::character varying, 'failed'::character varying])::text[]))),
+  CONSTRAINT link_build_runs_family_check CHECK (((family)::text = ANY ((ARRAY['temporal'::character varying, 'semantic'::character varying, 'entity'::character varying, 'causal'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_link_build_runs_bank ON workspace_aadkzyogiuqfw.link_build_runs USING btree (bank_id, started_at DESC) TABLESPACE pg_default;
+COMMENT ON TABLE workspace_aadkzyogiuqfw.link_build_runs IS '链接层构造运行记录：每库每族一条，失败留痕';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.link_build_runs.switches IS '@type { recallGraphEnabled: boolean; linkIncrementalOnRetain: boolean; linkSemanticThreshold: number | null }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.link_build_runs.mode IS '构建模式：incremental=按族增量补建（默认）/ full=全量重建（需显式确认）';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.link_build_runs.bank_name IS '触发时目标库名快照';
+

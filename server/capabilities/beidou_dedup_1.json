@@ -1,0 +1,38 @@
+{
+  "id": "beidou_dedup_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "智能体记忆召回去重",
+  "description": "对按相关性排序的候选记忆列表进行语义去重，识别重复或近似重复的条目，返回待删除的条目ID列表",
+  "icon": "",
+  "paramsSchema": {
+    "type": "object",
+    "properties": {
+      "input_text": {
+        "type": "string",
+        "description": "按相关性降序排列的候选记忆列表，每行格式为 [条目id] 记忆内容"
+      }
+    },
+    "required": [
+      "input_text"
+    ]
+  },
+  "formValue": {
+    "jsonStructure": [
+      {
+        "name": "drop_ids",
+        "paramType": "Array",
+        "paramDescription": "待删除条目的id列表，items schema: {id: string(待删除条目的id)}"
+      }
+    ],
+    "modelID": "2015",
+    "modelParams": {
+      "maxTokens": 8192,
+      "temperature": 0
+    },
+    "prompt": "你是专业的语义去重专家，负责对候选记忆列表进行去重处理。\n\n以下是按相关性降序排列的候选记忆列表，每行格式为「[条目id] 记忆内容」：\n{{input.input_text}}\n\n去重规则：\n1. 仅当两条内容表达完全相同的事实/同一经历时才判定为重复\n2. 主题相关但包含不同信息的条目不算重复\n3. 同一事实的重复表述、仅措辞差异的相同内容属于重复\n4. 不同抽象层级的条目不算重复：一条是具体原始记录（含具体数值、日期、坐标、参数等细节），另一条是对它的归纳总结或过程描述，即使主题相同也属互补关系，双方都保留\n5. 对于重复条目组，保留排名更靠前的条目，其余条目标记为待删除\n6. 无重复时返回空数组\n\n请输出待删除条目的id列表。"
+  },
+  "createdAt": 1793589705087,
+  "updatedAt": 1796506053951,
+  "createdBy": 7652571148699012286
+}

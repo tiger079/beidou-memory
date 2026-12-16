@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "def": "CREATE TRIGGER apikey_cache_invalidate_trigger AFTER INSERT OR DELETE OR UPDATE OR TRUNCATE ON rds_ai_sys.key_info FOR EACH STATEMENT EXECUTE FUNCTION rds_ai_sys.apikey_cache_invalidate()",
+      "tgname": "apikey_cache_invalidate_trigger"
+    },
+    {
+      "def": "CREATE TRIGGER proxy_cache_invalidate_trigger AFTER INSERT OR DELETE OR UPDATE OR TRUNCATE ON rds_ai_sys.proxy_info FOR EACH STATEMENT EXECUTE FUNCTION rds_ai_sys.proxy_cache_invalidate()",
+      "tgname": "proxy_cache_invalidate_trigger"
+    },
+    {
+      "def": "CREATE TRIGGER tg_experiences_embedding BEFORE INSERT OR UPDATE OF content, entities, occurred_at ON workspace_aadkzyogiuqfw.experiences FOR EACH ROW EXECUTE FUNCTION fn_memory_refresh_embedding()",
+      "tgname": "tg_experiences_embedding"
+    },
+    {
+      "def": "CREATE TRIGGER tg_observations_embedding BEFORE INSERT OR UPDATE OF statement, entities, occurred_at ON workspace_aadkzyogiuqfw.observations FOR EACH ROW EXECUTE FUNCTION fn_memory_refresh_embedding()",
+      "tgname": "tg_observations_embedding"
+    },
+    {
+      "def": "CREATE TRIGGER tg_world_facts_embedding BEFORE INSERT OR UPDATE OF content, entities, occurred_at ON workspace_aadkzyogiuqfw.world_facts FOR EACH ROW EXECUTE FUNCTION fn_memory_refresh_embedding()",
+      "tgname": "tg_world_facts_embedding"
+    }
+  ]
+}

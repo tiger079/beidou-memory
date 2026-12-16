@@ -1,0 +1,25 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.mental_models (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  question text NOT NULL,
+  answer text NOT NULL DEFAULT ''::text,
+  refreshed_at timestamp(3) with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  history jsonb NOT NULL DEFAULT '[]'::jsonb,
+  CONSTRAINT mental_models_pkey PRIMARY KEY (id),
+  CONSTRAINT mental_models_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_mental_models_bank ON workspace_aadkzyogiuqfw.mental_models USING btree (bank_id) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.mental_models.history IS '@type { answer: string; refreshedAt: string | null; capturedAt: string }[] 答案覆盖前前像（最多保留最近 20 条，TS 侧截断）';
+

@@ -1,0 +1,240 @@
+@import "./platform/toolkit-base.css";
+@import "tw-animate-css";
+@import "./tailwind-theme.css";
+@import "./typography.css";
+
+@config "../../tailwind.config.ts";
+
+/* 单套深色系：dark 变体恒真，不随用户 OS 明暗漂移 */
+@custom-variant dark (&);
+
+/**
+ * 北斗视觉 Token（定稿 v1，取值唯一来源：docs/brand/visual-samples/final-tokens.md）
+ *
+ * 为什么带 `bd-` 前缀：定稿的 `--accent` 是「全站唯一高能色（琥珀）」，而 shadcn 的
+ * `--accent` 是「浅灰底（导航 hover / 选中）」，两者语义相反。同名定义会把导航选中态
+ * 直接染成琥珀，所以颜色一律走 `--bd-*`，再由 tailwind-theme.css 按语义映射回 shadcn 槽位。
+ */
+:root {
+  /* 颜色 */
+  --bd-bg: #070b14;
+  --bd-bg-elevated: #0c1220;
+  --bd-card: #101828;
+  --bd-border: #1a2438;
+  --bd-border-strong: #22304a;
+  --bd-fg: #dfe7f5;
+  --bd-fg-muted: #7e8ba6;
+  --bd-accent: #e8a33d;
+  --bd-accent-soft: #f0c078;
+  --bd-sky: radial-gradient(120% 88% at 16% -6%, #0e1a33, transparent 68%);
+
+  /* 间距（4 的倍数） */
+  --bd-space-1: 4px;
+  --bd-space-2: 8px;
+  --bd-space-3: 12px;
+  --bd-space-4: 16px;
+  --bd-space-5: 20px;
+  --bd-space-6: 24px;
+  --bd-space-8: 32px;
+  --bd-space-12: 48px;
+
+  /* 字号层级 */
+  --bd-text-hero: 30px;
+  --bd-text-section: 16px;
+  --bd-text-sub: 13px;
+  --bd-text-body: 13px;
+  --bd-text-muted: 12px;
+  --bd-text-num: 12.5px;
+  --bd-text-metric: 22px;
+
+  /* 圆角与阴影（三档，深底不用外投影做层次） */
+  --bd-radius-card: 10px;
+  --bd-radius-overlay: 14px;
+  --bd-radius-input: 8px;
+  --bd-shadow-card: inset 0 1px 0 rgba(255, 255, 255, .03);
+  --bd-shadow-overlay: 0 24px 64px rgba(0, 0, 0, .62);
+  --bd-shadow-input: inset 0 1px 2px rgba(0, 0, 0, .25);
+
+  /* 动效 */
+  --bd-ease: cubic-bezier(.22, .61, .36, 1);
+  --bd-dur-hover: 150ms;
+  --bd-dur-press: 90ms;
+  --bd-dur-reveal: 800ms;
+  --bd-dur-char: 900ms;
+  --bd-char-step: 45ms;
+  --bd-dur-pulse: 2.6s;
+  --bd-dur-parallax: 600ms;
+}
+
+/* 画布暗角与静态颗粒（一次栅格化，不逐帧重绘） */
+.bd-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, .18) 72%,
+    rgba(0, 0, 0, .35) 100%
+  );
+}
+
+.bd-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: .028;
+}
+
+@keyframes bdIntroFlashOut {
+  from { opacity: .9 }
+  to { opacity: 0 }
+}
+
+.bd-intro-flash {
+  animation: bdIntroFlashOut 180ms ease-out both;
+}
+
+/* =========================================================
+   页面动效（只有这三组；开关统一读 html[data-motion]）
+
+   刻意不写 @media (prefers-reduced-motion: reduce)：系统偏好已由
+   motion-preference.ts 折算进 data-motion，两处都写会让「强制开启」失效。
+   ========================================================= */
+@keyframes bdCharIn {
+  from { opacity: 0; transform: translateY(.32em) rotate(2deg); filter: blur(6px) }
+  to { opacity: 1; transform: none; filter: none }
+}
+@keyframes bdRevealIn {
+  from { opacity: 0; transform: translateY(26px) }
+  to { opacity: 1; transform: none }
+}
+@keyframes bdLivePulse {
+  from { transform: scale(1); opacity: .5 }
+  to { transform: scale(3.4); opacity: 0 }
+}
+/* 表单向导（v1.84.0）：整页动画只有下面三组，时长/缓动仍取 --bd-*，不另建 token */
+@keyframes bdStepIn {
+  from { opacity: 0; transform: translateX(var(--bd-step-x, 16px)) }
+  to { opacity: 1; transform: none }
+}
+@keyframes bdShakeOnce {
+  0%, 100% { transform: translateX(0) }
+  25% { transform: translateX(-2px) }
+  75% { transform: translateX(2px) }
+}
+@keyframes bdFlashOnce {
+  from { box-shadow: 0 0 0 0 var(--bd-accent) }
+  to { box-shadow: 0 0 0 7px transparent }
+}
+
+.bd-char {
+  display: inline-block;
+  animation: bdCharIn var(--bd-dur-char) var(--bd-ease) both;
+  animation-delay: calc(var(--bd-i, 0) * var(--bd-char-step));
+}
+.bd-reveal {
+  animation: bdRevealIn var(--bd-dur-reveal) var(--bd-ease) both;
+  animation-delay: var(--bd-d, 0ms);
+}
+.bd-live {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.bd-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: bdLivePulse var(--bd-dur-pulse) var(--bd-ease) infinite;
+}
+
+/* 步骤切换：`--bd-step-x` 给方向（下一步 -16px 从左来，上一步 +16px 从右来） */
+.bd-step-in {
+  animation: bdStepIn 240ms var(--bd-ease) both;
+}
+/* 字段校验失败：左右各 2px，一次 150ms；由动画结束摘类保证可重复触发 */
+.bd-shake-once {
+  animation: bdShakeOnce var(--bd-dur-hover) var(--bd-ease) 1 both;
+}
+/* 保存成功的琥珀描边闪一次 */
+.bd-flash-once {
+  animation: bdFlashOnce 600ms var(--bd-ease) 1 both;
+}
+
+/* 向导是表单页：同一套 keyframes，时长压短 */
+.bd-wizard {
+  --bd-dur-char: 520ms;
+  --bd-char-step: 32ms;
+  --bd-dur-reveal: 360ms;
+}
+/* 每步卡内元素最多 4 个错峰 60ms，之后统一收口到 180ms */
+.bd-wizard-step > * {
+  animation: bdRevealIn var(--bd-dur-reveal) var(--bd-ease) both;
+}
+.bd-wizard-step > :nth-child(1) { --bd-d: 0ms }
+.bd-wizard-step > :nth-child(2) { --bd-d: 60ms }
+.bd-wizard-step > :nth-child(3) { --bd-d: 120ms }
+.bd-wizard-step > :nth-child(4) { --bd-d: 180ms }
+.bd-wizard-step > :nth-child(n+5) { --bd-d: 180ms }
+
+/* 关闭：停在终态，不能停在 opacity: 0 */
+html[data-motion="off"] .bd-char,
+html[data-motion="off"] .bd-reveal,
+html[data-motion="off"] .bd-step-in,
+html[data-motion="off"] .bd-shake-once,
+html[data-motion="off"] .bd-flash-once,
+html[data-motion="off"] .bd-wizard-step > * {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+html[data-motion="off"] .bd-live::after {
+  animation: none;
+  opacity: 0;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--bd-accent);
+  color: var(--bd-bg);
+}
+
+html {
+  caret-color: var(--bd-accent);
+  scrollbar-color: var(--bd-border-strong) var(--bd-bg);
+}
+
+/* v3 迁移：琥珀渐变（顶栏 4px 下沿、侧栏 active 底）——取值仍取 --bd-* */
+.bg-primary-gradient {
+  background-image: linear-gradient(135deg, var(--bd-accent) 0%, var(--bd-accent-soft) 100%);
+}
+.border-primary-gradient {
+  border-image: linear-gradient(135deg, var(--bd-accent) 0%, var(--bd-accent-soft) 100%) 1;
+}
+.bd-card {
+  box-shadow: var(--bd-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) .bd-char,
+  html:not([data-motion]) .bd-reveal,
+  html:not([data-motion]) .bd-step-in,
+  html:not([data-motion]) .bd-shake-once,
+  html:not([data-motion]) .bd-flash-once,
+  html:not([data-motion]) .bd-wizard-step > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  html:not([data-motion]) .bd-live::after {
+    animation: none;
+    opacity: 0;
+  }
+}

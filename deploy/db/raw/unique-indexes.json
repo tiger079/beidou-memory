@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "def": "CREATE UNIQUE INDEX idx_contradiction_pairs_unordered ON workspace_aadkzyogiuqfw.contradiction_pairs USING btree (bank_id, LEAST(side_a_id, side_b_id), GREATEST(side_a_id, side_b_id))",
+      "idxname": "idx_contradiction_pairs_unordered",
+      "tbl": "contradiction_pairs"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX idx_entities_bank_name ON workspace_aadkzyogiuqfw.entities USING btree (bank_id, name)",
+      "idxname": "idx_entities_bank_name",
+      "tbl": "entities"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_memory_links_typed_edge ON workspace_aadkzyogiuqfw.memory_links USING btree (src_memory_id, dst_memory_id, link_type, COALESCE(relation, ''::text))",
+      "idxname": "uq_memory_links_typed_edge",
+      "tbl": "memory_links"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_retain_audit_inflight ON workspace_aadkzyogiuqfw.retain_audit USING btree (bank_id, hash) WHERE ((status)::text = ANY ((ARRAY['processing'::character varying, 'extracting'::character varying])::text[]))",
+      "idxname": "uq_retain_audit_inflight",
+      "tbl": "retain_audit"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_skill_cards_bank_lower_name ON workspace_aadkzyogiuqfw.skill_cards USING btree (bank_id, lower((name)::text))",
+      "idxname": "uq_skill_cards_bank_lower_name",
+      "tbl": "skill_cards"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX skill_candidates_pkey ON workspace_aadkzyogiuqfw.skill_candidates USING btree (id)",
+      "idxname": "skill_candidates_pkey",
+      "tbl": "skill_candidates"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_skill_candidates_bank_fp ON workspace_aadkzyogiuqfw.skill_candidates USING btree (bank_id, fingerprint) WHERE ((status)::text = 'pending'::text)",
+      "idxname": "uq_skill_candidates_bank_fp",
+      "tbl": "skill_candidates"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX task_episodes_pkey ON workspace_aadkzyogiuqfw.task_episodes USING btree (id)",
+      "idxname": "task_episodes_pkey",
+      "tbl": "task_episodes"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_task_episodes_bank_task ON workspace_aadkzyogiuqfw.task_episodes USING btree (bank_id, task_id) WHERE (task_id IS NOT NULL)",
+      "idxname": "uq_task_episodes_bank_task",
+      "tbl": "task_episodes"
+    },
+    {
+      "def": "CREATE UNIQUE INDEX uq_entity_merge_decisions_cluster ON workspace_aadkzyogiuqfw.entity_merge_decisions USING btree (bank_id, cluster_key)",
+      "idxname": "uq_entity_merge_decisions_cluster",
+      "tbl": "entity_merge_decisions"
+    }
+  ]
+}

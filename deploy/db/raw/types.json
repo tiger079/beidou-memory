@@ -1,0 +1,606 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "attname": "id",
+      "coltype": "bigint",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "tag",
+      "coltype": "character varying(32)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "ddl",
+      "coltype": "text",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "txid",
+      "coltype": "character varying(16)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "username",
+      "coltype": "character varying(64)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "database",
+      "coltype": "character varying(64)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "schema",
+      "coltype": "character varying(64)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "search_path",
+      "coltype": "text",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "client_address",
+      "coltype": "character varying(64)",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "client_port",
+      "coltype": "integer",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "event_time",
+      "coltype": "timestamp with time zone",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "temp_tables",
+      "coltype": "text",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "note",
+      "coltype": "text",
+      "typname": "_volc_dts_pg_ddl_d01ac8138d15487fbbbc429e39bc0aef",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "uuid",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "agent_name",
+      "coltype": "character varying(100)",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "agent_type",
+      "coltype": "character varying(50)",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "bank_id",
+      "coltype": "uuid",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "channel",
+      "coltype": "character varying(10)",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "status",
+      "coltype": "character varying(20)",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "skepticism",
+      "coltype": "integer",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "literalism",
+      "coltype": "integer",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "empathy",
+      "coltype": "integer",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "onboarded_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_by",
+      "coltype": "user_profile",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_by",
+      "coltype": "user_profile",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": "api_key_ref",
+      "coltype": "character varying(255)",
+      "typname": "agents",
+      "typtype": "c"
+    },
+    {
+      "attname": null,
+      "coltype": null,
+      "typname": "ai_function_type",
+      "typtype": "e"
+    },
+    {
+      "attname": "tenant_id",
+      "coltype": "bigint",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "app_id",
+      "coltype": "character varying(256)",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "biz_app_id",
+      "coltype": "character varying(256)",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "source_system",
+      "coltype": "character varying(128)",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "app_env",
+      "coltype": "character varying(64)",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "is_delete",
+      "coltype": "smallint",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "created_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "updated_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "deleted_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "bigint",
+      "typname": "app_mapping",
+      "typtype": "c"
+    },
+    {
+      "attname": "tenant_id",
+      "coltype": "bigint",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "app_id",
+      "coltype": "character varying(256)",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "resource_type",
+      "coltype": "character varying(128)",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "resource_id",
+      "coltype": "character varying(256)",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "app_env",
+      "coltype": "character varying(128)",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "is_delete",
+      "coltype": "smallint",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "created_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "updated_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "deleted_at",
+      "coltype": "timestamp with time zone",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "bigint",
+      "typname": "app_resources",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "uuid",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "name",
+      "coltype": "character varying(100)",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "background",
+      "coltype": "text",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "skepticism",
+      "coltype": "integer",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "literalism",
+      "coltype": "integer",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "empathy",
+      "coltype": "integer",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "is_shared",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_by",
+      "coltype": "user_profile",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_by",
+      "coltype": "user_profile",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_prune_enabled",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_dedup_enabled",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "prefer_observations",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_gate_enabled",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_min_score",
+      "coltype": "real",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_skill_gate_enabled",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "recall_graph_enabled",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "link_incremental_on_retain",
+      "coltype": "boolean",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "link_semantic_threshold",
+      "coltype": "double precision",
+      "typname": "banks",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "uuid",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "bank_id",
+      "coltype": "uuid",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "subject",
+      "coltype": "character varying(255)",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "event_type",
+      "coltype": "character varying(20)",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "old_id",
+      "coltype": "uuid",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "old_hash",
+      "coltype": "character varying(128)",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "new_id",
+      "coltype": "uuid",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "new_hash",
+      "coltype": "character varying(128)",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "preimage",
+      "coltype": "text",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "detail",
+      "coltype": "text",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_by",
+      "coltype": "user_profile",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "_updated_by",
+      "coltype": "user_profile",
+      "typname": "belief_events",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "character varying",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "name",
+      "coltype": "character varying",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "comment",
+      "coltype": "character varying",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "public",
+      "coltype": "boolean",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "file_size_limit",
+      "coltype": "bigint",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "allowed_mime_types",
+      "coltype": "text",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "created_at",
+      "coltype": "timestamp with time zone",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "created_by",
+      "coltype": "storage.user_profile",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "updated_at",
+      "coltype": "timestamp with time zone",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "updated_by",
+      "coltype": "storage.user_profile",
+      "typname": "buckets",
+      "typtype": "c"
+    },
+    {
+      "attname": "id",
+      "coltype": "uuid",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "bank_id",
+      "coltype": "uuid",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "candidates",
+      "coltype": "integer",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "merged",
+      "coltype": "integer",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "invalidated",
+      "coltype": "integer",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "detail",
+      "coltype": "text",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    },
+    {
+      "attname": "_created_at",
+      "coltype": "timestamp(3) with time zone",
+      "typname": "consolidation_runs",
+      "typtype": "c"
+    }
+  ]
+}
