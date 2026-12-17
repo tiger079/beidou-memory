@@ -110,10 +110,11 @@ export async function extractChunkWithBisect(
   chunk: string,
   disposition: BankDisposition,
   depth = 0,
+  referenceDate?: string,
 ): Promise<BisectOutcome> {
   const { aiService, logger } = deps;
   try {
-    const result = await aiService.extract(chunk, disposition);
+    const result = await aiService.extract(chunk, disposition, referenceDate);
     return { result, degradedTexts: [], lastError: null };
   } catch (error) {
     if (depth >= BISECT_MAX_DEPTH || chunk.length < BISECT_MIN_CHARS) {
@@ -130,8 +131,8 @@ export async function extractChunkWithBisect(
     // 左右两半彼此独立，并发重提；结果仍按左→右拼接，与串行一致
     const [leftOutcome, rightOutcome]: [BisectOutcome, BisectOutcome] =
       await Promise.all([
-        extractChunkWithBisect(deps, left, disposition, depth + 1),
-        extractChunkWithBisect(deps, right, disposition, depth + 1),
+        extractChunkWithBisect(deps, left, disposition, depth + 1, referenceDate),
+        extractChunkWithBisect(deps, right, disposition, depth + 1, referenceDate),
       ]);
     return {
       result: mergeExtracted(leftOutcome.result, rightOutcome.result),
@@ -147,6 +148,7 @@ export async function extractInChunks(
   deps: ChunkExtractionDeps,
   chunks: string[],
   disposition: BankDisposition,
+  referenceDate?: string,
 ): Promise<FoldedExtraction> {
   const factsMap = new Map<string, ExtractedFact>();
   const experiencesSet = new Set<string>();
@@ -163,7 +165,7 @@ export async function extractInChunks(
     chunks,
     EXTRACT_CHUNK_CONCURRENCY,
     (chunk: string): Promise<BisectOutcome> =>
-      extractChunkWithBisect(deps, chunk, disposition),
+      extractChunkWithBisect(deps, chunk, disposition, 0, referenceDate),
   );
 
   for (let i = 0; i < outcomes.length; i += 1) {

@@ -16,7 +16,7 @@ import {
 } from './graph-signals';
 
 /** graph 通道种子上限：取基础五路融合序前 N 作为扩散种子 */
-const GRAPH_SEED_LIMIT = 8;
+const GRAPH_SEED_LIMIT = 16;
 /** graph 通道读边上限 */
 const GRAPH_EDGE_LIMIT = 80;
 /** graph 通道邻居节点上限 */

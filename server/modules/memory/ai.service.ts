@@ -475,11 +475,15 @@ export class AiService {
   async extract(
     originalText: string,
     disposition?: BankDisposition,
+    referenceDate?: string,
   ): Promise<ExtractedMemory> {
     const traitBlock = disposition ? dispositionPrompt(disposition) : '';
-    const datedText = `${traitBlock}【当前日期 ${new Date()
-      .toISOString()
-      .slice(0, 10)}】原文：\n${originalText}`;
+    // 参考日期：调用方给了事件日期（如 occurredAt）就以它为准，否则用今天。
+    const refDay: string =
+      typeof referenceDate === 'string' && /^\d{4}-\d{2}-\d{2}/u.test(referenceDate)
+        ? referenceDate.slice(0, 10)
+        : new Date().toISOString().slice(0, 10);
+    const datedText = `${traitBlock}【当前日期 ${refDay}】原文：\n${originalText}`;
     let output = await this.callExtract(datedText);
     let result = this.parseExtraction(output);
     if (this.isEmptyExtraction(result)) {

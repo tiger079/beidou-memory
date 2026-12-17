@@ -59,9 +59,9 @@ import {
 } from './recall/filter';
 import type { MemoryRowData } from './recall/recall.shared';
 
-const RRF_LIMIT_DEFAULT = 20;
+const RRF_LIMIT_DEFAULT = 100;
 /** 开启重排时放宽融合候选，给重排器更多候选（对齐官方重排前预算思路） */
-const RRF_LIMIT_RERANK = 40;
+const RRF_LIMIT_RERANK = 100;
 
 @Injectable()
 export class RecallService {

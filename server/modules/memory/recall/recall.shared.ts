@@ -1,11 +1,11 @@
 import type { MemoryNetworkType, Speaker } from '@shared/api.interface';
 
 /** 单通道出口命中上限 */
-export const CHANNEL_LIMIT = 20;
+export const CHANNEL_LIMIT = 40;
 /** 向量通道每表取多少条（影子列 ANN 路径与原列精确路径共用，保证两侧口径一致） */
-export const VECTOR_LIMIT = 20;
+export const VECTOR_LIMIT = 40;
 /** 单路拉取的候选上限（融合前，留出跨表合并后的裁剪空间） */
-export const CHANNEL_FETCH_LIMIT = 40;
+export const CHANNEL_FETCH_LIMIT = 80;
 /** cosine 距离阈值：实测相关文本 ≤0.46、无关文本 ≥0.68，取拐点 0.6 */
 export const VECTOR_DISTANCE_MAX = 0.6;
 

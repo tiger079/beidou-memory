@@ -283,6 +283,7 @@ export class RetainService {
       { aiService: this.aiService, logger: this.logger },
       chunks,
       disposition,
+      fallbackOccurredAt ? fallbackOccurredAt.toISOString().slice(0, 10) : undefined,
     );
     if (folded.merged === null) {
       return retainDegraded(
