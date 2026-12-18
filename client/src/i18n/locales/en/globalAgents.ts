@@ -1,0 +1,75 @@
+export default {
+  title: 'Agents',
+  description:
+    'One agent maps to one memory bank (1:1). Register, review access, disable, or delete agents here.',
+  searchPlaceholder: 'Search agent name / ID / memory bank name',
+  searchAria: 'Search agents',
+  statusFilterAria: 'Filter by status',
+  allStatuses: 'All statuses',
+  status: {
+    active: 'Running',
+    pending: 'Pending',
+    disabled: 'Disabled',
+  },
+  columns: {
+    agent: 'Agent',
+    status: 'Status',
+    bank: 'Memory bank',
+    channel: 'Primary channel',
+    memories: 'Memory count',
+    entities: 'Entities',
+    lastActivity: 'Last activity',
+    actions: 'Actions',
+  },
+  bankNameUnavailable: 'Bank name unavailable',
+  openBankAria: 'Open memory bank {{name}}',
+  actions: {
+    openBank: 'Open bank',
+    accessCard: 'Access card',
+    enable: 'Enable',
+    disable: 'Disable',
+    accessCardAria: 'View access card: {{name}}',
+    enableAria: 'Enable agent {{name}}',
+    disableAria: 'Disable agent {{name}}',
+  },
+  danger: {
+    title: 'Delete agent: {{name}}',
+    impactLead:
+      'This deletes agent {{name}} and cascades to all facts, experiences, observations, mental models, links, and audit records in memory bank {{bankId}}.',
+    impactSecond:
+      'Deleted data cannot be recovered, and there is no way to delete only the agent while keeping the memory bank.',
+    prompt: 'Type the agent name to confirm',
+    mismatch: 'Does not match the agent name; cannot execute.',
+    confirmLabel: 'Delete agent and memory bank',
+    cancelLabel: 'Cancel',
+    busyLabel: 'Deleting…',
+    errorFallback: 'Deletion failed. Please try again.',
+    triggerLabel: 'Delete',
+    triggerTitle: 'Only disabled agents can be deleted. Disable the agent first.',
+  },
+  empty: {
+    noAgents: 'No agents yet: registering one creates and binds a memory bank automatically',
+    noMatch: 'No matching agents',
+  },
+  register: {
+    button: 'Register agent',
+    dialogTitle: 'Register agent',
+    dialogDescription:
+      'Registering automatically creates and binds a memory bank (1:1) with the same name as the agent.',
+  },
+  retry: 'Retry',
+  toast: {
+    registered: 'Agent registered',
+    registerFailed: 'Failed to register the agent',
+    enabled: 'Agent enabled',
+    disabled: 'Agent disabled',
+    statusFailed: 'Failed to update status',
+    deleted: 'Deleted agent {{name}} and its memory bank',
+  },
+  errors: {
+    listLoadFailed: 'Failed to load the agent list',
+    cardLoadFailed: 'Failed to load the access card',
+    copyFailed: 'Copy failed',
+  },
+  clipboardUnsupported: 'Clipboard is not supported in this browser',
+};

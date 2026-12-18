@@ -1,11 +1,10 @@
 import { useMemo, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Check, Copy, Plus, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   API_CHANNELS,
-  API_CHANNEL_LABELS,
-  API_KEY_STATUS_LABELS,
   type AgentRecord,
   type ApiCallLog,
   type ApiCallLogList,
@@ -125,16 +124,19 @@ const ErrorRow = ({
   cols: number;
   message: string;
   onRetry: () => void;
-}) => (
-  <tr className="border-0">
-    <td colSpan={cols} className="px-4 py-6 text-center">
-      <span className="break-words text-xs text-destructive">{message}</span>
-      <Button variant="outline" size="sm" className="ml-3" onClick={onRetry}>
-        重试
-      </Button>
-    </td>
-  </tr>
-);
+}) => {
+  const { t } = useTranslation('access');
+  return (
+    <tr className="border-0">
+      <td colSpan={cols} className="px-4 py-6 text-center">
+        <span className="break-words text-xs text-destructive">{message}</span>
+        <Button variant="outline" size="sm" className="ml-3" onClick={onRetry}>
+          {t('actions.retry')}
+        </Button>
+      </td>
+    </tr>
+  );
+};
 
 interface AgentPanelProps {
   agent: AgentRecord | null;
@@ -142,6 +144,7 @@ interface AgentPanelProps {
 
 /** 接入凭证：按智能体列 Key，签发只回一次明文，禁用幂等 */
 const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
+  const { t } = useTranslation('access');
   const queryClient = useQueryClient();
   const [signOpen, setSignOpen] = useState(false);
   const [label, setLabel] = useState('');
@@ -176,7 +179,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
     mutationFn: (id: string) => disableApiKey(id),
     retry: false,
     onSuccess: () => {
-      toast.success('凭证已禁用，持有方下一次调用即失效。');
+      toast.success(t('toast.keyDisabled'));
       setDisableTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['api-keys'] });
     },
@@ -202,11 +205,11 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
     event.preventDefault();
     const trimmed: string = label.trim();
     if (trimmed.length === 0) {
-      setLabelError('凭证名称必填（1-100 个字符）。');
+      setLabelError(t('signDialog.labelRequired'));
       return;
     }
     if (trimmed.length > LABEL_MAX) {
-      setLabelError(`凭证名称不能超过 ${LABEL_MAX} 个字符。`);
+      setLabelError(t('signDialog.labelTooLong', { max: LABEL_MAX }));
       return;
     }
     setLabelError(null);
@@ -218,10 +221,10 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
     try {
       await navigator.clipboard.writeText(plaintext);
       setCopied(true);
-      toast.success('凭证已复制，请保存到安全位置。');
+      toast.success(t('toast.plaintextCopied'));
     } catch (err: unknown) {
       logger.error('复制凭证明文失败', err);
-      toast.error('复制失败：浏览器未授权剪贴板，请手动选中文本复制。');
+      toast.error(t('toast.plaintextCopyFailed'));
     }
   };
 
@@ -234,7 +237,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
     if (agent === null) {
       return (
         <EmptyRow cols={KEY_CELL_COUNT}>
-          还没有注册智能体：凭证按智能体签发，先在「智能体」页注册一个并绑定记忆库。
+          {t('keys.emptyNoAgent')}
         </EmptyRow>
       );
     }
@@ -243,7 +246,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
       return (
         <ErrorRow
           cols={KEY_CELL_COUNT}
-          message={getErrorMessage(keysQuery.error, '凭证列表加载失败。')}
+          message={getErrorMessage(keysQuery.error, t('error.keysLoadFailed'))}
           onRetry={() => {
             void keysQuery.refetch();
           }}
@@ -253,7 +256,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
     if (rows.length === 0) {
       return (
         <EmptyRow cols={KEY_CELL_COUNT}>
-          {agent.agentName} 还没有凭证，点右上「签发凭证」生成第一枚。
+          {t('keys.empty', { name: agent.agentName })}
         </EmptyRow>
       );
     }
@@ -269,14 +272,14 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
           </td>
           <td className="py-2.5 pr-3">
             <Badge variant="outline" className={keyStatusClass(record.status)}>
-              {API_KEY_STATUS_LABELS[record.status]}
+              {record.status === 'disabled' ? t('keyStatus.disabled') : t('keyStatus.active')}
             </Badge>
           </td>
           <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs tabular-nums text-foreground/90">
             {record.calls24h}
           </td>
           <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs text-muted-foreground">
-            {record.lastUsedAt ? formatDateTime(record.lastUsedAt) : '从未使用'}
+            {record.lastUsedAt ? formatDateTime(record.lastUsedAt) : t('keys.neverUsed')}
           </td>
           <td className="whitespace-nowrap py-2.5 pr-3 font-mono text-xs text-muted-foreground">
             {formatDateTime(record.createdAt)}
@@ -286,13 +289,13 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
               variant="outline"
               size="sm"
               disabled={disabledAlready || disableMutation.isPending}
-              title={disabledAlready ? '该凭证已禁用' : '禁用后持有方立即失效'}
+              title={disabledAlready ? t('keys.disabledTitle') : t('keys.disableHint')}
               onClick={() => {
                 disableMutation.reset();
                 setDisableTarget(record);
               }}
             >
-              禁用
+              {t('actions.disable')}
             </Button>
           </td>
         </tr>
@@ -302,10 +305,10 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
 
   return (
     <SectionShell
-      title="接入凭证"
-      description={`按智能体签发库内 Key：明文只在签发那一刻出现一次，列表只保留前缀。${
-        agent ? `当前智能体 ${agent.agentName}。` : ''
-      }`}
+      title={t('keys.title')}
+      description={t('keys.description', {
+        current: agent ? t('keys.descriptionCurrent', { name: agent.agentName }) : '',
+      })}
       actions={
         <Button
           size="sm"
@@ -314,7 +317,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
           onClick={() => setSignOpen(true)}
         >
           <Plus className="h-4 w-4" aria-hidden />
-          签发凭证
+          {t('keys.sign')}
         </Button>
       }
     >
@@ -322,7 +325,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
         <div className="mb-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="break-words">
-            当前部署的凭证由环境变量（OPENAPI_API_KEYS）管理，库内签发未启用，列表可能为空。
+            {t('keys.envManaged')}
           </span>
         </div>
       )}
@@ -330,7 +333,15 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
         <table className="w-full min-w-[880px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-              {['名称', '前缀', '状态', '24h 调用', '最近使用', '创建时间', '操作'].map(
+              {[
+                t('keys.cols.name'),
+                t('keys.cols.prefix'),
+                t('keys.cols.status'),
+                t('keys.cols.calls24h'),
+                t('keys.cols.lastUsed'),
+                t('keys.cols.createdAt'),
+                t('keys.cols.actions'),
+              ].map(
                 (heading: string) => (
                   <th key={heading} scope="col" className="py-2.5 pl-4 pr-3 font-medium last:pr-4">
                     {heading}
@@ -346,22 +357,24 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
       <Dialog open={signOpen} onOpenChange={handleSignOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>签发接入凭证</DialogTitle>
+            <DialogTitle>{t('signDialog.title')}</DialogTitle>
             <DialogDescription>
-              凭证绑定当前所选智能体{agent ? `（${agent.agentName}）` : ''}，签发后只能看到一次明文。
+              {t('signDialog.description', {
+                agent: agent ? t('signDialog.agent', { name: agent.agentName }) : '',
+              })}
             </DialogDescription>
           </DialogHeader>
 
           {plaintext === null ? (
             <form onSubmit={handleSignSubmit} className="space-y-3">
               <div className="space-y-2">
-                <Label htmlFor="api-key-label">凭证名称</Label>
+                <Label htmlFor="api-key-label">{t('signDialog.label')}</Label>
                 <Input
                   id="api-key-label"
                   value={label}
                   maxLength={LABEL_MAX}
                   autoFocus
-                  placeholder="例如：防火墙日志分析专家 · 生产"
+                  placeholder={t('signDialog.labelPlaceholder')}
                   aria-invalid={labelError !== null}
                   onChange={(event) => {
                     setLabel(event.target.value);
@@ -369,7 +382,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
                   }}
                 />
                 <p className="text-xs text-muted-foreground">
-                  1-100 个字符，用于区分同一智能体的多枚凭证。
+                  {t('signDialog.labelHint')}
                 </p>
                 {labelError !== null && (
                   <p className="text-xs text-destructive">{labelError}</p>
@@ -377,7 +390,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
               </div>
               {signMutation.isError && (
                 <p className="break-words text-xs text-destructive">
-                  {getErrorMessage(signMutation.error, '签发失败，请稍后重试。')}
+                  {getErrorMessage(signMutation.error, t('signDialog.signFailed'))}
                 </p>
               )}
               <DialogFooter>
@@ -386,10 +399,10 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
                   variant="outline"
                   onClick={() => handleSignOpenChange(false)}
                 >
-                  取消
+                  {t('actions.cancel')}
                 </Button>
                 <Button type="submit" disabled={signMutation.isPending}>
-                  {signMutation.isPending ? '签发中…' : '签发'}
+                  {signMutation.isPending ? t('signDialog.signing') : t('signDialog.submit')}
                 </Button>
               </DialogFooter>
             </form>
@@ -398,16 +411,16 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
               <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="break-words">
-                  关闭后无法再查看这串明文：服务端只保存哈希。请立即复制并保存到安全位置。
+                  {t('signDialog.plaintextWarning')}
                 </span>
               </div>
               <div className="rounded-xl border border-border bg-background/60 p-3">
-                <div className="text-xs font-medium text-muted-foreground">凭证明文（仅此一次）</div>
+                <div className="text-xs font-medium text-muted-foreground">{t('signDialog.plaintextLabel')}</div>
                 <p className="mt-1 break-all font-mono text-xs text-foreground">{plaintext}</p>
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => handleSignOpenChange(false)}>
-                  我已保存，关闭
+                  {t('signDialog.savedClose')}
                 </Button>
                 <Button type="button" className="gap-1" onClick={() => void handleCopyPlaintext()}>
                   {copied ? (
@@ -415,7 +428,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
                   ) : (
                     <Copy className="h-4 w-4" aria-hidden />
                   )}
-                  复制凭证
+                  {t('signDialog.copyKey')}
                 </Button>
               </DialogFooter>
             </div>
@@ -431,20 +444,23 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>禁用这枚凭证？</AlertDialogTitle>
+            <AlertDialogTitle>{t('disableDialog.title')}</AlertDialogTitle>
             <AlertDialogDescription>
               {disableTarget
-                ? `${disableTarget.label}（${disableTarget.prefix}…）禁用后立即失效，持有方下一次调用会被拒绝；禁用不可撤销，只能重新签发。`
+                ? t('disableDialog.description', {
+                    label: disableTarget.label,
+                    prefix: disableTarget.prefix,
+                  })
                 : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {disableMutation.isError && (
             <p className="break-words text-xs text-destructive">
-              {getErrorMessage(disableMutation.error, '禁用失败，请稍后重试。')}
+              {getErrorMessage(disableMutation.error, t('disableDialog.failed'))}
             </p>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t('actions.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               disabled={disableMutation.isPending}
               onClick={(event: MouseEvent<HTMLButtonElement>) => {
@@ -453,7 +469,7 @@ const ApiKeysPanel = ({ agent }: AgentPanelProps) => {
                 handleDisableConfirm();
               }}
             >
-              {disableMutation.isPending ? '禁用中…' : '确认禁用'}
+              {disableMutation.isPending ? t('disableDialog.disabling') : t('disableDialog.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -470,6 +486,7 @@ const statusClass = (status: string): string => {
 
 /** 最近调用记录：通道筛选 + 分页 + 24h 通道分布 */
 const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
+  const { t } = useTranslation('access');
   const [channel, setChannel] = useState<ChannelFilter>(ALL_CHANNELS);
   const [page, setPage] = useState(1);
 
@@ -499,11 +516,18 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
   const currentPage: number = Math.min(page, totalPages);
   const filterActive: boolean = channel !== ALL_CHANNELS;
 
+  const channelLabelOf = (item: ApiChannel): string => {
+    if (item === 'mcp') return t('channelLabel.mcp');
+    if (item === 'console') return t('channelLabel.console');
+    if (item === 'other') return t('channelLabel.other');
+    return t('channelLabel.openapi');
+  };
+
   const renderLogRows = (): ReactNode => {
     if (agent === null) {
       return (
         <EmptyRow cols={LOG_CELL_COUNT}>
-          没有可用的智能体与记忆库：调用记录按库聚合，注册智能体后再回来查看。
+          {t('logs.emptyNoAgent')}
         </EmptyRow>
       );
     }
@@ -512,7 +536,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
       return (
         <ErrorRow
           cols={LOG_CELL_COUNT}
-          message={getErrorMessage(logsQuery.error, '调用记录加载失败。')}
+          message={getErrorMessage(logsQuery.error, t('error.logsLoadFailed'))}
           onRetry={() => {
             void logsQuery.refetch();
           }}
@@ -522,9 +546,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
     if (items.length === 0) {
       return (
         <EmptyRow cols={LOG_CELL_COUNT}>
-          {filterActive
-            ? '当前通道筛选没有命中调用记录，切换「全部通道」可看完整列表。'
-            : '还没有调用记录：接入方通过 OpenAPI 或 MCP 调用一次后即时出现在这里。'}
+          {filterActive ? t('logs.emptyFiltered') : t('logs.empty')}
         </EmptyRow>
       );
     }
@@ -535,7 +557,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
         </td>
         <td className="py-2.5 pr-3">
           <Badge variant="outline" className="border-border text-foreground/90">
-            {API_CHANNEL_LABELS[log.channel]}
+            {channelLabelOf(log.channel)}
           </Badge>
         </td>
         <td className="min-w-[160px] py-2.5 pr-3">
@@ -561,26 +583,26 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
 
   return (
     <SectionShell
-      title="最近调用记录"
-      description="按记忆库汇总 OpenAPI / MCP / 控制台调用：每次调用一行，不记正文与密钥。"
+      title={t('logs.title')}
+      description={t('logs.description')}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {agent !== null && logsQuery.isPending && <Skeleton className="h-5 w-40" />}
           {agent !== null && !logsQuery.isPending && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground">近 24 小时</span>
+              <span className="text-xs font-medium text-muted-foreground">{t('logs.last24h')}</span>
               {API_CHANNELS.map((item: ApiChannel) => (
                 <Badge
                   key={item}
                   variant="outline"
                   className="gap-1 border-border text-xs text-foreground/90"
                 >
-                  {API_CHANNEL_LABELS[item]}
+                  {channelLabelOf(item)}
                   <span className="font-mono tabular-nums">{byChannel[item] ?? 0}</span>
                 </Badge>
               ))}
               <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                合计 {total24h}
+                {t('logs.total', { total: total24h })}
               </span>
             </div>
           )}
@@ -592,14 +614,14 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
               setPage(1);
             }}
           >
-            <SelectTrigger size="sm" className="min-w-[150px]" aria-label="按通道筛选调用记录">
-              <SelectValue placeholder="全部通道" />
+            <SelectTrigger size="sm" className="min-w-[150px]" aria-label={t('logs.filterAria')}>
+              <SelectValue placeholder={t('logs.allChannels')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_CHANNELS}>全部通道</SelectItem>
+              <SelectItem value={ALL_CHANNELS}>{t('logs.allChannels')}</SelectItem>
               {API_CHANNELS.map((item: ApiChannel) => (
                 <SelectItem key={item} value={item}>
-                  {API_CHANNEL_LABELS[item]}
+                  {channelLabelOf(item)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -612,13 +634,13 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
           <thead>
             <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
               {[
-                '时间',
-                '通道',
-                '操作',
-                '状态',
-                '耗时',
-                '凭证前缀',
-                '智能体',
+                t('logs.cols.time'),
+                t('logs.cols.channel'),
+                t('logs.cols.operation'),
+                t('logs.cols.status'),
+                t('logs.cols.latency'),
+                t('logs.cols.keyPrefix'),
+                t('logs.cols.agent'),
               ].map((heading: string) => (
                 <th key={heading} scope="col" className="py-2.5 pl-4 pr-3 font-medium last:pr-4">
                   {heading}
@@ -631,7 +653,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
         <span className="font-mono tabular-nums">
-          {agent === null ? '—' : `共 ${total} 条`}
+          {agent === null ? '—' : t('logs.totalCount', { total })}
         </span>
         <div className="flex items-center gap-2">
           <Button
@@ -640,7 +662,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
             disabled={currentPage <= 1 || logsQuery.isFetching}
             onClick={() => setPage(currentPage - 1)}
           >
-            上一页
+            {t('logs.prev')}
           </Button>
           <span className="font-mono tabular-nums">
             {currentPage}/{totalPages}
@@ -651,7 +673,7 @@ const ApiCallLogsPanel = ({ agent }: AgentPanelProps) => {
             disabled={currentPage >= totalPages || logsQuery.isFetching}
             onClick={() => setPage(currentPage + 1)}
           >
-            下一页
+            {t('logs.next')}
           </Button>
         </div>
       </div>
@@ -668,6 +690,7 @@ interface AccessCredentialSectionsProps {
  * 两者共用一个页面级智能体选择（智能体决定记忆库），凭证按该智能体过滤。
  */
 const AccessCredentialSections = ({ agents }: AccessCredentialSectionsProps) => {
+  const { t } = useTranslation('access');
   const [selectedAgentId, setSelectedAgentId] = useState<string>('');
 
   const activeAgent: AgentRecord | null = useMemo<AgentRecord | null>(() => {
@@ -680,13 +703,13 @@ const AccessCredentialSections = ({ agents }: AccessCredentialSectionsProps) => 
     <div className="flex flex-col gap-4">
       {agents.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">智能体</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('selector.label')}</span>
           <Select
             value={activeAgent?.id ?? ''}
             onValueChange={(value: string) => setSelectedAgentId(value)}
           >
-            <SelectTrigger size="sm" className="min-w-[220px]" aria-label="选择智能体">
-              <SelectValue placeholder="选择智能体" />
+            <SelectTrigger size="sm" className="min-w-[220px]" aria-label={t('selector.select')}>
+              <SelectValue placeholder={t('selector.select')} />
             </SelectTrigger>
             <SelectContent>
               {agents.map((item: AgentRecord) => (
@@ -697,7 +720,7 @@ const AccessCredentialSections = ({ agents }: AccessCredentialSectionsProps) => 
             </SelectContent>
           </Select>
           <span className="text-xs text-muted-foreground">
-            下面两个区块都跟随这个选择：凭证按智能体签发，调用记录按它所在的记忆库汇总。
+            {t('selector.hint')}
           </span>
         </div>
       )}

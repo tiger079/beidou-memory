@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import type {
   ConsolidationRun,
+  ContradictionPairStatus,
   ContradictionPairView,
   EntityMergePreviewCluster,
   GlobalOverview,
@@ -20,7 +22,6 @@ import type {
   OverviewGovernance,
   PageResult,
 } from '@shared/api.interface';
-import { CONTRADICTION_PAIR_STATUS_LABELS } from '@shared/api.interface';
 import PageShell from '@client/src/components/memory/PageShell';
 import NoBankState from '@client/src/components/memory/NoBankState';
 import { Badge } from '@client/src/components/ui/badge';
@@ -41,6 +42,13 @@ import {
   resolveContradiction,
   triggerContradictionScan,
 } from '@client/src/api/memory/console';
+
+const CONTRADICTION_STATUS_KEYS: Record<ContradictionPairStatus, string> = {
+  pending: 'contradictionStatus.pending',
+  keep_a: 'contradictionStatus.keep_a',
+  keep_b: 'contradictionStatus.keep_b',
+  dismissed: 'contradictionStatus.dismissed',
+};
 
 const SummaryCard = ({
   label,
@@ -73,17 +81,21 @@ const RowSkeleton = ({ rows = 4 }: { rows?: number }) => (
   </div>
 );
 
-const InlineError = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
-  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-    <span className="min-w-0 flex-1 break-words">{message}</span>
-    <Button variant="outline" size="sm" onClick={onRetry}>
-      重试
-    </Button>
-  </div>
-);
+const InlineError = ({ message, onRetry }: { message: string; onRetry: () => void }) => {
+  const { t } = useTranslation('governance');
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+      <span className="min-w-0 flex-1 break-words">{message}</span>
+      <Button variant="outline" size="sm" onClick={onRetry}>
+        {t('retry')}
+      </Button>
+    </div>
+  );
+};
 
 /** 巩固分诊 tab：最近运行 + 失效记忆概览 + 手动运行 */
 const ConsolidationTab = ({ bankId }: { bankId: string }) => {
+  const { t } = useTranslation('governance');
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -100,13 +112,17 @@ const ConsolidationTab = ({ bankId }: { bankId: string }) => {
     retry: false,
     onSuccess: (result) => {
       setNotice(
-        `巩固完成：候选 ${result.candidates}，合并 ${result.merged}，撤回 ${result.invalidated}。`,
+        t('consolidation.success', {
+          candidates: result.candidates,
+          merged: result.merged,
+          invalidated: result.invalidated,
+        }),
       );
       void queryClient.invalidateQueries({ queryKey: ['gov-runs', bankId] });
       void queryClient.invalidateQueries({ queryKey: ['gov-invalidated', bankId] });
     },
     onError: (error: unknown) => {
-      setNotice(getErrorMessage(error, '巩固运行失败，请稍后重试。'));
+      setNotice(getErrorMessage(error, t('consolidation.failed')));
     },
   });
 
@@ -114,18 +130,18 @@ const ConsolidationTab = ({ bankId }: { bankId: string }) => {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4">
         <span className="font-mono text-xs text-muted-foreground">
-          失效记忆 {invalidated.data?.total ?? '—'}
+          {t('consolidation.invalidatedCount', { total: invalidated.data?.total ?? '—' })}
         </span>
         <div className="ml-auto flex items-center gap-2">
           <Button asChild variant="ghost" size="sm" className="gap-1">
             <Link to={bankHref(bankId, 'consolidation')}>
-              进入库内巩固分诊
+              {t('consolidation.openInBank')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </Button>
           <Button size="sm" onClick={() => run.mutate()} disabled={run.isPending}>
             <Layers className="h-4 w-4" aria-hidden />
-            {run.isPending ? '巩固中…' : '运行巩固'}
+            {run.isPending ? t('consolidation.running') : t('consolidation.run')}
           </Button>
         </div>
       </div>
@@ -138,19 +154,23 @@ const ConsolidationTab = ({ bankId }: { bankId: string }) => {
         <RowSkeleton />
       ) : runs.isError ? (
         <InlineError
-          message={getErrorMessage(runs.error, '巩固运行记录加载失败。')}
+          message={getErrorMessage(runs.error, t('consolidation.runsLoadFailed'))}
           onRetry={() => void runs.refetch()}
         />
       ) : (runs.data?.items.length ?? 0) === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          这个库还没有巩固运行记录。首次运行后，候选数、合并数与撤回数会显示在这里。
+          {t('consolidation.empty')}
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card px-4">
           {runs.data?.items.map((item: ConsolidationRun) => (
             <li key={item.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
               <span className="min-w-0 flex-1">
-                候选 {item.candidates} · 合并 {item.merged} · 撤回 {item.invalidated}
+                {t('consolidation.runRow', {
+                  candidates: item.candidates,
+                  merged: item.merged,
+                  invalidated: item.invalidated,
+                })}
               </span>
               <span className="font-mono text-xs text-muted-foreground">
                 {formatDateTime(item.createdAt)}
@@ -165,6 +185,7 @@ const ConsolidationTab = ({ bankId }: { bankId: string }) => {
 
 /** 一致性巡检 tab：数量 + 触发扫描 */
 const ScanTab = ({ bankId }: { bankId: string }) => {
+  const { t } = useTranslation('governance');
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
   const pairs = useQuery<PageResult<ContradictionPairView>>({
@@ -177,14 +198,18 @@ const ScanTab = ({ bankId }: { bankId: string }) => {
     onSuccess: (result) => {
       setNotice(
         result.skipped
-          ? '巡检跳过：候选池不足，先积累更多事实再运行。'
-          : `巡检完成：预筛 ${result.pairsPrescreened} 对，判定 ${result.pairsJudged} 对，发现矛盾 ${result.contradictionsFound} 对。`,
+          ? t('scan.skipped')
+          : t('scan.success', {
+              prescreened: result.pairsPrescreened,
+              judged: result.pairsJudged,
+              found: result.contradictionsFound,
+            }),
       );
       void queryClient.invalidateQueries({ queryKey: ['gov-pairs-all', bankId] });
       void queryClient.invalidateQueries({ queryKey: ['gov-pending', bankId] });
     },
     onError: (error: unknown) => {
-      setNotice(getErrorMessage(error, '巡检失败，请稍后重试。'));
+      setNotice(getErrorMessage(error, t('scan.failed')));
     },
   });
 
@@ -193,18 +218,18 @@ const ScanTab = ({ bankId }: { bankId: string }) => {
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
         <Scale className="h-4 w-4 text-muted-foreground" aria-hidden />
         <span className="text-sm text-muted-foreground">
-          对 90 天窗口内的事实做相似预筛，再交给模型判定是否互相冲突。巡检只新增候选，不删除、不改写记忆。
+          {t('scan.description')}
         </span>
         <div className="ml-auto flex items-center gap-2">
           <Button asChild variant="ghost" size="sm" className="gap-1">
             <Link to={bankHref(bankId, 'contradictions')}>
-              查看全部
+              {t('scan.viewAll')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </Button>
           <Button size="sm" onClick={() => scan.mutate()} disabled={scan.isPending}>
             <ShieldAlert className="h-4 w-4" aria-hidden />
-            {scan.isPending ? '巡检中…' : '立即巡检'}
+            {scan.isPending ? t('scan.running') : t('scan.run')}
           </Button>
         </div>
       </div>
@@ -217,12 +242,12 @@ const ScanTab = ({ bankId }: { bankId: string }) => {
         <RowSkeleton rows={2} />
       ) : pairs.isError ? (
         <InlineError
-          message={getErrorMessage(pairs.error, '矛盾对加载失败。')}
+          message={getErrorMessage(pairs.error, t('scan.pairsLoadFailed'))}
           onRetry={() => void pairs.refetch()}
         />
       ) : (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          当前库共 {pairs.data?.total ?? 0} 对记录，其中待裁决见「矛盾裁决」页签。
+          {t('scan.summary', { total: pairs.data?.total ?? 0 })}
         </p>
       )}
     </div>
@@ -231,6 +256,7 @@ const ScanTab = ({ bankId }: { bankId: string }) => {
 
 /** 矛盾裁决 tab：待裁决列表 + 三态裁决 */
 const ResolveTab = ({ bankId }: { bankId: string }) => {
+  const { t } = useTranslation('governance');
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
   const pending = useQuery<PageResult<ContradictionPairView>>({
@@ -242,12 +268,12 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
       resolveContradiction(bankId, input.pairId, input.action),
     retry: false,
     onSuccess: () => {
-      setNotice('裁决已保存：保留侧写入信念账本，另一侧标记为被取代。');
+      setNotice(t('resolve.success'));
       void queryClient.invalidateQueries({ queryKey: ['gov-pending', bankId] });
       void queryClient.invalidateQueries({ queryKey: ['gov-pairs-all', bankId] });
     },
     onError: (error: unknown) => {
-      setNotice(getErrorMessage(error, '裁决失败，请稍后重试。'));
+      setNotice(getErrorMessage(error, t('resolve.failed')));
     },
   });
 
@@ -262,12 +288,12 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
         <RowSkeleton rows={3} />
       ) : pending.isError ? (
         <InlineError
-          message={getErrorMessage(pending.error, '待裁决矛盾加载失败。')}
+          message={getErrorMessage(pending.error, t('resolve.pendingLoadFailed'))}
           onRetry={() => void pending.refetch()}
         />
       ) : (pending.data?.items.length ?? 0) === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          当前没有待裁决的矛盾对。可先在「一致性巡检」页签运行一次巡检。
+          {t('resolve.empty')}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -277,7 +303,7 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
               className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant="outline">{CONTRADICTION_PAIR_STATUS_LABELS[pair.status]}</Badge>
+                <Badge variant="outline">{t(CONTRADICTION_STATUS_KEYS[pair.status])}</Badge>
                 <span className="font-mono">{formatDateTime(pair.createdAt)}</span>
               </div>
               <div className="grid gap-2 lg:grid-cols-2">
@@ -291,7 +317,9 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
                 </p>
               </div>
               {pair.llmReason && (
-                <p className="text-xs text-muted-foreground">模型理由：{pair.llmReason}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('resolve.reason', { reason: pair.llmReason })}
+                </p>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -300,7 +328,7 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
                   disabled={resolve.isPending}
                   onClick={() => resolve.mutate({ pairId: pair.id, action: 'keep_a' })}
                 >
-                  保留 A
+                  {t('resolve.keepA')}
                 </Button>
                 <Button
                   size="sm"
@@ -308,7 +336,7 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
                   disabled={resolve.isPending}
                   onClick={() => resolve.mutate({ pairId: pair.id, action: 'keep_b' })}
                 >
-                  保留 B
+                  {t('resolve.keepB')}
                 </Button>
                 <Button
                   size="sm"
@@ -316,11 +344,11 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
                   disabled={resolve.isPending}
                   onClick={() => resolve.mutate({ pairId: pair.id, action: 'dismiss' })}
                 >
-                  不是矛盾
+                  {t('resolve.dismiss')}
                 </Button>
                 <Button asChild size="sm" variant="ghost" className="ml-auto gap-1">
                   <Link to={bankHref(bankId, 'contradictions')}>
-                    查看对照
+                    {t('resolve.viewCompare')}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </Button>
@@ -335,6 +363,7 @@ const ResolveTab = ({ bankId }: { bankId: string }) => {
 
 /** 实体合并 tab：候选预览 + 深链 */
 const MergeTab = ({ bankId }: { bankId: string }) => {
+  const { t } = useTranslation('governance');
   const preview = useQuery({
     queryKey: ['gov-merge-preview', bankId],
     queryFn: () => previewEntityMerge(bankId),
@@ -348,11 +377,11 @@ const MergeTab = ({ bankId }: { bankId: string }) => {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4">
         <span className="text-sm text-muted-foreground">
-          写入期只做精确匹配，变体簇需要人工核验后合并；合并会改写关系端点与记忆实体标注。
+          {t('merge.description')}
         </span>
         <Button asChild size="sm" className="ml-auto gap-1">
           <Link to={bankHref(bankId, 'entity-merge')}>
-            进入实体合并工作台
+            {t('merge.openWorkbench')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </Button>
@@ -361,12 +390,12 @@ const MergeTab = ({ bankId }: { bankId: string }) => {
         <RowSkeleton rows={3} />
       ) : preview.isError ? (
         <InlineError
-          message={getErrorMessage(preview.error, '实体合并候选加载失败。')}
+          message={getErrorMessage(preview.error, t('merge.previewLoadFailed'))}
           onRetry={() => void preview.refetch()}
         />
       ) : clusters.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          当前没有待处理的合并簇。
+          {t('merge.empty')}
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card px-4">
@@ -375,7 +404,10 @@ const MergeTab = ({ bankId }: { bankId: string }) => {
               <GitMerge className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0 flex-1 truncate">{cluster.canonical}</span>
               <span className="font-mono text-xs text-muted-foreground">
-                {cluster.variants.length} 变体 · {cluster.affectedRows} 行
+                {t('merge.clusterRow', {
+                  variants: cluster.variants.length,
+                  rows: cluster.affectedRows,
+                })}
               </span>
             </li>
           ))}
@@ -387,6 +419,7 @@ const MergeTab = ({ bankId }: { bankId: string }) => {
 
 /** 全局治理：摘要卡 + 四个治理 tab（巩固 / 巡检 / 裁决 / 合并） */
 const GlobalGovernancePage = () => {
+  const { t } = useTranslation('governance');
   const { selectedBank, selectedBankId } = useBanks();
   const overview = useQuery<GlobalOverview>({
     queryKey: ['governance-global-overview'],
@@ -397,55 +430,62 @@ const GlobalGovernancePage = () => {
 
   return (
     <PageShell
-      title="治理"
-      description={`${selectedBank?.name ?? '当前库'}的巩固、巡检、矛盾裁决与实体合并；切换顶部记忆库可处理其它库。`}
+      title={t('title')}
+      description={t('description', { bank: selectedBank?.name ?? t('currentBank') })}
     >
       {overview.isError && (
         <InlineError
-          message={getErrorMessage(overview.error, '全局总览加载失败。')}
+          message={getErrorMessage(overview.error, t('overviewLoadFailed'))}
           onRetry={() => void overview.refetch()}
         />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          label="待裁决矛盾"
+          label={t('summary.pendingContradictions')}
           value={governance ? governance.contradictionsPending : null}
-          hint="pending 矛盾对"
+          hint={t('summary.pendingContradictionsHint')}
           icon={ShieldAlert}
         />
         <SummaryCard
-          label="失效记忆"
+          label={t('summary.invalidated')}
           value={governance ? governance.invalidatedActive : null}
-          hint="未还原的存档条目"
+          hint={t('summary.invalidatedHint')}
           icon={CircleSlash}
         />
         <SummaryCard
-          label="降级或失败写入"
+          label={t('summary.degradedOrFailed')}
           value={governance ? governance.degradedAudits + governance.failedAudits : null}
-          hint={governance ? `降级 ${governance.degradedAudits} · 失败 ${governance.failedAudits}` : '写入审计异常行'}
+          hint={
+            governance
+              ? t('summary.degradedOrFailedHint', {
+                  degraded: governance.degradedAudits,
+                  failed: governance.failedAudits,
+                })
+              : t('summary.degradedOrFailedFallback')
+          }
           icon={ListTodo}
         />
         <SummaryCard
-          label="技能卡候选"
+          label={t('summary.skillCandidates')}
           value={overview.data ? overview.data.totals.skillCandidatesPending : null}
-          hint="待评审 pending 候选"
+          hint={t('summary.skillCandidatesHint')}
           icon={Layers}
         />
       </div>
 
       {noBanks ? (
         <NoBankState
-          title="还没有记忆库，治理暂时没有对象"
-          description="巩固分诊、一致性巡检、矛盾裁决与实体合并都按库执行：接入第一个智能体后会自动建库，四个治理页签随后可用。"
+          title={t('noBank.title')}
+          description={t('noBank.description')}
         />
       ) : (
         <Tabs defaultValue="consolidation" className="flex flex-col gap-3">
           <TabsList>
-            <TabsTrigger value="consolidation">巩固分诊</TabsTrigger>
-            <TabsTrigger value="scan">一致性巡检</TabsTrigger>
-            <TabsTrigger value="resolve">矛盾裁决</TabsTrigger>
-            <TabsTrigger value="merge">实体合并</TabsTrigger>
+            <TabsTrigger value="consolidation">{t('tabs.consolidation')}</TabsTrigger>
+            <TabsTrigger value="scan">{t('tabs.scan')}</TabsTrigger>
+            <TabsTrigger value="resolve">{t('tabs.resolve')}</TabsTrigger>
+            <TabsTrigger value="merge">{t('tabs.merge')}</TabsTrigger>
           </TabsList>
           <TabsContent value="consolidation">
             <ConsolidationTab bankId={selectedBankId} />

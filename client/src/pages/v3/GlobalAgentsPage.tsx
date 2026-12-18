@@ -30,7 +30,7 @@ import {
 import { listBanks } from '@client/src/api/memory/banks';
 import { getGlobalOverview } from '@client/src/api/memory/overview';
 import { getErrorMessage } from '@client/src/utils/api-error';
-import { formatDateTime } from '@client/src/utils/format';
+import { formatCompact, formatDateTime } from '@client/src/utils/format';
 import { logger } from '@client/src/platform/logger';
 import { Table, TableColumnsType } from '@client/src/platform/table';
 import { Button } from '@client/src/components/ui/button';
@@ -64,16 +64,20 @@ const AGENT_BANKS_QUERY_KEY = ['v3-agents', 'banks'] as const;
 const SKELETON_COUNT = 6;
 
 interface StatusMeta {
-  label: string;
+  labelKey: string;
   dot: string;
   text: string;
 }
 
 /** 真实状态枚举：active / pending / disabled，文案与颜色都从这里出 */
 const STATUS_META: Record<AgentStatus, StatusMeta> = {
-  active: { label: '运行中', dot: 'bg-success', text: 'text-success' },
-  pending: { label: '待启用', dot: 'bg-warning', text: 'text-warning' },
-  disabled: { label: '已停用', dot: 'bg-muted-foreground', text: 'text-muted-foreground' },
+  active: { labelKey: 'status.active', dot: 'bg-success', text: 'text-success' },
+  pending: { labelKey: 'status.pending', dot: 'bg-warning', text: 'text-warning' },
+  disabled: {
+    labelKey: 'status.disabled',
+    dot: 'bg-muted-foreground',
+    text: 'text-muted-foreground',
+  },
 };
 
 interface ClickableAgentRowProps extends ComponentProps<'tr'> {
@@ -82,6 +86,7 @@ interface ClickableAgentRowProps extends ComponentProps<'tr'> {
 }
 
 const ClickableAgentRow = ({ agent, children, ...rest }: ClickableAgentRowProps) => {
+  const { t } = useTranslation('globalAgents');
   const navigate = useNavigate();
   const activate = (): void => {
     if (!agent) return;
@@ -104,7 +109,7 @@ const ClickableAgentRow = ({ agent, children, ...rest }: ClickableAgentRowProps)
       className={`${rest.className ?? ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
       tabIndex={agent ? 0 : undefined}
       role={agent ? 'link' : undefined}
-      aria-label={agent ? `打开记忆库 ${agent.agentName}` : undefined}
+      aria-label={agent ? t('openBankAria', { name: agent.agentName }) : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >
@@ -132,17 +137,21 @@ const AgentCardSkeleton = () => (
   </div>
 );
 
-const ErrorPanel = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
-  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
-    <span className="min-w-0 break-words text-destructive">{message}</span>
-    <Button variant="outline" size="sm" onClick={onRetry}>
-      重试
-    </Button>
-  </div>
-);
+const ErrorPanel = ({ message, onRetry }: { message: string; onRetry: () => void }) => {
+  const { t } = useTranslation('globalAgents');
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
+      <span className="min-w-0 break-words text-destructive">{message}</span>
+      <Button variant="outline" size="sm" onClick={onRetry}>
+        {t('retry')}
+      </Button>
+    </div>
+  );
+};
 
 const GlobalAgentsPage = () => {
-  const { t } = useTranslation('agents');
+  const { t } = useTranslation('globalAgents');
+  const { t: tAgents } = useTranslation('agents');
   const { refresh: refreshBanks } = useBanks();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -156,7 +165,7 @@ const GlobalAgentsPage = () => {
   const [cardLoading, setCardLoading] = useState(false);
   const [cardError, setCardError] = useState<string | null>(null);
 
-  const formSchema = useMemo(() => createAgentFormSchema(t), [t]);
+  const formSchema = useMemo(() => createAgentFormSchema(tAgents), [tAgents]);
   const form = useForm<AgentFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: DEFAULT_FORM_VALUES,
@@ -207,11 +216,6 @@ const GlobalAgentsPage = () => {
     });
   }, [agents, bankNameById, query, statusFilter]);
 
-  const compact = (value: number): string =>
-    new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(
-      value,
-    );
-
   const agentByKey = useMemo(() => {
     const map = new Map<string, AgentRecord>();
     agents.forEach((agent: AgentRecord) => map.set(agent.id, agent));
@@ -237,7 +241,7 @@ const GlobalAgentsPage = () => {
 
   const columns: TableColumnsType<AgentRecord> = [
     {
-      title: '智能体',
+      title: t('columns.agent'),
       key: 'agent',
       width: 160,
       render: (_value: unknown, agent: AgentRecord) => (
@@ -250,7 +254,7 @@ const GlobalAgentsPage = () => {
       ),
     },
     {
-      title: '状态',
+      title: t('columns.status'),
       key: 'status',
       width: 64,
       className: 'whitespace-nowrap',
@@ -259,13 +263,13 @@ const GlobalAgentsPage = () => {
         return (
           <span className="flex items-center gap-1.5 text-xs font-medium">
             <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden />
-            <span className={status.text}>{status.label}</span>
+            <span className={status.text}>{t(status.labelKey)}</span>
           </span>
         );
       },
     },
     {
-      title: '记忆库',
+      title: t('columns.bank'),
       key: 'bank',
       width: 150,
       render: (_value: unknown, agent: AgentRecord) => (
@@ -274,7 +278,7 @@ const GlobalAgentsPage = () => {
             to={bankHref(agent.bankId, 'home')}
             className="block truncate text-sm text-foreground hover:text-primary"
           >
-            {bankNameById.get(agent.bankId) ?? '库名不可用'}
+            {bankNameById.get(agent.bankId) ?? t('bankNameUnavailable')}
           </Link>
           <span className="block truncate font-mono text-xs text-muted-foreground">
             {agent.bankId}
@@ -283,19 +287,21 @@ const GlobalAgentsPage = () => {
       ),
     },
     {
-      title: '主通道',
+      title: t('columns.channel'),
       key: 'channel',
       width: 100,
       className: 'whitespace-nowrap',
       render: (_value: unknown, agent: AgentRecord) => (
         <div className="whitespace-nowrap text-xs">
-          <div className="text-foreground/90">{t(AGENT_CHANNEL_LABEL_KEYS[agent.channel])}</div>
+          <div className="text-foreground/90">
+            {tAgents(AGENT_CHANNEL_LABEL_KEYS[agent.channel])}
+          </div>
           <div className="font-mono text-muted-foreground">{agent.channel}</div>
         </div>
       ),
     },
     {
-      title: '记忆量',
+      title: t('columns.memories'),
       key: 'memories',
       width: 70,
       align: 'right',
@@ -307,13 +313,13 @@ const GlobalAgentsPage = () => {
           : 0;
         return (
           <span className="font-mono text-sm tabular-nums text-foreground">
-            {usage ? compact(total) : '—'}
+            {usage ? formatCompact(total) : '—'}
           </span>
         );
       },
     },
     {
-      title: '实体',
+      title: t('columns.entities'),
       key: 'entities',
       width: 56,
       align: 'right',
@@ -322,13 +328,13 @@ const GlobalAgentsPage = () => {
         const usage: BankUsage | undefined = usageByBank.get(agent.bankId);
         return (
           <span className="font-mono text-sm tabular-nums text-muted-foreground">
-            {usage ? compact(usage.entities) : '—'}
+            {usage ? formatCompact(usage.entities) : '—'}
           </span>
         );
       },
     },
     {
-      title: '最近活动',
+      title: t('columns.lastActivity'),
       key: 'lastWrite',
       width: 120,
       className: 'whitespace-nowrap',
@@ -343,7 +349,7 @@ const GlobalAgentsPage = () => {
       },
     },
     {
-      title: '操作',
+      title: t('columns.actions'),
       key: 'actions',
       width: 340,
       render: (_value: unknown, agent: AgentRecord) => (
@@ -355,60 +361,65 @@ const GlobalAgentsPage = () => {
           <Button variant="ghost" size="sm" className="gap-1 px-1.5" asChild>
             <Link
               to={bankHref(agent.bankId, 'home')}
-              aria-label={`打开记忆库 ${agent.agentName}`}
+              aria-label={t('openBankAria', { name: agent.agentName })}
             >
               <ArrowUpRight className="h-4 w-4" aria-hidden />
-              打开库
+              {t('actions.openBank')}
             </Link>
           </Button>
           <Button
             variant="ghost"
             size="sm"
             className="gap-1 px-1.5"
-            aria-label={`查看接入卡：${agent.agentName}`}
+            aria-label={t('actions.accessCardAria', { name: agent.agentName })}
             onClick={() => void openAccessCard(agent)}
           >
             <KeyRound className="h-4 w-4" aria-hidden />
-            接入卡
+            {t('actions.accessCard')}
           </Button>
           <Button
             variant="ghost"
             size="sm"
             className="gap-1 px-1.5"
-            aria-label={`${agent.status === 'active' ? '停用' : '启用'}智能体 ${agent.agentName}`}
+            aria-label={
+              agent.status === 'active'
+                ? t('actions.disableAria', { name: agent.agentName })
+                : t('actions.enableAria', { name: agent.agentName })
+            }
             disabled={togglingId === agent.id}
             onClick={() => handleToggleStatus(agent)}
           >
             <Power className="h-4 w-4" aria-hidden />
-            {agent.status === 'active' ? '停用' : '启用'}
+            {agent.status === 'active' ? t('actions.disable') : t('actions.enable')}
           </Button>
           <DangerAction
-            title={`删除智能体：${agent.agentName}`}
+            title={t('danger.title', { name: agent.agentName })}
             impact={
               <>
                 <p>
-                  将删除智能体「{agent.agentName}」，并级联删除记忆库「{agent.bankId}」中的全部事实、经验、观察、心智模型、链接与审计记录。
+                  {t('danger.impactLead', {
+                    name: agent.agentName,
+                    bankId: agent.bankId,
+                  })}
                 </p>
-                <p className="font-medium text-destructive">
-                  删除后数据无法恢复，也无法只删智能体而保留记忆库。
-                </p>
+                <p className="font-medium text-destructive">{t('danger.impactSecond')}</p>
               </>
             }
             confirm={{
               kind: 'typeName',
               expected: agent.agentName,
-              prompt: '请输入智能体名称以确认',
-              mismatch: '与智能体名称不一致，无法执行。',
+              prompt: t('danger.prompt'),
+              mismatch: t('danger.mismatch'),
             }}
-            confirmLabel="删除智能体及其记忆库"
-            cancelLabel="取消"
-            busyLabel="删除中…"
-            errorFallback="删除失败，请稍后重试。"
-            triggerLabel="删除"
+            confirmLabel={t('danger.confirmLabel')}
+            cancelLabel={t('danger.cancelLabel')}
+            busyLabel={t('danger.busyLabel')}
+            errorFallback={t('danger.errorFallback')}
+            triggerLabel={t('danger.triggerLabel')}
             triggerIcon={<Trash2 className="h-4 w-4" aria-hidden />}
             triggerSize="sm"
             triggerDisabled={agent.status !== 'disabled'}
-            triggerTitle="仅停用状态的智能体可删除，请先停用"
+            triggerTitle={t('danger.triggerTitle')}
             onConfirm={async (): Promise<void> => {
               await deleteMutation.mutateAsync(agent);
             }}
@@ -430,14 +441,14 @@ const GlobalAgentsPage = () => {
     mutationFn: (req: CreateAgentReq): Promise<AgentRecord> => createAgent(req),
     retry: false,
     onSuccess: async () => {
-      toast.success('智能体已注册');
+      toast.success(t('toast.registered'));
       form.reset(DEFAULT_FORM_VALUES);
       setRegisterOpen(false);
       await invalidateAll();
     },
     onError: (err: unknown) => {
       logger.error('注册智能体失败', err);
-      toast.error(getErrorMessage(err, '注册智能体失败'));
+      toast.error(getErrorMessage(err, t('toast.registerFailed')));
     },
   });
 
@@ -449,12 +460,12 @@ const GlobalAgentsPage = () => {
     },
     retry: false,
     onSuccess: async (status: AgentStatus) => {
-      toast.success(status === 'active' ? '智能体已启用' : '智能体已停用');
+      toast.success(status === 'active' ? t('toast.enabled') : t('toast.disabled'));
       await invalidateAll();
     },
     onError: (err: unknown) => {
       logger.error('更新智能体状态失败', err);
-      toast.error(getErrorMessage(err, '状态更新失败'));
+      toast.error(getErrorMessage(err, t('toast.statusFailed')));
     },
     onSettled: () => setTogglingId(null),
   });
@@ -463,7 +474,7 @@ const GlobalAgentsPage = () => {
     mutationFn: (record: AgentRecord): Promise<{ id: string }> => deleteAgent(record.id),
     retry: false,
     onSuccess: async (_res: { id: string }, record: AgentRecord) => {
-      toast.success(`已删除智能体「${record.agentName}」及其记忆库`);
+      toast.success(t('toast.deleted', { name: record.agentName }));
       await invalidateAll();
     },
     onError: (err: unknown) => {
@@ -498,7 +509,7 @@ const GlobalAgentsPage = () => {
       setCard(cardData);
     } catch (err) {
       logger.error('加载接入卡失败', err);
-      setCardError(getErrorMessage(err, '接入卡加载失败'));
+      setCardError(getErrorMessage(err, t('errors.cardLoadFailed')));
     } finally {
       setCardLoading(false);
     }
@@ -507,30 +518,30 @@ const GlobalAgentsPage = () => {
   const copyText = async (text: string, successMessage: string): Promise<void> => {
     try {
       if (!navigator.clipboard) {
-        throw new Error('当前浏览器不支持剪贴板');
+        throw new Error(t('clipboardUnsupported'));
       }
       await navigator.clipboard.writeText(text);
       toast.success(successMessage);
     } catch (err) {
       logger.error('复制失败', err);
-      toast.error('复制失败');
+      toast.error(t('errors.copyFailed'));
     }
   };
 
   const listError: string | null = agentsQuery.isError
-    ? getErrorMessage(agentsQuery.error, '智能体列表加载失败')
+    ? getErrorMessage(agentsQuery.error, t('errors.listLoadFailed'))
     : null;
 
   const registerButton = (
     <Button size="sm" onClick={() => setRegisterOpen(true)}>
-      注册智能体
+      {t('register.button')}
     </Button>
   );
 
   return (
     <PageShell
-      title="智能体"
-      description="一个智能体对应一个记忆库（1:1），在这里注册、看接入、停用或删除"
+      title={t('title')}
+      description={t('description')}
       icon={Bot}
       actions={registerButton}
     >
@@ -543,20 +554,20 @@ const GlobalAgentsPage = () => {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索智能体名 / ID / 记忆库名"
-            aria-label="搜索智能体"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchAria')}
             className="pl-9"
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[140px]" aria-label="按状态筛选">
-            <SelectValue placeholder="全部状态" />
+          <SelectTrigger className="w-[140px]" aria-label={t('statusFilterAria')}>
+            <SelectValue placeholder={t('allStatuses')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">全部状态</SelectItem>
-            <SelectItem value="active">运行中</SelectItem>
-            <SelectItem value="pending">待启用</SelectItem>
-            <SelectItem value="disabled">已停用</SelectItem>
+            <SelectItem value="all">{t('allStatuses')}</SelectItem>
+            <SelectItem value="active">{t('status.active')}</SelectItem>
+            <SelectItem value="pending">{t('status.pending')}</SelectItem>
+            <SelectItem value="disabled">{t('status.disabled')}</SelectItem>
           </SelectContent>
         </Select>
         <span className="font-mono text-xs text-muted-foreground">
@@ -582,9 +593,7 @@ const GlobalAgentsPage = () => {
             components={tableComponents}
             locale={{
               emptyText:
-                agents.length === 0
-                  ? '还没有智能体：注册后会自动创建并绑定一个记忆库'
-                  : '没有匹配的智能体',
+                agents.length === 0 ? t('empty.noAgents') : t('empty.noMatch'),
             }}
           />
         </div>
@@ -593,10 +602,8 @@ const GlobalAgentsPage = () => {
       <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
         <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>注册智能体</DialogTitle>
-            <DialogDescription>
-              注册后自动创建并绑定一个记忆库（1:1），库名与智能体同名。
-            </DialogDescription>
+            <DialogTitle>{t('register.dialogTitle')}</DialogTitle>
+            <DialogDescription>{t('register.dialogDescription')}</DialogDescription>
           </DialogHeader>
           <AgentRegisterForm
             form={form}

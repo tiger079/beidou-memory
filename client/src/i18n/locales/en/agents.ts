@@ -22,9 +22,9 @@ export default {
     disabled: 'Disabled',
   },
   types: {
-    partner: 'Agent Partner',
-    native: 'Native Agent',
-    assistant: 'Assistant',
+    aily_partner: 'AIly Partner',
+    feishu_native: 'Feishu Native Agent',
+    miaoda_assistant: 'Miaoda Assistant',
     other: 'Other',
   },
   channels: {
@@ -94,7 +94,7 @@ export default {
     generating: 'Generating the access card…',
     stepsHeading: 'Four steps',
     steps:
-      '① DM tiger079 to apply for the closed beta\n② Issue credentials and claim the access card\n③ Install the "Beidou Connect" skill and paste the access card (the only manual step)\n④ One-click connect: verification, credential storage, and memory ground rules are handled automatically',
+      '① DM the maintainer to apply for the closed beta\n② Issue credentials and claim the access card\n③ Install the "Beidou Connect" skill and paste the access card (the only manual step)\n④ One-click connect: verification, credential storage, and memory ground rules are handled automatically',
     bankIdLabel: 'Memory bank ID',
     copyBankIdAria: 'Copy memory bank ID {{id}}',
     agentIdLabel: 'Agent ID (OpenAPI route parameter)',
@@ -115,7 +115,7 @@ export default {
     copySample: 'Copy sample',
     sampleCopied: 'OPENAPI_API_KEYS sample copied',
     hostedHint:
-      'Keys are issued by the platform OpenAPI Key console, and the raw key is shown only once on creation. Pasting the plaintext here only confirms it once for copying; it is dropped from the page when collapsed, and only the name is stored.',
+      'Keys are issued by the Miaoda platform OpenAPI Key console, and the raw key is shown only once on creation. Pasting the plaintext here only confirms it once for copying; it is dropped from the page when collapsed, and only the name is stored.',
     revealTitle: 'Key plaintext (shown once, dropped from the page when collapsed)',
     quickCopy: 'Copy',
     keyCopied: 'Key plaintext copied',
@@ -127,7 +127,7 @@ export default {
     mcpFormHintSelfHost:
       'Channel D uses the /mcp route of this deployment; the reverse proxy must disable buffering (SSE), and sessions are kept alive by Mcp-Session-Id',
     mcpFormHintHosted:
-      'Channel D requires the /mcp route of a self-hosted deployment; on the hosted form, connect through the platform MCP gateway instead',
+      'Channel D requires the /mcp route of a self-hosted deployment; on the hosted (Miaoda) form, connect through the platform MCP gateway instead',
     copyMultiCommand: 'Multi-bank connect command copied',
     copySingleCommand: 'Single-bank connect command copied',
     copy: 'Copy',

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Copy, Wand2 } from 'lucide-react';
 import type { AgentRecord } from '@shared/api.interface';
 import { buildAgentConnectPrompt } from '@shared/agent-connect-prompt';
@@ -30,6 +31,7 @@ const AgentConnectPromptCard = ({
   bankNames,
   onCopy,
 }: AgentConnectPromptCardProps) => {
+  const { t } = useTranslation('access');
   const [selectedId, setSelectedId] = useState<string>('');
   const currentId: string = selectedId || agents[0]?.id || '';
   const current: AgentRecord | undefined = agents.find(
@@ -54,15 +56,15 @@ const AgentConnectPromptCard = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold text-foreground">通过 AI Agent 接入</h2>
+            <h2 className="text-base font-semibold text-foreground">{t('prompt.title')}</h2>
             <Badge variant="outline" className="border-border text-muted-foreground">
-              复制即用
+              {t('prompt.badge')}
             </Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            把下面这段复制给你的 AI 助手（Claude Code、Codex、Cursor、Trae 等），它会自己配好 MCP
-            并跑通召回与写入。提示词里只有地址与 ID，<span className="text-foreground">不含凭证</span>
-            ，凭证请在对话里自行粘贴。
+            {t('prompt.descriptionPrefix')}
+            <span className="text-foreground">{t('prompt.descriptionHighlight')}</span>
+            {t('prompt.descriptionSuffix')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -72,8 +74,8 @@ const AgentConnectPromptCard = ({
               setSelectedId(value);
             }}
           >
-            <SelectTrigger size="sm" className="min-w-[200px]" aria-label="选择要接入的智能体">
-              <SelectValue placeholder="选择智能体" />
+            <SelectTrigger size="sm" className="min-w-[200px]" aria-label={t('prompt.selectAria')}>
+              <SelectValue placeholder={t('prompt.selectPlaceholder')} />
             </SelectTrigger>
             <SelectContent>
               {agents.map((agent: AgentRecord) => (
@@ -88,11 +90,11 @@ const AgentConnectPromptCard = ({
             size="sm"
             className="gap-1"
             onClick={() => {
-              onCopy(prompt, '接入提示词已复制，发给你的 AI 助手即可');
+              onCopy(prompt, t('prompt.copied'));
             }}
           >
             <Copy className="h-4 w-4" aria-hidden />
-            复制提示词
+            {t('prompt.copy')}
           </Button>
         </div>
       </div>
@@ -103,7 +105,7 @@ const AgentConnectPromptCard = ({
 
       <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
         <Wand2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-        完整的接入步骤、错误对照与汇报模板见仓库文档 docs/connect-with-agent.md；提示词内容随当前部署地址与所选智能体生成。
+        {t('prompt.footer')}
       </p>
     </section>
   );

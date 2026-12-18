@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { KeyRound, Minus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { AccessCard, AgentRecord, BankListItem } from '@shared/api.interface';
@@ -20,13 +21,6 @@ import { logger } from '@client/src/platform/logger';
 
 const AGENTS_QUERY_KEY = ['access-agents'] as const;
 
-const CHANNEL_LABELS: Record<string, string> = {
-  A: '控制台',
-  B: 'OpenAPI',
-  C: 'MCP',
-  D: '自动化',
-};
-
 const CardSkeleton = () => (
   <div className="grid gap-4 xl:grid-cols-2">
     {Array.from({ length: 2 }).map((_, index) => (
@@ -42,19 +36,23 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </div>
 );
 
-const AcceptanceRow = ({ label }: { label: string }) => (
-  <div className="flex items-center justify-between gap-2">
-    <span className="flex min-w-0 items-center gap-1.5 text-xs text-foreground/90">
-      <Minus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="truncate">{label}</span>
-    </span>
-    <Badge variant="outline" className="border-border text-muted-foreground">
-      未执行
-    </Badge>
-  </div>
-);
+const AcceptanceRow = ({ label }: { label: string }) => {
+  const { t } = useTranslation('access');
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="flex min-w-0 items-center gap-1.5 text-xs text-foreground/90">
+        <Minus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="truncate">{label}</span>
+      </span>
+      <Badge variant="outline" className="border-border text-muted-foreground">
+        {t('acceptance.notRun')}
+      </Badge>
+    </div>
+  );
+};
 
 const AccessPage = () => {
+  const { t } = useTranslation('access');
   const queryClient = useQueryClient();
   const [activeAgentId, setActiveAgentId] = useState<string | null>(null);
   const [card, setCard] = useState<AccessCard | null>(null);
@@ -85,7 +83,7 @@ const AccessPage = () => {
       const next: AccessCard = await getAccessCard(agentId);
       setCard(next);
     } catch (err: unknown) {
-      setCardError(getErrorMessage(err, '接入卡加载失败，请关闭后重试。'));
+      setCardError(getErrorMessage(err, t('error.cardLoadFailed')));
     } finally {
       setCardLoading(false);
     }
@@ -105,25 +103,33 @@ const AccessPage = () => {
       toast.success(successMessage);
     } catch (err: unknown) {
       logger.error('复制接入卡内容失败', err);
-      toast.error('复制失败：浏览器未授权剪贴板，请手动选择文本复制。');
+      toast.error(t('toast.copyFailed'));
     }
   };
 
   const agentList: AgentRecord[] = agents.data ?? [];
 
+  const channelLabelOf = (channel: string): string => {
+    if (channel === 'A') return t('channelNames.A');
+    if (channel === 'B') return t('channelNames.B');
+    if (channel === 'C') return t('channelNames.C');
+    if (channel === 'D') return t('channelNames.D');
+    return channel;
+  };
+
   return (
     <PageShell
-      title="接入"
-      description="每个智能体一个接入面：查看接入方式与接入卡，并在下方签发/禁用接入凭证、查看最近调用记录。"
+      title={t('page.title')}
+      description={t('page.description')}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="border-border text-muted-foreground">
-            凭证与调用记录已接通
+            {t('page.connected')}
           </Badge>
           <Button asChild variant="outline" size="sm" className="gap-1">
             <Link to="/agents">
               <Plus className="h-4 w-4" aria-hidden />
-              注册智能体
+              {t('actions.registerAgent')}
             </Link>
           </Button>
         </div>
@@ -132,7 +138,7 @@ const AccessPage = () => {
       {agents.isError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           <span className="break-words">
-            {getErrorMessage(agents.error, '智能体列表加载失败。')}
+            {getErrorMessage(agents.error, t('error.agentsLoadFailed'))}
           </span>
           <Button
             variant="outline"
@@ -141,7 +147,7 @@ const AccessPage = () => {
               void agents.refetch();
             }}
           >
-            重试
+            {t('actions.retry')}
           </Button>
         </div>
       )}
@@ -151,10 +157,10 @@ const AccessPage = () => {
       ) : agentList.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <p className="text-sm text-muted-foreground">
-            还没有注册智能体：每个智能体绑定一个记忆库，注册后即可查看接入卡。
+            {t('page.emptyAgents')}
           </p>
           <Button asChild variant="outline" size="sm">
-            <Link to="/agents">去注册智能体</Link>
+            <Link to="/agents">{t('actions.goRegister')}</Link>
           </Button>
         </div>
       ) : (
@@ -193,17 +199,17 @@ const AccessPage = () => {
                   }}
                 >
                   <KeyRound className="h-4 w-4" aria-hidden />
-                  查看接入卡
+                  {t('actions.viewCard')}
                 </Button>
               </div>
 
               <div className="mt-3">
-                <Field label="通道">
+                <Field label={t('fields.channel')}>
                   <Badge variant="outline">
-                    {agent.channel} · {CHANNEL_LABELS[agent.channel] ?? agent.channel}
+                    {agent.channel} · {channelLabelOf(agent.channel)}
                   </Badge>
                 </Field>
-                <Field label="绑定记忆库">
+                <Field label={t('fields.bank')}>
                   <div className="min-w-0">
                     <div className="truncate">{bankNames.get(agent.bankId) ?? '—'}</div>
                     <div className="truncate font-mono text-xs text-muted-foreground">
@@ -211,7 +217,7 @@ const AccessPage = () => {
                     </div>
                   </div>
                 </Field>
-                <Field label="登记时间">
+                <Field label={t('fields.onboardedAt')}>
                   <span className="font-mono text-xs text-muted-foreground">
                     {formatDateTime(agent.onboardedAt)}
                   </span>
@@ -219,20 +225,20 @@ const AccessPage = () => {
               </div>
 
               <div className="mt-3 rounded-lg border border-border/70 bg-background/40 p-3">
-                <div className="mb-2 text-xs font-medium text-muted-foreground">验收状态</div>
+                <div className="mb-2 text-xs font-medium text-muted-foreground">{t('fields.acceptance')}</div>
                 <div className="space-y-1.5">
-                  <AcceptanceRow label="握手 initialize" />
-                  <AcceptanceRow label="tools/list ≥13" />
-                  <AcceptanceRow label="一次 recall 成功" />
+                  <AcceptanceRow label={t('acceptance.handshake')} />
+                  <AcceptanceRow label={t('acceptance.toolsList')} />
+                  <AcceptanceRow label={t('acceptance.recallSuccess')} />
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  验收接口尚未提供，三项均按「未执行」展示，不用假数据。
+                  {t('acceptance.note')}
                 </p>
               </div>
 
               <div className="mt-auto flex items-center gap-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
                 <KeyRound className="h-3.5 w-3.5" aria-hidden />
-                接入凭证在下方「接入凭证」区签发、停用
+                {t('page.credentialHint')}
               </div>
             </section>
           ))}
@@ -243,7 +249,7 @@ const AccessPage = () => {
       <AccessCredentialSections agents={agentList} />
 
       <p className="text-xs text-muted-foreground">
-        接入卡内容全部来自接入卡接口；MCP 端点与 Key 以实际返回为准。
+        {t('page.footerNote')}
       </p>
 
       <AccessCardDialog

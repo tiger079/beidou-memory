@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   Bot,
   Database,
   GitBranch,
-  ShieldAlert,
   Sparkles,
   Table2,
 } from 'lucide-react';
@@ -25,10 +25,7 @@ import TrendChart from '@client/src/components/memory/overview/TrendChart';
 import { getGlobalOverview } from '@client/src/api/memory/overview';
 import { listAgents } from '@client/src/api/memory/agents';
 import { getErrorMessage } from '@client/src/utils/api-error';
-import { formatDateTime } from '@client/src/utils/format';
-
-const compact = (value: number): string =>
-  new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+import { formatCompact, formatDateTime } from '@client/src/utils/format';
 
 const KpiCard = ({
   label,
@@ -71,6 +68,7 @@ const TableSkeleton = ({ rows = 5 }: { rows?: number }) => (
 
 /** v3 记忆控制台：紧凑 KPI + 智能体/记忆库表 + 右栏治理待办与系统口径 */
 const GlobalOverviewPage = () => {
+  const { t } = useTranslation('globalOverview');
   const overview = useQuery<GlobalOverview>({
     queryKey: ['v3-overview', 'global'],
     queryFn: () => getGlobalOverview(),
@@ -81,7 +79,7 @@ const GlobalOverviewPage = () => {
   });
 
   const errorMessage: string | null = overview.isError
-    ? getErrorMessage(overview.error, '全局总览加载失败。')
+    ? getErrorMessage(overview.error, t('loadFailed'))
     : null;
 
   const totals = overview.data?.totals;
@@ -93,22 +91,16 @@ const GlobalOverviewPage = () => {
   const memoryTotal: number = totals
     ? totals.worldFacts + totals.experiences + totals.observations
     : 0;
-  const governanceTotal: number = governance
-    ? governance.contradictionsPending +
-      governance.invalidatedActive +
-      governance.degradedAudits +
-      governance.failedAudits
-    : 0;
   const noBanks: boolean = totals !== undefined && totals.banks === 0;
 
   return (
     <PageShell
-      title="记忆控制台"
-      description="一个智能体一个记忆库：统一查看记忆体量、治理待办与写入审计。"
+      title={t('title')}
+      description={t('description')}
       actions={
         <Button asChild variant="outline" size="sm">
           <Link to="/access">
-            接入面
+            {t('accessAction')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </Button>
@@ -118,7 +110,7 @@ const GlobalOverviewPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           <span className="min-w-0 break-words">{errorMessage}</span>
           <Button variant="outline" size="sm" onClick={() => void overview.refetch()}>
-            重试
+            {t('common:retry')}
           </Button>
         </div>
       )}
@@ -129,33 +121,35 @@ const GlobalOverviewPage = () => {
         ) : (
           <>
             <KpiCard
-              label="记忆库"
+              label={t('kpi.banks.label')}
               value={String(totals.banks)}
-              hint={`${totals.agents} 个智能体 · 一智能体一库`}
+              hint={t('kpi.banks.hint', { count: totals.agents })}
               icon={Bot}
             />
             <KpiCard
-              label="记忆总量"
-              value={compact(memoryTotal)}
-              hint={`事实 ${compact(totals.worldFacts)} · 经验 ${compact(
-                totals.experiences,
-              )} · 观察 ${compact(totals.observations)} · 心智 ${compact(
-                totals.mentalModels,
-              )}`}
+              label={t('kpi.memoryTotal.label')}
+              value={formatCompact(memoryTotal)}
+              hint={t('kpi.memoryTotal.hint', {
+                facts: formatCompact(totals.worldFacts),
+                experiences: formatCompact(totals.experiences),
+                observations: formatCompact(totals.observations),
+                models: formatCompact(totals.mentalModels),
+              })}
               icon={Database}
             />
             <KpiCard
-              label="实体"
-              value={compact(totals.entities)}
-              hint={`关系 ${compact(totals.relations)} 条 · ${compact(
-                totals.documents,
-              )} 份文档`}
+              label={t('kpi.entities.label')}
+              value={formatCompact(totals.entities)}
+              hint={t('kpi.entities.hint', {
+                relations: formatCompact(totals.relations),
+                documents: formatCompact(totals.documents),
+              })}
               icon={GitBranch}
             />
             <KpiCard
-              label="技能卡"
+              label={t('kpi.skillCards.label')}
               value={String(totals.skillCards)}
-              hint={`${totals.skillCandidatesPending} 张候选待评审`}
+              hint={t('kpi.skillCards.hint', { count: totals.skillCandidatesPending })}
               icon={Sparkles}
             />
           </>
@@ -166,30 +160,32 @@ const GlobalOverviewPage = () => {
         <section className="bd-card mt-4 rounded-2xl border border-border bg-card p-4">
           <TrendChart
             stats={overview.data.daily}
-            title="近 14 天新增趋势"
-            caption="跨库聚合"
+            title={t('trend.title')}
+            caption={t('trend.caption')}
           />
         </section>
       )}
 
       {noBanks ? (
         <NoBankState
-          title="还没有智能体与记忆库"
-          description="注册第一个智能体后会自动创建并绑定一个记忆库，记忆体量、治理待办与写入审计随后出现在这里。"
+          title={t('noBanks.title')}
+          description={t('noBanks.description')}
         />
       ) : (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <section className="bd-card min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold text-foreground">智能体与记忆库</h2>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {t('agentsTable.title')}
+                </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  每行展示智能体状态、唯一记忆库、记忆量与最近写入
+                  {t('agentsTable.description')}
                 </p>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/agents">
-                  全部智能体
+                  {t('agentsTable.allAgents')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </Button>
@@ -199,7 +195,7 @@ const GlobalOverviewPage = () => {
               <TableSkeleton />
             ) : agentList.length === 0 ? (
               <p className="p-8 text-center text-sm text-muted-foreground">
-                还没有智能体：注册后自动建库，列表会在这里出现。
+                {t('agentsTable.empty')}
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -214,12 +210,12 @@ const GlobalOverviewPage = () => {
                   </colgroup>
                   <thead>
                     <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-                      <th className="whitespace-nowrap px-3 py-2.5">智能体</th>
-                      <th className="w-20 whitespace-nowrap px-3 py-2.5">状态</th>
-                      <th className="w-52 whitespace-nowrap px-3 py-2.5">记忆库</th>
-                      <th className="w-24 whitespace-nowrap px-3 py-2.5 text-right">记忆量</th>
-                      <th className="w-20 whitespace-nowrap px-3 py-2.5 text-right">实体</th>
-                      <th className="w-36 whitespace-nowrap px-3 py-2.5">最近活动</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">{t('agentsTable.columns.agent')}</th>
+                      <th className="w-20 whitespace-nowrap px-3 py-2.5">{t('agentsTable.columns.status')}</th>
+                      <th className="w-52 whitespace-nowrap px-3 py-2.5">{t('agentsTable.columns.bank')}</th>
+                      <th className="w-24 whitespace-nowrap px-3 py-2.5 text-right">{t('agentsTable.columns.memory')}</th>
+                      <th className="w-20 whitespace-nowrap px-3 py-2.5 text-right">{t('agentsTable.columns.entities')}</th>
+                      <th className="w-36 whitespace-nowrap px-3 py-2.5">{t('agentsTable.columns.lastActivity')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -230,10 +226,10 @@ const GlobalOverviewPage = () => {
                         : 0;
                       const statusLabel: string =
                         agent.status === 'active'
-                          ? '运行中'
+                          ? t('agentsTable.status.active')
                           : agent.status === 'pending'
-                            ? '待启用'
-                            : '已停用';
+                            ? t('agentsTable.status.pending')
+                            : t('agentsTable.status.disabled');
                       return (
                         <tr
                           key={agent.id}
@@ -268,17 +264,17 @@ const GlobalOverviewPage = () => {
                               to={bankHref(agent.bankId, 'home')}
                               className="block truncate text-foreground hover:text-primary"
                             >
-                              {usage?.bankName ?? '库名不可用'}
+                              {usage?.bankName ?? t('agentsTable.unknownBank')}
                             </Link>
                             <span className="block truncate font-mono text-xs text-muted-foreground">
                               {agent.bankId}
                             </span>
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-foreground">
-                            {usage ? compact(memoryCount) : '—'}
+                            {usage ? formatCompact(memoryCount) : '—'}
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-muted-foreground">
-                            {usage ? compact(usage.entities) : '—'}
+                            {usage ? formatCompact(usage.entities) : '—'}
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-muted-foreground">
                             {usage?.lastWriteAt
@@ -297,33 +293,42 @@ const GlobalOverviewPage = () => {
           <aside className="flex min-w-0 flex-col gap-4">
             <section className="bd-card rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-foreground">治理待办</h2>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {t('governance.title')}
+                </h2>
                 <Button asChild variant="ghost" size="sm">
-                  <Link to="/governance">处理</Link>
+                  <Link to="/governance">{t('governance.action')}</Link>
                 </Button>
               </div>
               <ul className="mt-3 flex flex-col divide-y divide-border/60">
                 {[
                   {
-                    label: '待裁决矛盾',
+                    key: 'contradictionsPending',
+                    labelKey: 'governance.items.contradictionsPending',
                     value: governance?.contradictionsPending ?? 0,
                   },
-                  { label: '失效记忆', value: governance?.invalidatedActive ?? 0 },
                   {
-                    label: '降级 / 失败写入',
+                    key: 'invalidatedActive',
+                    labelKey: 'governance.items.invalidatedActive',
+                    value: governance?.invalidatedActive ?? 0,
+                  },
+                  {
+                    key: 'degradedWrites',
+                    labelKey: 'governance.items.degradedWrites',
                     value: (governance?.degradedAudits ?? 0) + (governance?.failedAudits ?? 0),
                   },
                   {
-                    label: '技能卡候选',
+                    key: 'skillCandidates',
+                    labelKey: 'governance.items.skillCandidates',
                     value: totals?.skillCandidatesPending ?? 0,
                   },
-                ].map((item) => (
-                  <li key={item.label} className="flex items-center justify-between gap-2 py-2">
+                ].map((item: { key: string; labelKey: string; value: number }) => (
+                  <li key={item.key} className="flex items-center justify-between gap-2 py-2">
                     <Link
                       to="/governance"
                       className="text-sm text-muted-foreground hover:text-foreground"
                     >
-                      {item.label}
+                      {t(item.labelKey)}
                     </Link>
                     <span className="font-mono text-sm tabular-nums text-foreground">
                       {item.value}
@@ -336,27 +341,27 @@ const GlobalOverviewPage = () => {
             <section className="bd-card rounded-2xl border border-border bg-card p-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Table2 className="h-4 w-4 text-muted-foreground" aria-hidden />
-                系统口径
+                {t('system.title')}
               </h2>
               <dl className="mt-3 flex flex-col gap-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">记忆网络</dt>
-                  <dd className="text-foreground">事实 / 经验 / 观察</dd>
+                  <dt className="text-muted-foreground">{t('system.networks')}</dt>
+                  <dd className="text-foreground">{t('system.networksValue')}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">心智模型</dt>
+                  <dt className="text-muted-foreground">{t('system.mentalModels')}</dt>
                   <dd className="font-mono text-foreground">
-                    {totals ? compact(totals.mentalModels) : '—'}
+                    {totals ? formatCompact(totals.mentalModels) : '—'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">文档导入</dt>
+                  <dt className="text-muted-foreground">{t('system.documents')}</dt>
                   <dd className="font-mono text-foreground">
-                    {totals ? compact(totals.documents) : '—'}
+                    {totals ? formatCompact(totals.documents) : '—'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">最近写入</dt>
+                  <dt className="text-muted-foreground">{t('system.recentWrite')}</dt>
                   <dd className="font-mono text-foreground">
                     {overview.data?.recentAudits?.[0]
                       ? formatDateTime(overview.data.recentAudits[0].createdAt)
@@ -387,22 +392,22 @@ const GlobalOverviewPage = () => {
             <section className="bd-card rounded-2xl border border-border bg-card p-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Sparkles className="h-4 w-4 text-muted-foreground" aria-hidden />
-                去哪里看
+                {t('whereToLook.title')}
               </h2>
               <ul className="mt-3 flex flex-col gap-1.5 text-sm">
                 {[
-                  { to: '/agents', label: '智能体与接入' },
-                  { to: '/entities', label: '实体星座' },
-                  { to: '/operations', label: '任务中心' },
-                  { to: '/audit', label: '写入审计' },
-                  { to: '/governance', label: '治理' },
-                ].map((item) => (
+                  { to: '/agents', labelKey: 'whereToLook.agents' },
+                  { to: '/entities', labelKey: 'whereToLook.entities' },
+                  { to: '/operations', labelKey: 'whereToLook.operations' },
+                  { to: '/audit', labelKey: 'whereToLook.audit' },
+                  { to: '/governance', labelKey: 'whereToLook.governance' },
+                ].map((item: { to: string; labelKey: string }) => (
                   <li key={item.to}>
                     <Link
                       to={item.to}
                       className="flex items-center justify-between gap-2 text-muted-foreground hover:text-foreground"
                     >
-                      {item.label}
+                      {t(item.labelKey)}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </li>

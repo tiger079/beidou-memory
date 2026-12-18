@@ -38,6 +38,13 @@ export default {
     degraded: 'Degraded',
     failed: 'Failed',
   },
+  noBank: {
+    title: 'No memory banks yet',
+    description:
+      'A memory bank is created automatically when you connect an agent (one agent, one bank); in-bank views, audit and governance backlog all live on a bank. Register your first agent, then come back here to see data.',
+    registerAgent: 'Connect your first agent',
+    viewSteps: 'View connection steps',
+  },
   speaker: {
     user: 'User',
     assistant: 'Agent',

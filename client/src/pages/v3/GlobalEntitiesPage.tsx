@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, GitMerge, Search, Share2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type {
   EntityListItem,
   LinkFamilyCount,
@@ -28,6 +29,7 @@ import {
 } from '@client/src/components/memory/constellation-style';
 import { getLinkStats, listEntities } from '@client/src/api/memory/console';
 import { getErrorMessage } from '@client/src/utils/api-error';
+import { formatCompact } from '@client/src/utils/format';
 import { logger } from '@client/src/platform/logger';
 import { Badge } from '@client/src/components/ui/badge';
 import { Button } from '@client/src/components/ui/button';
@@ -35,9 +37,6 @@ import { Input } from '@client/src/components/ui/input';
 import { Skeleton } from '@client/src/components/ui/skeleton';
 
 const PAGE_SIZE = 10;
-
-const compact = (value: number): string =>
-  new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 
 interface SelectedNode {
   id: string;
@@ -50,10 +49,10 @@ interface SelectedNode {
 }
 
 const NETWORK_LABELS: Record<string, string> = {
-  world_fact: '世界事实',
-  experience: '经验',
-  observation: '观察',
-  mental_model: '心智模型',
+  world_fact: 'common:network.worldFact',
+  experience: 'common:network.experience',
+  observation: 'common:network.observation',
+  mental_model: 'common:network.mentalModel',
 };
 
 const NETWORK_COLORS: Record<string, string> = {
@@ -71,10 +70,16 @@ interface RelationRow {
 
 /** v3 实体页：星座画布优先 + 右侧选中面板 + 下方实体表（表为次级） */
 const GlobalEntitiesPage = () => {
+  const { t } = useTranslation('globalEntities');
   const { selectedBankId } = useBanks();
   const { page, q, setPage, setFilter } = useBankViewState();
   const [keyword, setKeyword] = useState(q);
   const [selected, setSelected] = useState<SelectedNode | null>(null);
+
+  const networkLabel = (network: string | undefined): string => {
+    const key: string | undefined = network === undefined ? undefined : NETWORK_LABELS[network];
+    return key === undefined ? (network ?? '') : t(key);
+  };
 
   const graphQuery = useMemoryGraph(selectedBankId, true);
 
@@ -146,11 +151,11 @@ const GlobalEntitiesPage = () => {
       const rows: RelationRow[] = (memory?.entities ?? []).map(
         (name: string, index: number) => ({
           id: `${selected.id}-mention-${index}`,
-          relation: '提及',
+          relation: t('relation.mention'),
           otherName: name,
         }),
       );
-      if (rows.length > 0) groups.set('提及实体', rows);
+      if (rows.length > 0) groups.set(t('relation.mentionEntities'), rows);
       return groups;
     }
     // relations 的 src/dst 是实体名，不是实体 id；用名字匹配才能命中一跳关系
@@ -158,7 +163,7 @@ const GlobalEntitiesPage = () => {
     (graphQuery.data?.relations ?? []).forEach((edge: RelationEdge) => {
       if (edge.src !== selectedName && edge.dst !== selectedName) return;
       const otherName: string = edge.src === selectedName ? edge.dst : edge.src;
-      const key: string = edge.relationType ?? edge.relation ?? '关联';
+      const key: string = edge.relationType ?? edge.relation ?? t('relation.default');
       const rows: RelationRow[] = groups.get(key) ?? [];
       rows.push({
         id: edge.id,
@@ -168,7 +173,7 @@ const GlobalEntitiesPage = () => {
       groups.set(key, rows);
     });
     return groups;
-  }, [graphQuery.data, nameById, selected]);
+  }, [graphQuery.data, nameById, selected, t]);
 
   const relationTotal: number = Array.from(relationGroups.values()).reduce(
     (sum: number, rows: RelationRow[]) => sum + rows.length,
@@ -217,7 +222,7 @@ const GlobalEntitiesPage = () => {
 
   const columns: TableColumnsType<EntityListItem> = [
     {
-      title: '名称',
+      title: t('table.columnName'),
       dataIndex: 'name',
       key: 'name',
       render: (name: string, record: EntityListItem) => (
@@ -231,7 +236,7 @@ const GlobalEntitiesPage = () => {
       ),
     },
     {
-      title: '别名',
+      title: t('table.columnAliases'),
       dataIndex: 'aliases',
       key: 'aliases',
       render: (aliases: string[]) => (
@@ -251,7 +256,7 @@ const GlobalEntitiesPage = () => {
       ),
     },
     {
-      title: '引用',
+      title: t('table.columnRefCount'),
       dataIndex: 'refCount',
       key: 'refCount',
       width: 100,
@@ -261,7 +266,7 @@ const GlobalEntitiesPage = () => {
       ),
     },
     {
-      title: '操作',
+      title: t('table.columnAction'),
       key: 'action',
       width: 110,
       render: (_value: unknown, record: EntityListItem) => (
@@ -277,7 +282,7 @@ const GlobalEntitiesPage = () => {
             })
           }
         >
-          在图中查看
+          {t('actions.viewInGraph')}
         </Button>
       ),
     },
@@ -285,10 +290,14 @@ const GlobalEntitiesPage = () => {
 
   if (!selectedBankId) {
     return (
-      <PageShell title="实体星座" description="按库查看实体与关系" icon={Share2}>
+      <PageShell
+        title={t('page.title')}
+        description={t('page.noBankPageDescription')}
+        icon={Share2}
+      >
         <NoBankState
-          title="还没有记忆库，暂时没有实体星座"
-          description="实体与关系按库统计：接入第一个智能体后会自动创建记忆库，星座图与实体列表随后出现在这里。"
+          title={t('page.noBankTitle')}
+          description={t('page.noBankDescription')}
         />
       </PageShell>
     );
@@ -296,14 +305,14 @@ const GlobalEntitiesPage = () => {
 
   return (
     <PageShell
-      title="实体星座"
-      description="画布优先：实体、技能卡与记忆同图，悬停高亮一跳邻居，点击任意节点在右侧看层类型、内容与邻居。"
+      title={t('page.title')}
+      description={t('page.description')}
       icon={Share2}
       actions={
         <Button asChild variant="outline" size="sm">
           <Link to={bankHref(selectedBankId, 'entity-merge')}>
             <GitMerge className="h-4 w-4" aria-hidden />
-            实体合并
+            {t('actions.mergeEntities')}
           </Link>
         </Button>
       }
@@ -312,71 +321,90 @@ const GlobalEntitiesPage = () => {
         <section className="bd-card min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-foreground">关系星座</h2>
+              <h2 className="text-sm font-semibold text-foreground">{t('graph.heading')}</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                图内展示引用最高的实体与关系边；拖动平移、滚轮缩放
+                {t('graph.description')}
               </p>
             </div>
             <span className="font-mono text-xs text-muted-foreground">
-              {compact(nodeCounts.entity)} 实体 · {compact(nodeCounts.skill)} 技能卡 ·{' '}
-              {compact(graphQuery.data?.memories.length ?? 0)} 记忆 ·{' '}
-              {compact(graphQuery.data?.relations.length ?? 0)} 关系
+              {t('graph.nodeCounts', {
+                entities: formatCompact(nodeCounts.entity),
+                skills: formatCompact(nodeCounts.skill),
+                memories: formatCompact(graphQuery.data?.memories.length ?? 0),
+                relations: formatCompact(graphQuery.data?.relations.length ?? 0),
+              })}
             </span>
           </header>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
-            <span className="text-muted-foreground">节点</span>
+            <span className="text-muted-foreground">{t('graph.nodesLabel')}</span>
             {[
-              ['实体', nodeCounts.entity, CONSTELLATION_ENTITY_COLOR],
-              ['技能卡', nodeCounts.skill, CONSTELLATION_SKILL_COLOR],
-              ['世界事实', nodeCounts.worldFact, CONSTELLATION_MEMORY_COLORS.world_fact],
-              ['经验', nodeCounts.experience, CONSTELLATION_MEMORY_COLORS.experience],
-              ['观察', nodeCounts.observation, CONSTELLATION_MEMORY_COLORS.observation],
-              ['心智模型', nodeCounts.mentalModel, CONSTELLATION_MEMORY_COLORS.mental_model],
-            ].map(([label, count, color]: [string, number, string]) => (
-              <span key={label} className="flex items-center gap-1.5">
+              ['graph.legendEntity', nodeCounts.entity, CONSTELLATION_ENTITY_COLOR],
+              ['graph.legendSkill', nodeCounts.skill, CONSTELLATION_SKILL_COLOR],
+              [
+                'common:network.worldFact',
+                nodeCounts.worldFact,
+                CONSTELLATION_MEMORY_COLORS.world_fact,
+              ],
+              [
+                'common:network.experience',
+                nodeCounts.experience,
+                CONSTELLATION_MEMORY_COLORS.experience,
+              ],
+              [
+                'common:network.observation',
+                nodeCounts.observation,
+                CONSTELLATION_MEMORY_COLORS.observation,
+              ],
+              [
+                'common:network.mentalModel',
+                nodeCounts.mentalModel,
+                CONSTELLATION_MEMORY_COLORS.mental_model,
+              ],
+            ].map(([labelKey, count, color]: [string, number, string]) => (
+              <span key={labelKey} className="flex items-center gap-1.5">
                 <span
                   className="inline-block h-2 w-2 rounded-full"
                   style={{ backgroundColor: color }}
                   aria-hidden
                 />
-                {label} <span className="font-mono">{count}</span>
+                {t(labelKey)} <span className="font-mono">{count}</span>
               </span>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
-            <span className="text-muted-foreground">记忆链接</span>
+            <span className="text-muted-foreground">{t('graph.memoryLinks')}</span>
             {[
-              ['temporal', '时序'],
-              ['semantic', '语义'],
-              ['entity', '实体'],
-              ['causal', '因果'],
-            ].map(([key, label]: [string, string]) => (
+              ['temporal', 'graph.family.temporal'],
+              ['semantic', 'graph.family.semantic'],
+              ['entity', 'graph.family.entity'],
+              ['causal', 'graph.family.causal'],
+            ].map(([key, labelKey]: [string, string]) => (
               <span key={key} className="flex items-center gap-1.5">
                 <span
                   className="inline-block h-0.5 w-4 rounded-full"
                   style={{ backgroundColor: CONSTELLATION_FAMILY_COLORS[key] }}
                   aria-hidden
                 />
-                {label}{' '}
+                {t(labelKey)}{' '}
                 {familyCounts[key] > 0 ? (
                   <span className="font-mono">{familyCounts[key]}</span>
                 ) : (
-                  <span className="text-muted-foreground/80">未构建</span>
+                  <span className="text-muted-foreground/80">{t('graph.notBuilt')}</span>
                 )}
               </span>
             ))}
             <span className="font-mono">
-              实体关系 {entityLinkTotal} 条（画布边，relations）
+              {t('graph.entityRelations', { count: entityLinkTotal })}
             </span>
             <span className="text-muted-foreground/80">
-              四族计数来自 memory_links，记忆链接不铺线
+              {t('graph.linkFamilyNote')}
             </span>
             {unitLinkTotal === 0 && (
               <span className="flex flex-wrap items-center gap-1.5">
-                链接层未构建（memory_links 0 行）
+                {t('graph.linkLayerMissing')}
                 <Button asChild variant="ghost" size="sm" className="h-auto px-0 text-xs underline">
-                  <Link to="/ops">去运维与体量触发构建</Link>
+                  <Link to="/ops">{t('actions.goLinkBuild')}</Link>
                 </Button>
               </span>
             )}
@@ -403,16 +431,16 @@ const GlobalEntitiesPage = () => {
 
         <aside className="bd-card flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">选中节点</h2>
+            <h2 className="text-sm font-semibold text-foreground">{t('detail.heading')}</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              点击画布节点或下方表格，查看层类型、内容与一跳邻居
+              {t('detail.hint')}
             </p>
           </div>
 
           {!selected ? (
             <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-background/40 p-6 text-sm text-muted-foreground">
-              <span>还没有选中节点。</span>
-              <span>在星座图中点击实体、技能卡或记忆，这里会显示它的层类型、内容摘要与一跳邻居。</span>
+              <span>{t('detail.emptySelected')}</span>
+              <span>{t('detail.emptyHint')}</span>
             </div>
           ) : (
             <>
@@ -432,10 +460,10 @@ const GlobalEntitiesPage = () => {
                   />
                   <span className="text-xs text-muted-foreground">
                     {selected.kind === 'memory'
-                      ? `记忆 · ${NETWORK_LABELS[selected.network ?? ''] ?? selected.network ?? ''}`
+                      ? t('detail.memoryKind', { network: networkLabel(selected.network) })
                       : selected.kind === 'skill'
-                        ? '技能卡'
-                        : '实体'}
+                        ? t('detail.skillKind')
+                        : t('detail.entityKind')}
                   </span>
                   {selected.kind === 'memory' && (
                     <SpeakerBadge speaker={selectedMemory?.speaker} />
@@ -451,7 +479,7 @@ const GlobalEntitiesPage = () => {
 
               {selected.kind === 'memory' && selected.content !== undefined && (
                 <div className="rounded-lg border border-border/70 bg-background/40 p-2.5">
-                  <div className="text-xs text-muted-foreground">内容摘要</div>
+                  <div className="text-xs text-muted-foreground">{t('detail.contentSummary')}</div>
                   <p className="mt-1 line-clamp-6 text-sm leading-relaxed text-foreground">
                     {selected.content}
                   </p>
@@ -461,7 +489,7 @@ const GlobalEntitiesPage = () => {
               <dl className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-lg border border-border/70 bg-background/40 p-2">
                   <dt className="text-muted-foreground">
-                    {selected.kind === 'memory' ? '引用实体' : '引用次数'}
+                    {selected.kind === 'memory' ? t('detail.refEntities') : t('detail.refCount')}
                   </dt>
                   <dd className="mt-0.5 font-mono text-sm text-foreground">
                     {selected.kind === 'memory' ? relationTotal : (selected.refCount ?? '—')}
@@ -469,7 +497,9 @@ const GlobalEntitiesPage = () => {
                 </div>
                 <div className="rounded-lg border border-border/70 bg-background/40 p-2">
                   <dt className="text-muted-foreground">
-                    {selected.kind === 'memory' ? '图内度数' : '一跳关系'}
+                    {selected.kind === 'memory'
+                      ? t('detail.inGraphDegree')
+                      : t('detail.oneHopRelations')}
                   </dt>
                   <dd className="mt-0.5 font-mono text-sm text-foreground">
                     {selected.kind === 'memory'
@@ -480,25 +510,29 @@ const GlobalEntitiesPage = () => {
               </dl>
 
               <div className="rounded-lg border border-border/70 bg-background/40 p-2.5 text-xs">
-                <span className="text-muted-foreground">来源：</span>
+                <span className="text-muted-foreground">{t('detail.sourceLabel')}</span>
                 <span className="text-foreground">
                   {selected.kind === 'memory'
-                    ? `记忆网络 · ${NETWORK_LABELS[selected.network ?? ''] ?? selected.network ?? ''}`
+                    ? t('detail.memoryNetworkSource', {
+                        network: networkLabel(selected.network),
+                      })
                     : selected.kind === 'skill'
-                      ? '技能卡（实体关系层）'
-                      : '实体关系（relations 表）'}
+                      ? t('detail.skillCardSource')
+                      : t('detail.entityRelationSource')}
                 </span>
               </div>
 
               <div className="min-h-0 flex-1">
                 <h3 className="text-xs font-medium text-muted-foreground">
-                  {selected.kind === 'memory' ? '一跳邻居（提及实体）' : '关系'}
+                  {selected.kind === 'memory'
+                    ? t('detail.memoryNeighbors')
+                    : t('detail.relationNeighbors')}
                 </h3>
                 {relationGroups.size === 0 ? (
                   <p className="mt-2 text-sm text-muted-foreground">
                     {selected.kind === 'memory'
-                      ? '该记忆节点在当前图窗内没有提及实体。'
-                      : '该实体在当前图窗内没有入选的关系边。'}
+                      ? t('detail.emptyMemoryNeighbors')
+                      : t('detail.emptyRelationNeighbors')}
                   </p>
                 ) : (
                   <ul className="mt-2 flex max-h-[320px] flex-col gap-2 overflow-y-auto pr-1">
@@ -535,7 +569,9 @@ const GlobalEntitiesPage = () => {
                       : bankHref(selectedBankId, 'entities')
                   }
                 >
-                  {selected.kind === 'memory' ? '在库内打开记忆' : '在库内打开实体与关系'}
+                  {selected.kind === 'memory'
+                    ? t('detail.openMemoryInBank')
+                    : t('detail.openEntityInBank')}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </Button>
@@ -547,9 +583,9 @@ const GlobalEntitiesPage = () => {
       <section className="bd-card min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">实体表</h2>
+            <h2 className="text-sm font-semibold text-foreground">{t('table.heading')}</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              按引用次数排序，可作为画布的检索索引
+              {t('table.description')}
             </p>
           </div>
           <form
@@ -567,13 +603,13 @@ const GlobalEntitiesPage = () => {
               <Input
                 value={keyword}
                 onChange={(event) => setKeyword(event.target.value)}
-                placeholder="搜索实体名称"
-                aria-label="搜索实体名称"
+                placeholder={t('search.placeholder')}
+                aria-label={t('search.ariaLabel')}
                 className="w-56 pl-9"
               />
             </div>
             <Button type="submit" variant="outline" size="sm">
-              搜索
+              {t('actions.search')}
             </Button>
           </form>
         </header>
@@ -587,10 +623,10 @@ const GlobalEntitiesPage = () => {
         ) : entitiesQuery.isError ? (
           <div className="flex flex-wrap items-center gap-2 p-4 text-sm text-destructive">
             <span className="min-w-0 flex-1 break-words">
-              {getErrorMessage(entitiesQuery.error, '实体列表加载失败。')}
+              {getErrorMessage(entitiesQuery.error, t('table.loadFailed'))}
             </span>
             <Button variant="outline" size="sm" onClick={() => void entitiesQuery.refetch()}>
-              重试
+              {t('actions.retry')}
             </Button>
           </div>
         ) : (
@@ -605,7 +641,7 @@ const GlobalEntitiesPage = () => {
               showSizeChanger: false,
               onChange: (nextPage: number) => setPage(nextPage),
             }}
-            locale={{ emptyText: '还没有实体：记忆写入后自动抽取' }}
+            locale={{ emptyText: t('table.empty') }}
           />
         )}
       </section>

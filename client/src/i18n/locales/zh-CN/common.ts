@@ -38,6 +38,13 @@ export default {
     degraded: '已降级',
     failed: '失败',
   },
+  noBank: {
+    title: '还没有记忆库',
+    description:
+      '记忆库在接入智能体时自动创建（一个智能体对应一个库），库内视图、审计与治理待办都挂在库上。先注册第一个智能体，创建完成后回到这里就能看到数据。',
+    registerAgent: '接入第一个智能体',
+    viewSteps: '查看接入步骤',
+  },
   speaker: {
     user: '用户',
     assistant: '智能体',
