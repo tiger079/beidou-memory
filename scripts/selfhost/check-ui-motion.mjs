@@ -481,14 +481,24 @@ async function runNodeHarness() {
     'recoverFromLow=55',
   );
   check(
-    '内容层 static 在 40fps 回升到 low',
-    decide('content', 'static', 40).quality === 'low',
-    'recoverFromStatic=40',
+    '内容层 static 在 25fps 回升到 low',
+    decide('content', 'static', 25).quality === 'low',
+    'recoverFromStatic=25',
   );
   check(
-    '内容层 30fps 仍停帧（构图重）',
-    decide('content', 'high', 30).quality === 'static',
+    '内容层 30fps 只降 low、不停帧',
+    decide('content', 'high', 30).quality === 'low',
     `quality=${decide('content', 'high', 30).quality}`,
+  );
+  check(
+    '内容层首次 <20fps 先降 low',
+    decide('content', 'high', 15, 0).quality === 'low',
+    'staticStreak=2',
+  );
+  check(
+    '内容层连续两次 <20fps 才停帧',
+    decide('content', 'low', 15, 1).quality === 'static',
+    'staticStreak=2',
   );
   check(
     '内容层静止后也能回升',

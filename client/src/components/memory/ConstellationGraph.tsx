@@ -20,7 +20,7 @@ import { Card, CardContent } from '@client/src/components/ui/card';
 import { Skeleton } from '@client/src/components/ui/skeleton';
 import { Button } from '@client/src/components/ui/button';
 import { useMotionDisabled } from '@client/src/platform/motion-preference';
-import { useAdaptiveQuality } from '@client/src/components/use-adaptive-quality';
+import type { VisualQuality } from '@client/src/components/use-adaptive-quality';
 import {
   CONSTELLATION_ARROW_LENGTH,
   CONSTELLATION_ARROW_MIN_ZOOM,
@@ -318,9 +318,11 @@ const ConstellationGraph = ({
   }, [displayData]);
 
   // 内容层（构图重）：允许停帧，阈值与装饰层分开；v1.94.4 起可回升
-  const { quality } = useAdaptiveQuality(!motionDisabled, 'content');
-  const staticMode = motionDisabled || quality === 'static';
-  const effectsOff = motionDisabled || quality !== 'high';
+  // 星座图是核心功能，不参与自适应降档 / 停帧（v1.95.0）：
+  // 只在用户显式关闭动效（motionDisabled）时才静止，任何帧率都不再把它冻住。
+  const quality: VisualQuality = 'high';
+  const staticMode = motionDisabled;
+  const effectsOff = motionDisabled;
   const glowSpritesRef = useRef<Map<string, HTMLCanvasElement>>(new Map());
   const getGlowSprite = useCallback((color: string): HTMLCanvasElement => {
     const cached = glowSpritesRef.current.get(color);
@@ -503,7 +505,7 @@ const ConstellationGraph = ({
     if (glowEnabled) {
       const glowR = constellationHubGlowRadius(node.degree) / zoom;
       const sprite = getGlowSprite(node.color);
-      ctx.globalAlpha = alpha * (forced ? 0.78 : quality === 'low' ? 0.3 : 0.5);
+      ctx.globalAlpha = alpha * (forced ? 0.78 : 0.5);
       ctx.drawImage(sprite, x - glowR, y - glowR, glowR * 2, glowR * 2);
     }
 

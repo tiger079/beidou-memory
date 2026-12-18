@@ -8,7 +8,7 @@
  *
  * 因此：
  * - 装饰层只有「连续两次极低帧（<10fps）」才停，45–55 之间是滞回带；
- * - 内容层维持原阈值（<50 降档、<35 停帧），构图重，停帧可接受；
+ * - 内容层同样下调（v1.95.0：<45 降档、<20 且连续两次才停帧、25 回升）——30fps 环境不再被判停帧冻住星座图；
  * - 两层都能回升，且**回升分级按「来的方向」**：`static → low` 只要略高于停帧阈值
  *   就放行（v1.94.5：原来统一要求 `>=55fps`，一台 17–22fps 的机器掉进 static 后
  *   21fps 落在「不低于停帧阈值、又不够 recover」的死区，永远出不来）；
@@ -20,7 +20,7 @@
 
 export type VisualQuality = 'high' | 'low' | 'static';
 
-/** 装饰层 = 全站背景星野；内容层 = 星座图这类重构图 */
+/** 装饰层 = 全站背景星野；内容层 = 重构图档位（v1.95.0 起星座图不再接入，保留策略本身） */
 export type QualityLayer = 'decoration' | 'content';
 
 /** 判档原因，前端据此拼文案（不要在逻辑里拼中文） */
@@ -58,11 +58,14 @@ export const QUALITY_PROFILES: Record<QualityLayer, QualityProfile> = {
     staticCooldownMs: 60_000,
   },
   content: {
-    lowFps: 50,
-    staticFps: 35,
-    staticStreak: 1,
-    recoverFromStatic: 40,
-    recoverFromLow: 55,
+    // v1.95.0：与装饰层同一课——30fps 左右的远程桌面 / 节能机一进页面 3 秒就被判 static，
+    // 星座图直接停住（实测 25–33fps 环境 100% 命中）。阈值下调：
+    //   45 降 low（仍有动效）、<20 且连续两次才停帧、25 即回升。
+    lowFps: 45,
+    staticFps: 20,
+    staticStreak: 2,
+    recoverFromStatic: 25,
+    recoverFromLow: 50,
     staticCooldownMs: 60_000,
   },
 };
