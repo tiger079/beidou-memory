@@ -314,7 +314,7 @@ const SettingsPage: React.FC = () => {
             {tShell('settings.aboutBody')}
           </p>
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span className="font-mono">北斗 v{APP_VERSION}</span>
+            <span className="font-mono">北斗 {APP_VERSION}</span>
             <Link to="/about" className="text-primary underline-offset-2 hover:underline">
               {tShell('items.about')}
             </Link>

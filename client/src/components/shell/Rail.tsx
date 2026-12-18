@@ -164,8 +164,8 @@ const Rail = ({
       >
         {renderNav(collapsed, 'shell-rail-nav')}
         <div className="border-t p-3">
-          <p className="mb-2 truncate px-1 text-xs text-muted-foreground" title={`北斗 v${APP_VERSION}`}>
-            {collapsed ? `v${APP_VERSION}` : `北斗 v${APP_VERSION}`}
+          <p className="mb-2 truncate px-1 text-xs text-muted-foreground" title={`北斗 ${APP_VERSION}`}>
+            {collapsed ? `${APP_VERSION}` : `北斗 ${APP_VERSION}`}
           </p>
           <button
             type="button"
@@ -194,7 +194,7 @@ const Rail = ({
           </div>
           {renderNav(false)}
           <div className="border-t p-3 text-center text-xs text-muted-foreground">
-            {`北斗 v${APP_VERSION}`}
+            {`北斗 ${APP_VERSION}`}
           </div>
         </SheetContent>
       </Sheet>

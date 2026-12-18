@@ -719,8 +719,18 @@ const ConstellationGraph = ({
   }, [markUserInteraction, staticMode]);
 
   useEffect(() => {
-    if (staticMode) fgRef.current?.pauseAnimation();
-  }, [staticMode]);
+    if (!staticMode) return;
+    const fg = fgRef.current;
+    if (!fg) return;
+    // 停帧档不能只调一次 pauseAnimation：它取消 rAF 后，任何一次重排（数据到达、
+    // 容器尺寸变化、布局重置）都会清空画布且没人再重绘 → 星座图变空白「卡死」。
+    // 这里恢复渲染一帧、下一帧再停：static 档始终留着一幅静止画面。
+    fg.resumeAnimation();
+    const frame = window.requestAnimationFrame(() => {
+      fg.pauseAnimation();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [staticMode, displayFingerprint, size.w, size.h, layoutResetKey]);
 
   const tickParallax = useCallback((): void => {
     const target = parallaxTargetRef.current;
