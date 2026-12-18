@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useFormContext } from 'react-hook-form';
 import { Check } from 'lucide-react';
 import { useMotionDisabled } from '@client/src/platform/motion-preference';
@@ -19,6 +20,7 @@ const FieldFeedback: React.FC<{
   className?: string;
   children: ReactNode;
 }> = ({ name, className, children }) => {
+  const { t } = useTranslation('setupWizard');
   const form = useFormContext<WizardFormValues>();
   const disabled = useMotionDisabled();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +61,7 @@ const FieldFeedback: React.FC<{
           style={{ '--bd-dur-reveal': '200ms' } as React.CSSProperties}
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
-          <span className="sr-only">已通过校验</span>
+          <span className="sr-only">{t('fieldFeedback.valid')}</span>
         </span>
       ) : null}
     </div>

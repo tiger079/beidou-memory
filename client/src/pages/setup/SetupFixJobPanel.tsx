@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleDashed, TriangleAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type {
   SetupCheckStatus,
   SetupFixActionInfo,
@@ -15,18 +16,20 @@ interface SetupFixJobPanelProps {
 }
 
 const StatusBadge: React.FC<{ status: SetupCheckStatus }> = ({ status }) => {
+  const { t } = useTranslation('system');
   const meta = STATUS_META[status];
   return (
     <span
       className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-xs font-semibold ${meta.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden />
-      {meta.label}
+      {t(meta.labelKey)}
     </span>
   );
 };
 
 const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => {
+  const { t } = useTranslation('system');
   const actionLabel: string =
     actions.find((action: SetupFixActionInfo) => action.id === job.action)?.label ??
     job.action;
@@ -42,20 +45,22 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
   return (
     <section
       className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5"
-      aria-label="修复任务状态"
+      aria-label={t('setupHealth.job.panelAria')}
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="font-mono text-xs text-muted-foreground">
             jobId {job.jobId}
           </span>
-          <h2 className="truncate text-base font-medium">修复任务 · {actionLabel}</h2>
+          <h2 className="truncate text-base font-medium">
+            {t('setupHealth.job.title', { action: actionLabel })}
+          </h2>
         </div>
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold ${phase.badge}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${phase.dot}`} aria-hidden />
-          {phase.label}
+          {t(phase.labelKey)}
         </span>
       </header>
 
@@ -67,18 +72,29 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
           )}
           {running
-            ? `已执行 ${job.steps.length} 步 · 每 2.5 秒刷新`
-            : `共 ${job.steps.length} 步`}
+            ? t('setupHealth.job.stepsRunning', { num: job.steps.length })
+            : t('setupHealth.job.stepsTotal', { num: job.steps.length })}
         </span>
-        <span>开始 {new Date(job.startedAt).toLocaleTimeString('zh-CN')}</span>
-        <span>耗时 {job.durationMs === null ? '进行中' : `${job.durationMs} ms`}</span>
+        <span>
+          {t('setupHealth.job.startedAt', {
+            time: new Date(job.startedAt).toLocaleTimeString('zh-CN'),
+          })}
+        </span>
+        <span>
+          {t('setupHealth.job.duration', {
+            value:
+              job.durationMs === null
+                ? t('setupHealth.job.inProgress')
+                : `${job.durationMs} ms`,
+          })}
+        </span>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-3 gap-2 font-mono text-xs text-muted-foreground">
-          <span>检查项</span>
-          <span>修复前</span>
-          <span>修复后</span>
+          <span>{t('setupHealth.job.colCheck')}</span>
+          <span>{t('setupHealth.job.colBefore')}</span>
+          <span>{t('setupHealth.job.colAfter')}</span>
         </div>
         {job.before.map((snapshot: SetupFixGroupSnapshot) => {
           const after: SetupFixGroupSnapshot | null =
@@ -99,7 +115,7 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
                   <span className="flex items-center gap-1.5">
                     <Skeleton className="h-5 w-14 rounded-full" />
                     <span className="font-mono text-xs text-muted-foreground">
-                      复检中…
+                      {t('setupHealth.job.rechecking')}
                     </span>
                   </span>
                 )}
@@ -114,8 +130,10 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
               )}
               {changed && after !== null && (
                 <p className="font-mono text-xs text-emerald-300">
-                  状态变化：{STATUS_META[snapshot.status].label} →{' '}
-                  {STATUS_META[after.status].label}
+                  {t('setupHealth.job.statusChanged', {
+                    before: t(STATUS_META[snapshot.status].labelKey),
+                    after: t(STATUS_META[after.status].labelKey),
+                  })}
                 </p>
               )}
             </div>
@@ -126,12 +144,12 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
       {job.improved === true && (
         <p className="flex items-center gap-1.5 text-sm text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
-          关联组已转为正常
+          {t('setupHealth.job.improved')}
         </p>
       )}
       {job.improved === false && job.phase === 'succeeded' && (
         <p className="text-sm text-muted-foreground">
-          动作执行成功，但关联组状态未变（可能有其它阻塞项，展开卡片详情看 findings）
+          {t('setupHealth.job.notImproved')}
         </p>
       )}
 
@@ -146,9 +164,13 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span className="text-foreground">{step.name}</span>
-              <span>{step.concurrent ? '并发（事务外）' : '事务内'}</span>
+              <span>
+                {step.concurrent
+                  ? t('setupHealth.job.stepConcurrent')
+                  : t('setupHealth.job.stepTransactional')}
+              </span>
               <span>{step.durationMs} ms</span>
-              <span>{step.rows} 行</span>
+              <span>{t('setupHealth.job.rows', { num: step.rows })}</span>
               {step.note.length > 0 && (
                 <span className="break-words">{step.note}</span>
               )}
@@ -172,7 +194,7 @@ const SetupFixJobPanel: React.FC<SetupFixJobPanelProps> = ({ job, actions }) => 
             </span>
           )}
           <span className="font-mono text-xs text-muted-foreground">
-            jobId {job.jobId}（查服务端日志用这个）
+            {t('setupHealth.job.jobIdHint', { jobId: job.jobId })}
           </span>
         </div>
       )}

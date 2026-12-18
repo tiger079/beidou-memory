@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type {
   SetupCheckGroup,
@@ -31,13 +32,14 @@ interface SetupCheckCardProps {
 function resolveAction(
   id: string,
   actions: SetupFixActionInfo[],
+  fallbackDescription: string,
 ): SetupFixActionInfo {
   const known = actions.find((action: SetupFixActionInfo) => action.id === id);
   if (known !== undefined) return known;
   return {
     id,
     label: id,
-    description: `动作 ${id} 未在动作清单中登记`,
+    description: fallbackDescription,
     destructive: false,
     writeLocking: false,
     longRunning: false,
@@ -74,11 +76,16 @@ const SetupCheckCard: React.FC<SetupCheckCardProps> = ({
   busy,
   change,
 }) => {
+  const { t } = useTranslation('system');
   const [open, setOpen] = useState<boolean>(false);
   const detailId: string = useId();
   const meta = STATUS_META[group.status];
   const fixActions: SetupFixActionInfo[] = group.fixActions.map((id: string) =>
-    resolveAction(id, actions),
+    resolveAction(
+      id,
+      actions,
+      t('setupHealth.card.unknownAction', { id }),
+    ),
   );
   const detailEntries: [string, unknown][] = Object.entries(group.detail ?? {})
     .filter(([key, value]) => key !== 'note' && value !== undefined)
@@ -106,7 +113,7 @@ const SetupCheckCard: React.FC<SetupCheckCardProps> = ({
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold ${meta.badge}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden />
-          {meta.label}
+          {t(meta.labelKey)}
         </span>
       </header>
 
@@ -116,13 +123,13 @@ const SetupCheckCard: React.FC<SetupCheckCardProps> = ({
 
       {change !== null && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 font-mono text-xs">
-          <span className="text-muted-foreground">修复前</span>
+          <span className="text-muted-foreground">{t('setupHealth.card.before')}</span>
           <span className={STATUS_META[change.before].badge}>
-            {STATUS_META[change.before].label}
+            {t(STATUS_META[change.before].labelKey)}
           </span>
           <span className="text-muted-foreground">→</span>
           <span className={STATUS_META[change.after].badge}>
-            {STATUS_META[change.after].label}
+            {t(STATUS_META[change.after].labelKey)}
           </span>
         </p>
       )}
@@ -142,7 +149,9 @@ const SetupCheckCard: React.FC<SetupCheckCardProps> = ({
             ) : (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden />
             )}
-            {open ? '收起详情' : `展开详情（${group.findings.length} 条发现）`}
+            {open
+              ? t('setupHealth.card.collapse')
+              : t('setupHealth.card.expand', { num: group.findings.length })}
           </Button>
 
           {open && (
@@ -196,23 +205,28 @@ const SetupCheckCard: React.FC<SetupCheckCardProps> = ({
                 variant={action.destructive ? 'destructive' : 'outline'}
                 size="sm"
                 title={action.description}
-                aria-label={`${action.label}（${group.title}）`}
+                aria-label={t('setupHealth.card.actionAria', {
+                  label: action.label,
+                  group: group.title,
+                })}
                 disabled={busy}
                 onClick={() => onFix(action)}
               >
                 {action.label}
               </Button>
               {action.destructive && (
-                <span className="font-mono text-xs text-destructive">需确认</span>
+                <span className="font-mono text-xs text-destructive">
+                  {t('setupHealth.card.needsConfirm')}
+                </span>
               )}
               {action.longRunning && (
                 <span className="font-mono text-xs text-muted-foreground">
-                  分钟级
+                  {t('setupHealth.card.minutes')}
                 </span>
               )}
               {action.writeLocking && (
                 <span className="font-mono text-xs text-muted-foreground">
-                  锁写
+                  {t('setupHealth.card.writeLocking')}
                 </span>
               )}
             </div>

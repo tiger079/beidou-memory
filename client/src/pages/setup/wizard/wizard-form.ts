@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { isSampleSecret, samplePasswordNamesOf, SAMPLE_SECRET_HINT } from '@shared/sample-secret';
+import type { TFunction } from 'i18next';
+import { isSampleSecret, samplePasswordNamesOf } from '@shared/sample-secret';
 import type { WizardValues } from '@shared/setup-wizard';
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -32,60 +33,63 @@ const accountsTextOk = (raw: string): boolean => {
 };
 
 /** 前端 schema 与服务端 `setup-wizard.validate.ts` 同形（错误文案保持独立） */
-export const wizardSchema = z.object({
-  sameService: z.boolean(),
-  baseUrl: z
-    .string()
-    .trim()
-    .min(1, '模型服务地址不能为空')
-    .max(500, '地址超过 500 字符')
-    .regex(/^https?:\/\//iu, '必须以 http:// 或 https:// 开头'),
-  apiKey: z.string().max(400, '密钥超过 400 字符'),
-  embedBaseUrl: z.string().max(500, '嵌入服务地址超过 500 字符'),
-  embedApiKey: z.string().max(400, '嵌入服务密钥超过 400 字符'),
-  chatModel: z
-    .string()
-    .trim()
-    .min(1, '对话模型名不能为空')
-    .max(200, '模型名超过 200 字符'),
-  embedModel: z
-    .string()
-    .trim()
-    .min(1, '嵌入模型名不能为空')
-    .max(200, '模型名超过 200 字符'),
-  consoleUsers: z
-    .string()
-    .max(20000, '账号配置超过 20000 字符')
-    .refine(
-      (raw: string): boolean => raw.trim() === '' || accountsTextOk(raw),
-      '必须是 [{"name":"admin","password":"至少8位口令"}] 形式的非空 JSON 数组',
-    )
-    .refine(
-      (raw: string): boolean =>
-        raw.trim() === '' || samplePasswordNamesOf(raw).length === 0,
-      '口令不能是 password / admin123 这类示例值（重启后 app 会拒绝启动）',
-    ),
-}).superRefine((data, ctx) => {
-  if (data.sameService) return;
-  const embedBaseUrl: string = data.embedBaseUrl.trim();
-  if (embedBaseUrl.length === 0) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['embedBaseUrl'],
-      message: '嵌入模型服务地址不能为空',
+export const createWizardSchema = (t: TFunction<'setupWizard'>) =>
+  z
+    .object({
+      sameService: z.boolean(),
+      baseUrl: z
+        .string()
+        .trim()
+        .min(1, t('form.baseUrlRequired'))
+        .max(500, t('form.urlTooLong'))
+        .regex(/^https?:\/\//iu, t('form.urlProtocol')),
+      apiKey: z.string().max(400, t('form.apiKeyTooLong')),
+      embedBaseUrl: z.string().max(500, t('form.embedBaseUrlTooLong')),
+      embedApiKey: z.string().max(400, t('form.embedApiKeyTooLong')),
+      chatModel: z
+        .string()
+        .trim()
+        .min(1, t('form.chatModelRequired'))
+        .max(200, t('form.modelTooLong')),
+      embedModel: z
+        .string()
+        .trim()
+        .min(1, t('form.embedModelRequired'))
+        .max(200, t('form.modelTooLong')),
+      consoleUsers: z
+        .string()
+        .max(20000, t('form.consoleUsersTooLong'))
+        .refine(
+          (raw: string): boolean => raw.trim() === '' || accountsTextOk(raw),
+          t('form.consoleUsersJsonShape'),
+        )
+        .refine(
+          (raw: string): boolean =>
+            raw.trim() === '' || samplePasswordNamesOf(raw).length === 0,
+          t('form.samplePassword'),
+        ),
+    })
+    .superRefine((data, ctx) => {
+      if (data.sameService) return;
+      const embedBaseUrl: string = data.embedBaseUrl.trim();
+      if (embedBaseUrl.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['embedBaseUrl'],
+          message: t('form.embedBaseUrlRequired'),
+        });
+        return;
+      }
+      if (!/^https?:\/\//iu.test(embedBaseUrl)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['embedBaseUrl'],
+          message: t('form.embedBaseUrlProtocol'),
+        });
+      }
     });
-    return;
-  }
-  if (!/^https?:\/\//iu.test(embedBaseUrl)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['embedBaseUrl'],
-      message: '嵌入服务地址必须以 http:// 或 https:// 开头',
-    });
-  }
-});
 
-export type WizardFormValues = z.infer<typeof wizardSchema>;
+export type WizardFormValues = z.infer<ReturnType<typeof createWizardSchema>>;
 
 /** 每一步「下一步」需要 trigger 的字段；维度/可选项由探测结果驱动 */
 export const STEP_FIELDS: Record<number, (keyof WizardFormValues)[]> = {
@@ -171,7 +175,10 @@ export const serializeAccounts = (rows: WizardAccountRow[]): string =>
   }));
 
 /** 高级 JSON → 行；只做形状转换，短口令/不一致由 `validateAccountRows` 给行内错误。 */
-export function parseAccountsJson(raw: string): {
+export function parseAccountsJson(
+  raw: string,
+  t: TFunction<'setupWizard'>,
+): {
   rows: WizardAccountRow[];
   error: string | null;
 } {
@@ -179,22 +186,22 @@ export function parseAccountsJson(raw: string): {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { rows: [], error: 'JSON 格式不合法，请检查逗号、引号与括号' };
+    return { rows: [], error: t('form.jsonInvalid') };
   }
   if (!Array.isArray(parsed) || parsed.length === 0) {
-    return { rows: [], error: '账号 JSON 必须是非空数组，至少保留 1 个账号' };
+    return { rows: [], error: t('form.jsonNotEmptyArray') };
   }
   const rows: WizardAccountRow[] = [];
   for (const item of parsed) {
     if (typeof item !== 'object' || item === null) {
-      return { rows: [], error: '每个账号必须是 { name, password } 对象' };
+      return { rows: [], error: t('form.jsonObjectShape') };
     }
     const record = item as { name?: unknown; password?: unknown; passwordHash?: unknown };
     if (typeof record.name !== 'string' || record.name.trim().length === 0) {
-      return { rows: [], error: '每个账号都需要 name' };
+      return { rows: [], error: t('form.jsonNameRequired') };
     }
     if (typeof record.password !== 'string' && typeof record.passwordHash !== 'string') {
-      return { rows: [], error: '每个账号需要 password（≥8 位）或 passwordHash' };
+      return { rows: [], error: t('form.jsonPasswordOrHash') };
     }
     rows.push(createAccountRow({
       name: record.name,
@@ -206,27 +213,32 @@ export function parseAccountsJson(raw: string): {
   return { rows, error: null };
 }
 
-export function validateAccountRows(rows: WizardAccountRow[]): {
+export function validateAccountRows(
+  rows: WizardAccountRow[],
+  t: TFunction<'setupWizard'>,
+): {
   ok: boolean;
   errors: Record<string, WizardAccountRowErrors>;
   message: string | null;
 } {
   if (rows.length === 0) {
-    return { ok: false, errors: {}, message: '至少保留 1 个账号' };
+    return { ok: false, errors: {}, message: t('form.rowsEmpty') };
   }
   const errors: Record<string, WizardAccountRowErrors> = {};
   for (const row of rows) {
     const rowErrors: WizardAccountRowErrors = {};
-    if (row.name.trim().length === 0) rowErrors.name = '用户名不能为空';
+    if (row.name.trim().length === 0) rowErrors.name = t('form.nameRequired');
     if ((row.passwordHash ?? '').trim().length === 0) {
       // 示例口令必须当场拦：启动期会拒绝启动，而 apply 成功后 token 已销毁
       if (isSampleSecret(row.password)) {
-        rowErrors.password = SAMPLE_SECRET_HINT;
+        rowErrors.password = t('form.sampleSecretHint');
       } else if (row.password.length < MIN_PASSWORD_LENGTH) {
-        rowErrors.password = `密码至少 ${String(MIN_PASSWORD_LENGTH)} 位`;
+        rowErrors.password = t('form.passwordTooShort', {
+          min: String(MIN_PASSWORD_LENGTH),
+        });
       }
       if (row.confirmPassword !== row.password) {
-        rowErrors.confirmPassword = '两次输入的密码不一致';
+        rowErrors.confirmPassword = t('form.passwordMismatch');
       }
     }
     if (Object.keys(rowErrors).length > 0) errors[row.key] = rowErrors;
@@ -234,6 +246,6 @@ export function validateAccountRows(rows: WizardAccountRow[]): {
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    message: Object.keys(errors).length > 0 ? '请先修正账号表单中的错误' : null,
+    message: Object.keys(errors).length > 0 ? t('form.fixErrors') : null,
   };
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Button } from '@client/src/components/ui/button';
 import {
@@ -39,6 +40,7 @@ const WizardModelCombobox: React.FC<WizardModelComboboxProps> = ({
   onBlur,
   onCommit,
 }) => {
+  const { t } = useTranslation('setupWizard');
   const [open, setOpen] = useState(false);
   const pick = (model: string): void => {
     onChange(model);
@@ -69,7 +71,7 @@ const WizardModelCombobox: React.FC<WizardModelComboboxProps> = ({
             variant="outline"
             size="icon"
             className="shrink-0"
-            aria-label={`选择${ariaLabel}`}
+            aria-label={t('combobox.pickAria', { label: ariaLabel })}
             aria-expanded={open}
           >
             <ChevronsUpDown className="h-4 w-4" aria-hidden />
@@ -80,12 +82,15 @@ const WizardModelCombobox: React.FC<WizardModelComboboxProps> = ({
           className="w-[min(440px,calc(100vw-2rem))] p-0"
         >
           <Command>
-            <CommandInput placeholder="搜索模型名…" aria-label="搜索模型" />
+            <CommandInput
+              placeholder={t('combobox.searchPlaceholder')}
+              aria-label={t('combobox.searchAria')}
+            />
             <CommandList>
               <CommandEmpty>
                 {options.length === 0
-                  ? '还没有检测结果，可在输入框直接填写模型名'
-                  : '没有匹配的模型'}
+                  ? t('combobox.emptyNoResults')
+                  : t('combobox.emptyNoMatch')}
               </CommandEmpty>
               {options.map((model: string) => {
                 const dims: number | undefined = dimsByModel?.get(model);
@@ -101,7 +106,7 @@ const WizardModelCombobox: React.FC<WizardModelComboboxProps> = ({
                     </span>
                     {dims !== undefined ? (
                       <span className="shrink-0 text-[11px] text-muted-foreground">
-                        推荐维度 {String(dims)}
+                        {t('combobox.recommendedDims', { dims: String(dims) })}
                       </span>
                     ) : null}
                     {model === value ? (

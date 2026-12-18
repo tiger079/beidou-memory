@@ -40,6 +40,7 @@ export interface IntroRenderer {
 export interface IntroRendererOptions {
   profile: IntroProfile;
   getElapsed: () => number;
+  getStarLabel: (labelKey: string) => string;
   onFrame?: (frame: number, elapsed: number) => void;
   onStatic?: () => void;
   onQuality?: (quality: IntroQuality) => void;
@@ -525,7 +526,7 @@ export const createIntroRenderer = (
   }
   const { profile } = options;
   const colors = readColors();
-  let scene = createIntroScene(1, 1, profile);
+  let scene = createIntroScene(1, 1, profile, options.getStarLabel);
   let dpr = 1;
   let frame = 0;
   let raf = 0;
@@ -563,7 +564,7 @@ export const createIntroRenderer = (
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    scene = createIntroScene(width, height, profile);
+    scene = createIntroScene(width, height, profile, options.getStarLabel);
   };
 
   const updatePointer = (now: number): void => {

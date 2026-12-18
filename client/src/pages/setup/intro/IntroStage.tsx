@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import BrandIcon from '@client/src/components/BrandIcon';
 import SplitText from '@client/src/components/SplitText';
 import { Button } from '@client/src/components/ui/button';
@@ -8,8 +9,8 @@ import { logger } from '@client/src/platform/logger';
 import {
   decideIntroProfile,
   detectIntroDevice,
-  INTRO_HINT_TEXT,
-  INTRO_PROMPT_TEXT,
+  INTRO_HINT_KEY,
+  INTRO_PROMPT_KEY,
   INTRO_TIMINGS,
   type IntroProfile,
   type IntroQuality,
@@ -37,6 +38,7 @@ const isStarTarget = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest('[data-intro-star]') !== null;
 
 const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
+  const { t } = useTranslation('setupIntro');
   const motionDisabled = useMotionDisabled();
   const [fallback, setFallback] = useState(false);
   const [quality, setQuality] = useState<IntroQuality>('full');
@@ -47,6 +49,8 @@ const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const starRef = useRef<HTMLButtonElement | null>(null);
   const rendererRef = useRef<IntroRenderer | null>(null);
+  const translateRef = useRef<(key: string) => string>((key: string) => key);
+  translateRef.current = (key: string): string => t(key);
   const enterTimerRef = useRef<number | null>(null);
   const { phase, elapsedRef, setPhase, arm } = useIntroTimeline(motionDisabled);
   const deviceFacts = useMemo(() => detectIntroDevice(), []);
@@ -77,6 +81,7 @@ const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
       renderer = createIntroRenderer(canvas, {
         profile,
         getElapsed: () => elapsedRef.current,
+        getStarLabel: (labelKey: string): string => translateRef.current(labelKey),
         onFrame: (frame: number, elapsed: number) => {
           if (!stageRef.current) return;
           stageRef.current.dataset.introFrame = String(frame);
@@ -207,15 +212,15 @@ const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
         {phase === 'armed' && (
           <>
             <p className="text-[13px] leading-relaxed text-foreground">
-              <SplitText text={INTRO_PROMPT_TEXT} />
+              <SplitText text={t(INTRO_PROMPT_KEY)} />
             </p>
             <p id="intro-hint" className="text-xs text-muted-foreground">
-              {INTRO_HINT_TEXT}
+              {t(INTRO_HINT_KEY)}
             </p>
           </>
         )}
         <span className="sr-only" id="intro-sr-hint">
-          {INTRO_PROMPT_TEXT}。{INTRO_HINT_TEXT}。
+          {t('srHint', { prompt: t(INTRO_PROMPT_KEY), hint: t(INTRO_HINT_KEY) })}
         </span>
       </div>
 
@@ -223,7 +228,7 @@ const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
         ref={starRef}
         type="button"
         data-intro-star
-        aria-label={INTRO_PROMPT_TEXT}
+        aria-label={t(INTRO_PROMPT_KEY)}
         aria-describedby="intro-sr-hint"
         disabled={phase !== 'armed' || entering}
         onClick={triggerEnter}
@@ -240,13 +245,13 @@ const IntroStage: React.FC<IntroStageProps> = ({ onEnter, onSkip }) => {
           onClick={triggerSkip}
           className="text-muted-foreground hover:text-foreground"
         >
-          跳过
+          {t('skip')}
         </Button>
       </div>
 
       <div className="absolute bottom-[calc(16px+env(safe-area-inset-bottom))] left-4 z-20 flex items-center gap-2 text-xs text-muted-foreground">
         <BrandIcon size={16} className="text-primary" />
-        <span>北斗</span>
+        <span>{t('brand')}</span>
       </div>
 
       {!motionDisabled && (

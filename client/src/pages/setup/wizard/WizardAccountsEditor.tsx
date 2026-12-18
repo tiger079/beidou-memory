@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   Eye,
@@ -51,6 +52,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
   onChangeRows,
   onChangeJson,
 }) => {
+  const { t } = useTranslation('setupWizard');
   const [visible, setVisible] = useState<Set<string>>(new Set());
   const toggleVisible = (key: string): void => {
     setVisible((previous: Set<string>) => {
@@ -76,9 +78,9 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
     <div className="flex flex-col gap-3" data-testid="wizard-accounts-editor">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">控制台账号</p>
+          <p className="text-sm font-medium">{t('accountsEditor.heading')}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            至少保留 1 个账号；密码至少 8 位，两次输入必须一致。
+            {t('accountsEditor.hint')}
           </p>
         </div>
         <Button
@@ -88,13 +90,13 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
           onClick={() => onChangeRows([...rows, createAccountRow()])}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
-          添加账号
+          {t('accountsEditor.add')}
         </Button>
       </div>
 
       {rows.length === 0 ? (
         <p className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive" role="alert">
-          至少保留 1 个账号，空则不能继续。
+          {t('accountsEditor.empty')}
         </p>
       ) : null}
 
@@ -110,7 +112,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
             >
               <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${row.key}-name`}>用户名</Label>
+                  <Label htmlFor={`${row.key}-name`}>{t('accountsEditor.username')}</Label>
                   <Input
                     id={`${row.key}-name`}
                     value={row.name}
@@ -121,7 +123,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
                   <RowError message={rowErrors.name} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${row.key}-password`}>密码</Label>
+                  <Label htmlFor={`${row.key}-password`}>{t('accountsEditor.password')}</Label>
                   <div className="relative">
                     <Input
                       id={`${row.key}-password`}
@@ -129,7 +131,11 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
                       value={row.password}
                       autoComplete="new-password"
                       disabled={hasHash}
-                      placeholder={hasHash ? '已配置 passwordHash' : '至少 8 位'}
+                      placeholder={
+                        hasHash
+                          ? t('accountsEditor.passwordHashPlaceholder')
+                          : t('accountsEditor.passwordPlaceholder')
+                      }
                       onChange={(event) => updateRow(row.key, { password: event.target.value })}
                       aria-invalid={rowErrors.password !== undefined}
                       className="pr-9"
@@ -140,7 +146,11 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
                         variant="ghost"
                         size="icon"
                         className="absolute right-0.5 top-0.5 h-8 w-8"
-                        aria-label={visible.has(row.key) ? '隐藏密码' : '显示密码'}
+                        aria-label={
+                          visible.has(row.key)
+                            ? t('accountsEditor.hidePassword')
+                            : t('accountsEditor.showPassword')
+                        }
                         onClick={() => toggleVisible(row.key)}
                       >
                         {visible.has(row.key) ? (
@@ -154,14 +164,20 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
                   <RowError message={rowErrors.password} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${row.key}-confirm`}>确认密码</Label>
+                  <Label htmlFor={`${row.key}-confirm`}>
+                    {t('accountsEditor.confirmPassword')}
+                  </Label>
                   <Input
                     id={`${row.key}-confirm`}
                     type={visible.has(row.key) ? 'text' : 'password'}
                     value={row.confirmPassword}
                     autoComplete="new-password"
                     disabled={hasHash}
-                    placeholder={hasHash ? '已配置 passwordHash' : '再输入一次'}
+                    placeholder={
+                      hasHash
+                        ? t('accountsEditor.passwordHashPlaceholder')
+                        : t('accountsEditor.confirmPlaceholder')
+                    }
                     onChange={(event) => updateRow(row.key, { confirmPassword: event.target.value })}
                     aria-invalid={rowErrors.confirmPassword !== undefined}
                   />
@@ -172,7 +188,12 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`删除账号 ${row.name.trim().length > 0 ? row.name : String(index + 1)}`}
+                    aria-label={t('accountsEditor.removeAria', {
+                      name:
+                        row.name.trim().length > 0
+                          ? row.name
+                          : String(index + 1),
+                    })}
                     disabled={rows.length <= 1}
                     onClick={() => removeRow(row.key)}
                   >
@@ -182,7 +203,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
               </div>
               {hasHash ? (
                 <p className="text-xs text-muted-foreground">
-                  该账号使用 passwordHash，修改哈希口令请展开下方高级 JSON。
+                  {t('accountsEditor.hashNote')}
                 </p>
               ) : null}
             </div>
@@ -194,7 +215,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
         <CollapsibleTrigger asChild>
           <Button type="button" variant="ghost" size="sm" className="w-fit gap-1.5 px-0">
             <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-            高级：直接编辑 JSON
+            {t('accountsEditor.advanced')}
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-2">
@@ -203,8 +224,8 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
             rows={8}
             spellCheck={false}
             className="font-mono text-xs focus-visible:border-primary focus-visible:ring-primary/30"
-            aria-label="账号配置 JSON"
-            placeholder={'[{"name":"admin","password":"至少8位口令"}]'}
+            aria-label={t('accountsEditor.jsonAria')}
+            placeholder={t('accountsEditor.jsonPlaceholder')}
             onChange={(event) => onChangeJson(event.target.value)}
           />
           {jsonError !== null ? (
@@ -213,7 +234,7 @@ const WizardAccountsEditor: React.FC<WizardAccountsEditorProps> = ({
             </p>
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">
-              修改 JSON 会回写到上方表单；格式不合法时会阻止继续。
+              {t('accountsEditor.jsonHint')}
             </p>
           )}
         </CollapsibleContent>

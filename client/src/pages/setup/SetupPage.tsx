@@ -68,21 +68,50 @@ const SummaryStrip: React.FC<{
   unknown: number;
   skipped: number;
 }> = ({ ok, warn, fail, unknown, skipped }) => {
-  const items = [
-    { label: '正常', value: ok, tone: 'text-emerald-300' },
-    { label: '告警', value: warn, tone: 'text-amber-300' },
-    { label: '异常', value: fail, tone: 'text-destructive' },
-    { label: '待接入', value: unknown, tone: 'text-muted-foreground' },
-    { label: '跳过', value: skipped, tone: 'text-muted-foreground' },
-  ];
+  const { t } = useTranslation('system');
+  const items: { key: string; labelKey: string; value: number; tone: string }[] =
+    [
+      {
+        key: 'ok',
+        labelKey: 'setupHealth.summary.ok',
+        value: ok,
+        tone: 'text-emerald-300',
+      },
+      {
+        key: 'warn',
+        labelKey: 'setupHealth.summary.warn',
+        value: warn,
+        tone: 'text-amber-300',
+      },
+      {
+        key: 'fail',
+        labelKey: 'setupHealth.summary.fail',
+        value: fail,
+        tone: 'text-destructive',
+      },
+      {
+        key: 'unknown',
+        labelKey: 'setupHealth.summary.unknown',
+        value: unknown,
+        tone: 'text-muted-foreground',
+      },
+      {
+        key: 'skipped',
+        labelKey: 'setupHealth.summary.skipped',
+        value: skipped,
+        tone: 'text-muted-foreground',
+      },
+    ];
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5" data-ai-section-type="card-stat">
       {items.map((item) => (
         <div
-          key={item.label}
+          key={item.key}
           className="flex flex-col gap-1 rounded-3xl border border-border bg-card p-4"
         >
-          <span className="font-mono text-xs text-muted-foreground">{item.label}</span>
+          <span className="font-mono text-xs text-muted-foreground">
+            {t(item.labelKey)}
+          </span>
           <span className={`font-mono text-2xl font-semibold ${item.tone}`}>
             {item.value}
           </span>
@@ -101,34 +130,35 @@ const OverallVerdict: React.FC<{
   skipped: number;
   total: number;
 }> = ({ ok, warn, fail, unknown, skipped, total }) => {
+  const { t } = useTranslation('system');
   const verdict =
     fail > 0
       ? {
-          text: `${fail} 项异常，需要修复`,
+          text: t('setupHealth.verdict.fail', { fail }),
           tone: 'border-destructive/40 bg-destructive/10 text-destructive',
           dot: 'bg-destructive',
         }
       : warn > 0
         ? {
-            text: `${warn} 项告警，可继续使用`,
+            text: t('setupHealth.verdict.warn', { warn }),
             tone: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
             dot: 'bg-amber-400',
           }
         : unknown > 0
           ? {
-              text: `${unknown} 项未判定`,
+              text: t('setupHealth.verdict.unknown', { unknown }),
               tone: 'border-border bg-secondary/40 text-muted-foreground',
               dot: 'bg-muted-foreground',
             }
           : skipped > 0
             ? {
                 // 跳过 = 功能未启用，不算异常：单独说明，不并入 ok/total 口径
-                text: `全部通过 ${ok} 项 · 跳过 ${skipped} 项`,
+                text: t('setupHealth.verdict.passedWithSkipped', { ok, skipped }),
                 tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
                 dot: 'bg-emerald-400',
               }
             : {
-                text: `全部通过 ${ok}/${total}`,
+                text: t('setupHealth.verdict.passed', { ok, total }),
                 tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
                 dot: 'bg-emerald-400',
               };
@@ -168,10 +198,10 @@ const SetupPage: React.FC = () => {
       : null;
 
   const startError = startMutation.isError
-    ? describeApiError(startMutation.error, '修复动作启动失败')
+    ? describeApiError(startMutation.error, t('setupHealth.errors.startFailed'))
     : null;
   const jobError = jobQuery.isError
-    ? describeApiError(jobQuery.error, '修复任务已过期或不存在')
+    ? describeApiError(jobQuery.error, t('setupHealth.errors.jobExpired'))
     : null;
 
   // 任务收尾后再刷一次体检：before/after 取自任务态，卡片高亮取自这次刷新的结果
@@ -287,13 +317,13 @@ const SetupPage: React.FC = () => {
           </span>
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-bold tracking-tight">
-              <SplitText text="部署体检" />
+              <SplitText text={t('setupHealth.title')} />
             </h1>
             <p
               className="bd-reveal font-mono text-xs text-muted-foreground"
               style={{ '--bd-d': '120ms' } as React.CSSProperties}
             >
-              GET /api/setup/health · 仅自部署形态
+              GET /api/setup/health · {t('setupHealth.subtitle')}
             </p>
           </div>
         </div>
@@ -310,7 +340,7 @@ const SetupPage: React.FC = () => {
                 }}
               >
                 <History className="h-3.5 w-3.5" aria-hidden />
-                最近任务
+                {t('setupHealth.recentJobs')}
               </Button>
             </>
           )}
@@ -320,14 +350,14 @@ const SetupPage: React.FC = () => {
               size="sm"
               onClick={handleRefetch}
               disabled={isFetching}
-              aria-label="重新体检"
+              aria-label={t('setupHealth.recheck')}
             >
               {isFetching ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
               )}
-              {isFetching ? '体检中…' : '重新体检'}
+              {isFetching ? t('setupHealth.checking') : t('setupHealth.recheck')}
             </Button>
           )}
         </div>
@@ -336,7 +366,7 @@ const SetupPage: React.FC = () => {
       {isFetching && !isLoading && health !== undefined && (
         <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-          正在重新体检（EXPLAIN 与模型探测通常各需数秒）…
+          {t('setupHealth.rechecking')}
         </p>
       )}
 
@@ -344,16 +374,18 @@ const SetupPage: React.FC = () => {
 
       {!isLoading && isError && (
         <section className="flex flex-col gap-3 rounded-3xl border border-destructive/40 bg-card p-6">
-          <h2 className="text-base font-medium text-destructive">体检请求失败</h2>
+          <h2 className="text-base font-medium text-destructive">
+            {t('setupHealth.loadFailedTitle')}
+          </h2>
           <p className="break-words font-mono text-xs text-muted-foreground">
             {formatApiError(
-              describeApiError(error, '无法读取体检结果'),
-              '无法读取体检结果',
+              describeApiError(error, t('setupHealth.loadFailedFallback')),
+              t('setupHealth.loadFailedFallback'),
             )}
           </p>
           <div>
             <Button variant="outline" size="sm" onClick={handleRefetch}>
-              重试
+              {t('setupHealth.retry')}
             </Button>
           </div>
         </section>
@@ -377,20 +409,31 @@ const SetupPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
             <span>
-              鉴权：
+              {t('setupHealth.meta.authLabel')}
               {health.guard.authMode === 'session'
-                ? '登录会话'
-                : '免登录 + 确认头'}
+                ? t('setupHealth.meta.authSession')
+                : t('setupHealth.meta.authHeader')}
             </span>
-            <span>SETUP_TOKEN：{health.guard.tokenRequired ? '已配置' : '未配置'}</span>
-            <span>EXPLAIN 超时：{health.guard.explainTimeoutMs}ms</span>
-            <span>生成于 {health.generatedAt}</span>
+            <span>
+              {t('setupHealth.meta.tokenLabel')}
+              {health.guard.tokenRequired
+                ? t('setupHealth.meta.tokenConfigured')
+                : t('setupHealth.meta.tokenMissing')}
+            </span>
+            <span>
+              {t('setupHealth.meta.explainTimeout', {
+                ms: health.guard.explainTimeoutMs,
+              })}
+            </span>
+            <span>
+              {t('setupHealth.meta.generatedAt', { at: health.generatedAt })}
+            </span>
           </div>
 
           {takeoverJobId !== null && (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 font-mono text-xs text-amber-200">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-              已有修复任务在跑，已接管它的轮询：jobId {takeoverJobId}
+              {t('setupHealth.takeover', { jobId: takeoverJobId })}
             </p>
           )}
 
@@ -398,7 +441,7 @@ const SetupPage: React.FC = () => {
             <p className="flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span className="break-words">
-                {formatApiError(startError, '修复动作启动失败')}
+                {formatApiError(startError, t('setupHealth.errors.startFailed'))}
               </span>
             </p>
           )}
@@ -406,8 +449,16 @@ const SetupPage: React.FC = () => {
           {startError !== null && startError.status === 409 && (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 font-mono text-xs text-amber-200">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-              {startError.message}（code={startError.code}
-              {startError.jobId !== null ? ` · jobId=${startError.jobId}` : ''}）
+              {t('setupHealth.conflict', {
+                message: startError.message,
+                code: startError.code,
+                jobPart:
+                  startError.jobId !== null
+                    ? t('setupHealth.conflictJobPart', {
+                        jobId: startError.jobId,
+                      })
+                    : '',
+              })}
             </p>
           )}
 
@@ -415,7 +466,7 @@ const SetupPage: React.FC = () => {
             <p className="flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span className="break-words">
-                {formatApiError(jobError, '修复任务已过期或不存在')}
+                {formatApiError(jobError, t('setupHealth.errors.jobExpired'))}
               </span>
             </p>
           )}
@@ -453,9 +504,11 @@ const SetupPage: React.FC = () => {
         <Dialog open={recentOpen} onOpenChange={setRecentOpen}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="text-base font-medium">最近修复任务</DialogTitle>
+              <DialogTitle className="text-base font-medium">
+                {t('setupHealth.recent.title')}
+              </DialogTitle>
               <DialogDescription className="font-mono text-xs">
-                GET /api/setup/fix?limit=10 · 30 分钟后过期
+                GET /api/setup/fix?limit=10 · {t('setupHealth.recent.descSuffix')}
               </DialogDescription>
             </DialogHeader>
 
@@ -470,14 +523,14 @@ const SetupPage: React.FC = () => {
             {recentQuery.isError && (
               <p className="break-words text-sm text-destructive">
                 {formatApiError(
-                  describeApiError(recentQuery.error, '无法读取最近任务'),
-                  '无法读取最近任务',
+                  describeApiError(recentQuery.error, t('setupHealth.errors.recentFailed')),
+                  t('setupHealth.errors.recentFailed'),
                 )}
               </p>
             )}
 
             {recentQuery.data !== undefined && recentQuery.data.length === 0 && (
-              <p className="text-sm text-muted-foreground">最近 30 分钟没有修复任务</p>
+              <p className="text-sm text-muted-foreground">{t('setupHealth.recent.empty')}</p>
             )}
 
             {recentQuery.data !== undefined && recentQuery.data.length > 0 && (
@@ -492,7 +545,7 @@ const SetupPage: React.FC = () => {
                     <span
                       className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-xs ${FIX_PHASE_META[item.phase].badge}`}
                     >
-                      {FIX_PHASE_META[item.phase].label}
+                      {t(FIX_PHASE_META[item.phase].labelKey)}
                     </span>
                     <span className="truncate text-sm">{labelOf(item.action)}</span>
                     <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">

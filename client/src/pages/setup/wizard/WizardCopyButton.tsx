@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@client/src/components/ui/button';
 
@@ -14,8 +15,9 @@ const copyText = async (text: string): Promise<boolean> => {
 /** 复制命令的小按钮（命令都在代码块里，复制值即该代码块全文） */
 const WizardCopyButton: React.FC<{ text: string; label?: string }> = ({
   text,
-  label = '复制',
+  label,
 }) => {
+  const { t } = useTranslation('setupWizard');
   const [copied, setCopied] = useState<boolean>(false);
 
   const handleCopy = (): void => {
@@ -33,7 +35,7 @@ const WizardCopyButton: React.FC<{ text: string; label?: string }> = ({
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden />
       )}
-      {copied ? '已复制' : label}
+      {copied ? t('common.copied') : (label ?? t('common.copy'))}
       {copied ? null : <span className="sr-only">{text}</span>}
     </Button>
   );

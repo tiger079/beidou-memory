@@ -56,14 +56,14 @@ export interface IntroScene {
   height: number;
 }
 
-const STAR_LAYOUT: { id: string; label: string; x: number; y: number; radius: number }[] = [
-  { id: 'tianshu', label: '天枢', x: 0.18, y: 0.36, radius: 2.8 },
-  { id: 'tianxuan', label: '天璇', x: 0.16, y: 0.62, radius: 2.4 },
-  { id: 'tianji', label: '天玑', x: 0.38, y: 0.7, radius: 2.4 },
-  { id: 'tianquan', label: '天权', x: 0.44, y: 0.42, radius: 2 },
-  { id: 'yuheng', label: '玉衡', x: 0.62, y: 0.5, radius: 2.6 },
-  { id: 'kaiyang', label: '开阳', x: 0.78, y: 0.62, radius: 2.5 },
-  { id: 'yaoguang', label: '摇光', x: 0.9, y: 0.8, radius: 2.7 },
+const STAR_LAYOUT: { id: string; labelKey: string; x: number; y: number; radius: number }[] = [
+  { id: 'tianshu', labelKey: 'stars.tianshu', x: 0.18, y: 0.36, radius: 2.8 },
+  { id: 'tianxuan', labelKey: 'stars.tianxuan', x: 0.16, y: 0.62, radius: 2.4 },
+  { id: 'tianji', labelKey: 'stars.tianji', x: 0.38, y: 0.7, radius: 2.4 },
+  { id: 'tianquan', labelKey: 'stars.tianquan', x: 0.44, y: 0.42, radius: 2 },
+  { id: 'yuheng', labelKey: 'stars.yuheng', x: 0.62, y: 0.5, radius: 2.6 },
+  { id: 'kaiyang', labelKey: 'stars.kaiyang', x: 0.78, y: 0.62, radius: 2.5 },
+  { id: 'yaoguang', labelKey: 'stars.yaoguang', x: 0.9, y: 0.8, radius: 2.7 },
 ];
 
 const SKY_LAYER_SPECS: Record<
@@ -161,6 +161,7 @@ export const createIntroScene = (
   width: number,
   height: number,
   profile: IntroProfile,
+  resolveLabel: (labelKey: string) => string,
 ): IntroScene => {
   const centerX = width / 2;
   const centerY = height / 2;
@@ -176,9 +177,11 @@ export const createIntroScene = (
     const outward = star.x < 0.54 ? -1 : 1;
     const alternate = small ? (index % 2 === 0 ? -1 : 1) : 0;
     return {
-      ...star,
+      id: star.id,
+      label: resolveLabel(star.labelKey),
       x,
       y,
+      radius: star.radius,
       brightness: star.radius / maxRadius,
       labelX: x + outward * 18,
       labelY: y + alternate * 14,

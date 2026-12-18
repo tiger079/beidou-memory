@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   LayoutDashboard,
@@ -33,6 +34,7 @@ const REDIRECT_DELAY_MS = 1200;
  * 判据是 `GET /api/setup/status` 的 `loadedRev === configRev`（新进程已读到新配置）。
  */
 const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) => {
+  const { t } = useTranslation('setupWizard');
   const location = useLocation();
   const phase = useSetupRestartProbe({
     enabled: result.restartRequired,
@@ -72,20 +74,20 @@ const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) =
   }, [restarted, location.search]);
 
   const title: string = restarted
-    ? '已自动重启生效'
+    ? t('done.titleRestarted')
     : needsCommand
-      ? '配置已保存，待重启生效'
-      : '配置已保存，正在自动重启…';
+      ? t('done.titlePending')
+      : t('done.titleRestarting');
   const description: string = restarted
-    ? '新配置已进入服务进程，正在带你到登录页；没自动跳转就点下面的「进入控制台」。'
+    ? t('done.descRestarted')
     : needsCommand
-      ? '没有检测到自动重启（可能未配置容器 restart 策略）：执行下方命令后重新载入页面；重启完成后可手动打开 /login，用向导第 4 步设置的账号登录。'
-      : '容器重启策略会在约 2 秒内拉起新进程，本页检测到新配置后会自动带你去登录页，不需要敲命令。';
+      ? t('done.descPending')
+      : t('done.descRestarting');
   const phaseLabel: string = restarted
-    ? '已生效'
+    ? t('done.phaseRestarted')
     : phase === 'timeout'
-      ? '未检测到自动重启'
-      : '等待新进程启动';
+      ? t('done.phaseTimeout')
+      : t('done.phaseWaiting');
 
   return (
     <section className="relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-success/30 bg-success/5 p-6">
@@ -107,7 +109,9 @@ const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) =
 
       <dl className="grid gap-2 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
         <div className="flex flex-col gap-0.5">
-          <dt className="font-mono text-xs text-muted-foreground">写入键（不含值）</dt>
+          <dt className="font-mono text-xs text-muted-foreground">
+            {t('done.savedKeysLabel')}
+          </dt>
           <dd className="break-all font-mono text-xs">{result.savedKeys.join(', ')}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
@@ -115,15 +119,19 @@ const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) =
           <dd className="font-mono text-xs">{result.configRev}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="font-mono text-xs text-muted-foreground">重启状态</dt>
+          <dt className="font-mono text-xs text-muted-foreground">
+            {t('done.restartPhaseLabel')}
+          </dt>
           <dd className="font-mono text-xs" data-testid="wizard-restart-phase">
             {phaseLabel}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="font-mono text-xs text-muted-foreground">重启方式</dt>
+          <dt className="font-mono text-xs text-muted-foreground">
+            {t('done.restartMethodLabel')}
+          </dt>
           <dd className="font-mono text-xs">
-            {result.autoRestart ? '自动（容器重启策略）' : '手工'}
+            {result.autoRestart ? t('done.restartAuto') : t('done.restartManual')}
           </dd>
         </div>
       </dl>
@@ -131,8 +139,10 @@ const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) =
       {needsCommand ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-border bg-secondary/40 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-xs text-muted-foreground">手工重启命令</span>
-            <WizardCopyButton text={result.restartHint} label="复制命令" />
+            <span className="font-mono text-xs text-muted-foreground">
+              {t('done.manualCommand')}
+            </span>
+            <WizardCopyButton text={result.restartHint} label={t('common.copyCommand')} />
           </div>
           <pre className="overflow-x-auto font-mono text-xs text-foreground/90">
             {result.restartHint}
@@ -141,38 +151,36 @@ const WizardDonePanel: React.FC<WizardDonePanelProps> = ({ result, onReload }) =
       ) : null}
 
       <div className="flex flex-col gap-2" data-testid="wizard-next-steps">
-        <p className="text-xs font-medium text-muted-foreground">接下来去哪</p>
+        <p className="text-xs font-medium text-muted-foreground">{t('done.nextSteps')}</p>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm">
             <Link to="/">
               <LayoutDashboard className="h-3.5 w-3.5" aria-hidden />
-              进入控制台
+              {t('done.goConsole')}
             </Link>
           </Button>
           <Button asChild size="sm" variant="outline">
             <Link to="/setup/health">
               <Stethoscope className="h-3.5 w-3.5" aria-hidden />
-              跑部署体检
+              {t('done.runHealth')}
             </Link>
           </Button>
           <Button asChild size="sm" variant="ghost">
             <Link to="/agents">
               <Waypoints className="h-3.5 w-3.5" aria-hidden />
-              看接入指引
+              {t('done.goAccess')}
             </Link>
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          {restarted
-            ? '体检页会逐组给出结论与修复入口。'
-            : '控制台要等 app 进程读到新配置后才可用；体检页同理。'}
+          {restarted ? t('done.noteRestarted') : t('done.notePending')}
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onReload}>
           <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-          重新载入页面
+          {t('done.reload')}
         </Button>
       </div>
     </section>

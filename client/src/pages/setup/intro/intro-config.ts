@@ -39,8 +39,8 @@ export const INTRO_METEOR_TIMES = [4_300, 4_850] as const;
 
 export const INTRO_STORAGE_KEY = 'beidou-intro-seen';
 export const INTRO_SESSION_KEY = 'beidou-intro-seen-session';
-export const INTRO_PROMPT_TEXT = '点击最亮的星，开始配置';
-export const INTRO_HINT_TEXT = 'Enter 开始，Esc 跳过';
+export const INTRO_PROMPT_KEY = 'prompt';
+export const INTRO_HINT_KEY = 'hint';
 
 export interface IntroProfileInput {
   motionDisabled: boolean;

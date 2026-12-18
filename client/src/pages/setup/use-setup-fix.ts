@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import i18n from '@client/src/i18n';
 import {
   getSetupFixJob,
   getSetupFixJobs,
@@ -19,7 +20,7 @@ export interface StartSetupFixVariables {
 const RUNNING_POLL_MS = 2500;
 
 function requireJobId(jobId: string | null): string {
-  if (jobId === null) throw new Error('缺少修复任务 id');
+  if (jobId === null) throw new Error(i18n.t('system:setupHealth.job.missingJobId'));
   return jobId;
 }
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { WIZARD_STEPS, WIZARD_STEP_COUNT } from './wizard-steps';
 
@@ -9,6 +10,7 @@ import { WIZARD_STEPS, WIZARD_STEP_COUNT } from './wizard-steps';
  * 的 `getBoundingClientRect().width`，切步后必须变化。
  */
 const WizardProgress: React.FC<{ step: number }> = ({ step }) => {
+  const { t } = useTranslation('setupWizard');
   const percent: number =
     WIZARD_STEP_COUNT <= 1 ? 1 : Math.max(0, step) / (WIZARD_STEP_COUNT - 1);
 
@@ -21,7 +23,7 @@ const WizardProgress: React.FC<{ step: number }> = ({ step }) => {
         style={{ width: `calc((100% - 2rem) * ${percent})` }}
         aria-hidden
       />
-      <ol className="relative flex items-start justify-between gap-2" aria-label="安装步骤">
+      <ol className="relative flex items-start justify-between gap-2" aria-label={t('progress.aria')}>
         {WIZARD_STEPS.map((item, index) => {
           const done: boolean = index < step;
           const current: boolean = index === step;
@@ -52,7 +54,7 @@ const WizardProgress: React.FC<{ step: number }> = ({ step }) => {
                       : 'text-muted-foreground'
                 }`}
               >
-                {item.title}
+                {t(item.titleKey)}
               </span>
             </li>
           );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, KeyRound, Loader2 } from 'lucide-react';
 import { Button } from '@client/src/components/ui/button';
 import { Input } from '@client/src/components/ui/input';
@@ -23,6 +24,7 @@ const SetupWizardTokenGate: React.FC<SetupWizardTokenGateProps> = ({
   onUnlocked,
   onInitialized,
 }) => {
+  const { t } = useTranslation('setupWizard');
   const [token, setToken] = useState<string>('');
   const [pending, setPending] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,8 +45,8 @@ const SetupWizardTokenGate: React.FC<SetupWizardTokenGateProps> = ({
         onUnlocked();
       })
       .catch((failure: unknown) => {
-        const info = describeWizardError(failure, '解锁失败');
-        setError(formatApiError(info, '解锁失败'));
+        const info = describeWizardError(failure, t('gate.unlockFailed'));
+        setError(formatApiError(info, t('gate.unlockFailed')));
       })
       .finally(() => setPending(false));
   };
@@ -57,18 +59,16 @@ const SetupWizardTokenGate: React.FC<SetupWizardTokenGateProps> = ({
       <div className="flex items-start gap-3">
         <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
         <div className="flex flex-col gap-1">
-          <h2 className="text-base font-medium">先解锁安装向导</h2>
+          <h2 className="text-base font-medium">{t('gate.title')}</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            token 在启动日志 `[SETUP_URL_TOKEN]` 里；文件在容器内，宿主读不了，
-            用 `docker exec &lt;app容器名&gt; cat /app/config/setup-token` 取回。
-            也可以直接用 `?t=&lt;token&gt;` 打开本页。
+            {t('gate.hint')}
           </p>
         </div>
       </div>
 
       <form className="flex flex-col gap-3" onSubmit={handleUnlock} noValidate>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="setup-wizard-token">解锁 token</Label>
+          <Label htmlFor="setup-wizard-token">{t('gate.tokenLabel')}</Label>
           <Input
             id="setup-wizard-token"
             type="password"
@@ -76,11 +76,11 @@ const SetupWizardTokenGate: React.FC<SetupWizardTokenGateProps> = ({
             spellCheck={false}
             value={token}
             onChange={(event) => setToken(event.target.value)}
-            placeholder="粘贴一次性 token"
+            placeholder={t('gate.tokenPlaceholder')}
             className="focus-visible:border-primary focus-visible:ring-primary/30"
           />
           <p className="font-mono text-xs text-muted-foreground">
-            仅存在当前浏览器会话（sessionStorage），不会显示在页面上。
+            {t('gate.tokenHint')}
           </p>
         </div>
 
@@ -98,7 +98,7 @@ const SetupWizardTokenGate: React.FC<SetupWizardTokenGateProps> = ({
             ) : (
               <KeyRound className="h-4 w-4" aria-hidden />
             )}
-            {pending ? '验证中…' : '解锁'}
+            {pending ? t('gate.unlocking') : t('gate.unlock')}
           </Button>
         </div>
       </form>
