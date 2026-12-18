@@ -28,7 +28,6 @@
 
 <p align="center">🌍 <a href="./README.en.md"><b>English README</b></a></p>
 
-**English summary** — BEIDOU is a self-hosted long-term memory layer for AI agents. It keeps structured memories (facts · experiences · observations · mental models + an entity/relation graph), recalls them with a six-way pipeline (keyword · entity graph · temporal · vector/pgvector · Chinese BM25 · link diffusion → RRF fusion → optional LLM rerank → budget trim), distills reusable **skill cards** with reliability scoring, and records every change in a belief ledger so superseded or contradictory memories can be traced and restored. Agents connect over **MCP (Streamable HTTP)** or an OpenAI-compatible REST API. One `docker compose up` runs the app + PostgreSQL(pgvector); any OpenAI-compatible endpoint (vLLM, Ollama, cloud API) works for chat and embeddings. MIT licensed.
 
 ![演示：总览 → 智能体 → 实体星座 → 接入 → 治理](docs/assets/demo.gif)
 
@@ -258,7 +257,7 @@ flowchart LR
 
 - [部署手册（Docker）](./deploy/docker/README.md) · [自部署发布说明](./docs/selfhost-release.md)
 - [用 AI Agent 部署](./docs/install-with-agent.md) · [用 AI Agent 接入](./docs/connect-with-agent.md)
-- [客户端接入矩阵](./docs/connect-clients.md) · [英文 Quickstart](./docs/en/quickstart.md) · [English connect guide](./docs/en/connect-with-agent.md)
+- [客户端接入矩阵](./docs/connect-clients.md) · [英文快速上手](./docs/en/quickstart.md) · [英文接入指南](./docs/en/connect-with-agent.md)
 - [本地模型（Ollama / vLLM）](./docs/local-models.md)
 - [产品说明](./docs/beidou-product-overview.md) · [开发手册](./docs/dev-handbook.md)
 - [品牌规范](./docs/brand.md) · [OpenAPI 契约](./docs/openapi.json)

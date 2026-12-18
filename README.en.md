@@ -26,9 +26,9 @@
 
 </div>
 
-<p align="center"><a href="./README.md">中文 README</a> · <b>English</b></p>
+<p align="center"><a href="./README.md">Chinese README</a> · <b>English</b></p>
 
-**English summary** — BEIDOU is a self-hosted long-term memory layer for AI agents. It keeps structured memories (facts · experiences · observations · mental models + an entity/relation graph), recalls them with a six-way pipeline (keyword · entity graph · temporal · vector/pgvector · Chinese BM25 · link diffusion → RRF fusion → optional LLM rerank → budget trim), distills reusable **skill cards** with reliability scoring, and records every change in a belief ledger so superseded or contradictory memories can be traced and restored. Agents connect over **MCP (Streamable HTTP)** or an OpenAI-compatible REST API. One `docker compose up` runs the app + PostgreSQL(pgvector); any OpenAI-compatible endpoint (vLLM, Ollama, cloud API) works for chat and embeddings. MIT licensed.
+BEIDOU is a self-hosted long-term memory layer for AI agents. It keeps structured memories (facts · experiences · observations · mental models + an entity/relation graph), recalls them with a six-way pipeline (keyword · entity graph · temporal · vector/pgvector · Chinese BM25 · link diffusion → RRF fusion → optional LLM rerank → budget trim), distills reusable **skill cards** with reliability scoring, and records every change in a belief ledger so superseded or contradictory memories can be traced and restored. Agents connect over **MCP (Streamable HTTP)** or an OpenAI-compatible REST API. One `docker compose up` runs the app + PostgreSQL(pgvector); any OpenAI-compatible endpoint (vLLM, Ollama, cloud API) works for chat and embeddings. MIT licensed.
 
 ![Demo: Overview → Agents → Entity constellation → Access → Governance](docs/assets/demo.gif)
 
@@ -235,11 +235,11 @@ Generic configuration for any MCP client (Cursor, Claude Desktop, etc.):
 
 - **Why not a hosted cloud service — why self-host?** Memory contains raw business conversations, account names and internal workflows — it belongs inside your own network. The whole stack needs only the app + PostgreSQL, with no outbound dependencies (except the LLM endpoint you configure); data, credentials and backups stay in your hands.
 - **How many resources?** App container + PostgreSQL on the same machine: 4 cores, 8 GB RAM and ≥ 20 GB disk recommended. The first `--build` pulls images and compiles the frontend in 5–15 minutes.
-- **Can it use local models?** Yes — any OpenAI-compatible endpoint works: vLLM, Ollama, LM Studio or a commercial API. Set `LLM_BASE_URL` / `LLM_CHAT_MODEL` / `LLM_EMBED_MODEL` / `LLM_EMBED_DIMS` separately (**the dimension must match the model's actual output**). See [`docs/local-models.md`](./docs/local-models.md) (中文) for Ollama / vLLM examples.
+- **Can it use local models?** Yes — any OpenAI-compatible endpoint works: vLLM, Ollama, LM Studio or a commercial API. Set `LLM_BASE_URL` / `LLM_CHAT_MODEL` / `LLM_EMBED_MODEL` / `LLM_EMBED_DIMS` separately (**the dimension must match the model's actual output**). See [`docs/local-models.md`](./docs/local-models.md) (Chinese) for Ollama / vLLM examples.
 - **Does it support Chinese?** Yes. On the write side it ships its own Chinese tokenizer and bigrams; on the retrieval side both BM25 and phrase matching work. Prompts and UI are Chinese-first.
 - **`/api/health` is OK but the page returns 401?** Check that `COOKIE_SECURE` matches the access protocol (it must be `false` for plain HTTP deployments).
 - **No semantic recall results?** Nine times out of ten `LLM_EMBED_DIMS` does not match the embedding model's actual dimension. To change the dimension, edit `.env` and recreate the data volume from scratch (initdb only runs on an empty volume).
-- **Upgrade / backup / restore, TLS, non-443 ports?** See [`deploy/docker/README.md`](./deploy/docker/README.md#备份与恢复) and [`docs/selfhost-release.md`](./docs/selfhost-release.md).
+- **Upgrade / backup / restore, TLS, non-443 ports?** See [`deploy/docker/README.md`](./deploy/docker/README.md) and [`docs/selfhost-release.md`](./docs/selfhost-release.md).
 
 ## Recent updates
 
@@ -257,10 +257,10 @@ More in the console under “System → Version notes” (`/version-notes`).
 ## Documentation
 
 - [Deployment guide (Docker)](./deploy/docker/README.md) · [Self-hosted release notes](./docs/selfhost-release.md)
-- [Deploy with an AI agent (中文)](./docs/install-with-agent.md) · [Connect with an AI agent (中文)](./docs/connect-with-agent.md)
+- [Deploy with an AI agent (Chinese)](./docs/install-with-agent.md) · [Connect with an AI agent (Chinese)](./docs/connect-with-agent.md)
 - [Deploy with an AI agent (English)](./docs/en/install-with-agent.md) · [Connect with an AI agent (English)](./docs/en/connect-with-agent.md)
 - [Client connection matrix](./docs/connect-clients.en.md) · [English quickstart](./docs/en/quickstart.md)
-- [Local models (Ollama / vLLM)](./docs/local-models.md) (中文)
+- [Local models (Ollama / vLLM)](./docs/local-models.md) (Chinese)
 - [Product overview](./docs/beidou-product-overview.md) · [Development handbook](./docs/dev-handbook.md)
 - [Brand guidelines](./docs/brand.md) · [OpenAPI contract](./docs/openapi.json)
 
