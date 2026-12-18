@@ -30,7 +30,7 @@
 
 BEIDOU is a self-hosted long-term memory layer for AI agents. It keeps structured memories (facts · experiences · observations · mental models + an entity/relation graph), recalls them with a six-way pipeline (keyword · entity graph · temporal · vector/pgvector · Chinese BM25 · link diffusion → RRF fusion → optional LLM rerank → budget trim), distills reusable **skill cards** with reliability scoring, and records every change in a belief ledger so superseded or contradictory memories can be traced and restored. Agents connect over **MCP (Streamable HTTP)** or an OpenAI-compatible REST API. One `docker compose up` runs the app + PostgreSQL(pgvector); any OpenAI-compatible endpoint (vLLM, Ollama, cloud API) works for chat and embeddings. MIT licensed.
 
-![Demo: Overview → Agents → Entity constellation → Access → Governance](docs/assets/demo.gif)
+![Demo: Overview → Agents → Entity constellation → Access → Governance](docs/assets/demo.en.gif)
 
 ## Who it's for
 
