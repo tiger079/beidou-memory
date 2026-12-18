@@ -65,6 +65,35 @@ memory_whoami  memory_banks  memory_recall
 memory_retain  memory_retain_status  memory_skill_trial
 ```
 
+### 3.3 Claude Desktop (via the mcp-remote bridge)
+
+Claude Desktop's `mcpServers` only accepts local commands (stdio); use `mcp-remote` to bridge to the HTTP endpoint.
+Config file: macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "beidou": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "https://memory.example.com/mcp/6405d9bb-...",
+        "--header", "Authorization: Bearer <key>"
+      ]
+    }
+  }
+}
+```
+
+Fully quit and restart Claude Desktop after saving (a new chat is not enough).
+
+### 3.4 Auth and transport (all three clients)
+
+- **Auth**: every request carries `Authorization: Bearer bdk_...` (issued under Access → Credentials in the console, shown once). Missing/wrong → 401.
+- **Transport**: Streamable HTTP, not stdio. The server answers with `application/json` or `text/event-stream` (SSE) depending on the client's `Accept`; the client must allow both: `Accept: application/json, text/event-stream`.
+- **Disable proxy buffering first**: nginx `proxy_buffering off`, Caddy `flush_interval -1`; otherwise SSE gets buffered and `initialize` hangs.
+- More clients (Codex CLI / Cherry Studio …): [`connect-clients.en.md`](../connect-clients.en.md).
+
 ## 4. Verify: whoami → banks → recall → retain → read-back
 
 1. Call `memory_whoami` — read-only probe; confirm scope (`single` + agentId/bankId) and auth type (`bdk_` or env key).

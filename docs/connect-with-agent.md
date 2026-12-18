@@ -81,6 +81,35 @@ memory_retain  memory_retain_status  memory_skill_trial
 
 没有出现 → 见第 7 节。
 
+### 3.3 Claude Desktop（经 mcp-remote 桥接）
+
+Claude Desktop 的 `mcpServers` 只接受本地命令（stdio），用 `mcp-remote` 桥接到 HTTP 端点。
+配置文件：macOS `~/Library/Application Support/Claude/claude_desktop_config.json`、Windows `%APPDATA%\Claude\claude_desktop_config.json`：
+
+```json
+{
+  "mcpServers": {
+    "beidou-memory": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "https://memory.corp.internal/mcp/6405d9bb-...",
+        "--header", "Authorization: Bearer <key>"
+      ]
+    }
+  }
+}
+```
+
+保存后**完全退出并重启** Claude Desktop（不是新开会话）。
+
+### 3.4 鉴权与传输（三个客户端通用）
+
+- **鉴权**：每个请求都带 `Authorization: Bearer bdk_...`（控制台「接入 → 接入凭证」签发，只显示一次）。漏带 / 写错 → 401。
+- **传输**：Streamable HTTP，不是 stdio。服务端按客户端 `Accept` 返回 `application/json` 或 `text/event-stream`（SSE）；客户端 `Accept` 要同时允许两者：`Accept: application/json, text/event-stream`。
+- **反向代理先关响应缓冲**：nginx `proxy_buffering off`、Caddy `flush_interval -1`；否则 SSE 被攒包，`initialize` 卡住不返回。
+- 更多客户端（Codex CLI / Cherry Studio 等）：[`connect-clients.md`](./connect-clients.md)。
+
 ---
 
 ## 4. 验证动线（四步都要跑，不要跳）

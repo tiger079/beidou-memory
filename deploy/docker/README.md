@@ -48,7 +48,7 @@ APP_BUILD_CONTEXT=../../tmp/selfhost/package \
 ## 前置
 
 - Docker 24+ / Docker Compose v2
-- 一个 OpenAI 兼容端点（vLLM / Ollama / 商用 API），嵌入维度见下
+- 一个 OpenAI 兼容端点（vLLM / Ollama / 商用 API），嵌入维度见下；本地模型（Ollama / vLLM）示例见 [`../../docs/local-models.md`](../../docs/local-models.md)
 - 4GB+ 内存（`pgvector` + Node 22）
 
 ### 嵌入模型维度（选型硬限制）

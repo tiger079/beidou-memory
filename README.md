@@ -235,7 +235,7 @@ flowchart LR
 
 - **为什么不自带云服务、非要自部署？** 记忆里是业务原话、账号名、内部流程——它更适合待在你自己的网络里。整套只需应用 + PostgreSQL，没有外呼依赖（除了你自己配的 LLM 端点），数据、凭证、备份都在你手里。
 - **要多少资源？** 应用容器 + PostgreSQL 同机：建议 4 核 8 GB、磁盘 ≥ 20 GB。首次 `--build` 拉镜像 + 编译前端 5–15 分钟。
-- **能接本地模型吗？** 能。任何 OpenAI 兼容端点都行：vLLM、Ollama、LM Studio 或商用 API。分开填 `LLM_BASE_URL` / `LLM_CHAT_MODEL` / `LLM_EMBED_MODEL` / `LLM_EMBED_DIMS` 即可（**维度必须与模型实际输出一致**）。
+- **能接本地模型吗？** 能。任何 OpenAI 兼容端点都行：vLLM、Ollama、LM Studio 或商用 API。分开填 `LLM_BASE_URL` / `LLM_CHAT_MODEL` / `LLM_EMBED_MODEL` / `LLM_EMBED_DIMS` 即可（**维度必须与模型实际输出一致**）。本地模型（Ollama / vLLM）示例见 [`docs/local-models.md`](./docs/local-models.md)。
 - **支持中文吗？** 写入侧自建中文分词 + 二元组，检索侧 BM25 与短语均可命中，提示词与界面均为中文优先。
 - **`/api/health` 正常但页面 401？** 检查 `COOKIE_SECURE` 是否与访问协议一致（http 部署必须是 `false`）。
 - **语义召回没结果？** 九成是 `LLM_EMBED_DIMS` 与嵌入模型实际维度不一致。换维度需改 `.env` 并清空数据卷重建（initdb 只在空卷执行）。
@@ -259,6 +259,7 @@ flowchart LR
 - [部署手册（Docker）](./deploy/docker/README.md) · [自部署发布说明](./docs/selfhost-release.md)
 - [用 AI Agent 部署](./docs/install-with-agent.md) · [用 AI Agent 接入](./docs/connect-with-agent.md)
 - [客户端接入矩阵](./docs/connect-clients.md) · [英文 Quickstart](./docs/en/quickstart.md) · [English connect guide](./docs/en/connect-with-agent.md)
+- [本地模型（Ollama / vLLM）](./docs/local-models.md)
 - [产品说明](./docs/beidou-product-overview.md) · [开发手册](./docs/dev-handbook.md)
 - [品牌规范](./docs/brand.md) · [OpenAPI 契约](./docs/openapi.json)
 
