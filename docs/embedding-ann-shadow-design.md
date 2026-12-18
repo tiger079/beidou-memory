@@ -6,7 +6,7 @@
 
 ## 0. 结论摘要
 
-1. **走影子列**：`embedding vector(4096)` 语义不变（最终打分仍用它），新增 `embedding_ann halfvec(4000)` 建 HNSW；查询先用 `embedding_ann` 取 K 个候选，再用 `embedding` 精确算距离并过既有 `0.6` 闸门，取 20 条。最终排序与「全表精确扫描」一致，退化的只是候选集。
+1. **走影子列**：`embedding vector(4096)` 语义不变（最终打分仍用它），新增 `embedding_ann halfvec(4000)` 建 HNSW；查询先用 `embedding_ann` 取 K 个候选，再用 `embedding` 精确算距离并过既有 `0.6` 闸门，取 40 条。最终排序与「全表精确扫描」一致，退化的只是候选集。
 2. **4000 而非 1024**：`0.6` 硬闸与 `1 - distance` 出口分数都校准在当前几何上，4000/4096 只丢 2.3% 维度 + float16 量化，分布几乎不变；截到 1024 必须重标定阈值，否则是静默漏召回。
 3. **物理隔离**：影子列/函数/触发器/HNSW 索引只存在于 `deploy/db/local/` 专属片段，`deploy/db/*.sql` 与 `server/database/schema.ts` **零改动**；所有影子列访问收在一个 raw SQL 模块里，由 `EMBED_ANN_SHADOW` 门控。
 4. **写入零改动**：影子列由 `BEFORE INSERT OR UPDATE OF embedding` 触发器维护，应用侧三处写入路径（扫描补齐 / 原地重生成 / retain 后触发）一行不改。
@@ -66,7 +66,7 @@
 
 ### 3.1 打分链路的三个事实（决定选型）
 
-1. **候选池很小**：`server/modules/memory/recall/channel-vector.ts` 里 `VECTOR_LIMIT = 20`，每网络 `ORDER BY embedding <=> q LIMIT 20`，合并后 `CHANNEL_LIMIT = 20`。所以「ANN top-200 → 精确 top-50」在当前链路没有落点，正确形态是 **ANN 取 K（默认 100，可配）→ 精确距离 → 过 0.6 → 取 20**，一次 CTE 完成。
+1. **候选池很小**：`server/modules/memory/recall/channel-vector.ts` 里 `VECTOR_LIMIT = 40`，每网络 `ORDER BY embedding <=> q LIMIT 40`，合并后 `CHANNEL_LIMIT = 40`。所以「ANN top-200 → 精确 top-50」在当前链路没有落点，正确形态是 **ANN 取 K（默认 100，可配）→ 精确距离 → 过 0.6 → 取 40**，一次 CTE 完成。
 2. **融合是排名制**：`recall/fusion.ts` 是加权 RRF（k=60，只用 rank），向量通道的**距离幅度**不影响最终分，只影响组内排序与下面这条闸门。
 3. **`0.6` 是 SQL 内硬闸**：`recall.shared.ts` 的 `VECTOR_DISTANCE_MAX = 0.6` 写在 `WHERE embedding <=> q < 0.6` 里，是在 Doubao 1024 维几何上校准出来的。
 
@@ -77,7 +77,7 @@
 
 ### 3.3 速度不是约束
 
-向量通道只出 20 条；开启重排时整条链路是秒级 LLM，14 ms 与 5 ms 的差异在端到端 P95 里看不见。延迟验收只针对向量通道那条 SQL（§10）。
+向量通道只出 40 条；开启重排时整条链路是秒级 LLM，14 ms 与 5 ms 的差异在端到端 P95 里看不见。延迟验收只针对向量通道那条 SQL（§10）。
 
 ### 3.4 存储与索引内存
 
@@ -166,14 +166,14 @@ FROM (
   WHERE embedding <=> $2::vector < 0.6                            -- 既有硬闸，作用在 4096 全量距离上
 ) reranked
 ORDER BY exact_distance
-LIMIT 20;
+LIMIT 40;
 ```
 
 要点：
 
 - **一个查询向量参数**，ANN 侧由 `fn_memory_ann_shadow()` 派生，与触发器调用同一个函数 → 写入/查询口径不可能漂移（这是把变换做成 DB 函数而不是应用侧复制两行代码的原因）。
 - **阈值与出口分数不变**：`0.6` 与 `1 - distance` 都作用在 4096 全量距离上，不需要重标定；1024 方案恰恰做不到这一点。
-- 三层子查询的 `LIMIT 20` 与现状 `VECTOR_LIMIT` 对齐，`score = max(0.01, 1 - distance)` 由 TS 侧沿用现有逻辑。
+- 三层子查询的 `LIMIT 40` 与现状 `VECTOR_LIMIT` 对齐，`score = max(0.01, 1 - distance)` 由 TS 侧沿用现有逻辑。
 - 若 `EXPLAIN` 显示没走索引（`fn_...` 被判定为非 immutable 时会发生），实现轮的备选是**在应用侧调同一函数算一次半精度字面量**传入（函数仍单点），此时右操作数是常量，必定走索引。两种形态二选一，不许各写一份变换。
 
 ### 6.2 运行参数
@@ -364,7 +364,7 @@ FROM (
 | 维度 | 指标 | 门槛 | 测法 |
 |---|---|---|---|
 | 延迟 | 向量通道单条 SQL（三表并行合计）P95 | **< 50 ms** | ≥ 200 次采样；热缓存与冷缓存分开记录；不量整个 `/recall`（含 LLM 重排是秒级，会掩盖问题） |
-| 召回 | ANN+精确重排 vs exact 4096 全表扫描的 `recall@5` | **差 ≤ 1pp** | 评测库先重嵌为 4096；同口径各跑 3 次，`scripts/eval-recall.mjs --out` + `scripts/eval/lib/paired-compare.mjs`（仅开发仓）看 ties 比例 |
+| 召回 | ANN+精确重排 vs exact 4096 全表扫描的 `recall@5` | **差 ≤ 1pp** | 评测库先重嵌为 4096；同口径各跑 3 次，内部评测运行器 + `scripts/eval/lib/paired-compare.mjs` 看 ties 比例 |
 | 召回（附加） | `MRR` | 不劣化 | 同上 |
 | 托管零影响 | ① 库内无 `embedding_ann` 列 ② `pg_indexes` 无 `idx_%_embedding_ann` ③ 评测集逐题结果与改前**逐位一致 ×3** ④ 启动日志含 `ANN shadow: disabled` | 全部满足 | 托管库跑一遍评测 + 启动日志断言 |
 | 计划（大库 > 50% / 单库） | `EXPLAIN (ANALYZE)` 含 `Index Scan using idx_*_embedding_ann`，且 `SHOW random_page_cost = 1.1` | 必须 | `ANALYZE` 后复跑；不符先修参数 |
@@ -638,7 +638,7 @@ FROM (
   WHERE embedding <=> $2::vector < 0.6
 ) reranked
 ORDER BY exact_distance
-LIMIT 20;
+LIMIT 40;
 ```
 
 事务内的参数设置（只包住 ANN 查询）：

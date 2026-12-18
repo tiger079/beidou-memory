@@ -545,6 +545,8 @@ else
       MIS=$(docker exec "$DB_C" psql -U "$PROJECT" -d "$PROJECT" -t -A -c \
         "select count(*) from world_facts where embedding is not null and embedding_ann is distinct from fn_memory_ann_shadow(embedding)" 2>/dev/null)
       [ "${MIS:-1}" = "0" ] && pass "影子列一致性" "0 不一致" || fail "影子列一致性" "不一致 ${MIS} 行"
+      IDX=$(docker exec "$DB_C" psql -U "$PROJECT" -d "$PROJECT" -t -A -c         "select count(*) from pg_indexes where schemaname='public' and indexname in ('idx_world_facts_embedding_ann','idx_experiences_embedding_ann','idx_observations_embedding_ann')" 2>/dev/null)
+      [ "${IDX:-0}" = "3" ] && pass "影子索引" "3/3" || fail "影子索引" "存在 ${IDX:-0}/3"
     fi
 
     REC=$(curl -s -m 120 -b "$JAR" -X POST "$BASE/api/memory/recall" -H 'Content-Type: application/json' \
