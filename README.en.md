@@ -62,13 +62,24 @@ BEIDOU replaces neither the LLM nor a search engine — it covers **the part the
 
 Prerequisites: Linux host, Docker Engine ≥ 20.10, Docker Compose **v2**, 4 cores / 8 GB RAM or more, and an OpenAI-compatible endpoint (vLLM, Ollama, or a commercial API).
 
-> The first `--build` takes 5–15 minutes (image pulls + frontend build).
+**Use the prebuilt image (no `--build`; recommended):**
 
 ```bash
 git clone https://github.com/tiger079/beidou-memory.git beidou && cd beidou
 cp deploy/docker/env.example deploy/docker/.env      # fill DB_PASSWORD and the six LLM_* keys
+docker compose -f deploy/docker/docker-compose.yml pull app
+docker compose -f deploy/docker/docker-compose.yml up -d --no-build
+```
+Image: `ghcr.io/tiger079/beidou-memory:latest` (version tag: `ghcr.io/tiger079/beidou-memory:1.95.0`).
+
+<details>
+<summary>Build from source (first build: 5–15 minutes)</summary>
+
+```bash
 docker compose -f deploy/docker/docker-compose.yml up -d --build
 ```
+
+</details>
 
 Open `http://<host>:8080/setup` and follow the setup wizard (the one-time token is in the container at `/app/config/setup-token`).
 

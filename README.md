@@ -62,13 +62,24 @@
 
 前置：Linux 主机、Docker Engine ≥ 20.10、Docker Compose **v2**、4 核 8 GB 以上、一个 OpenAI 兼容端点（vLLM / Ollama / 商用 API 均可）。
 
-> 首次 `--build` 要 5–15 分钟（拉镜像 + 编译前端），属正常。
+**用预构建镜像（免 `--build`，推荐）：**
 
 ```bash
 git clone https://github.com/tiger079/beidou-memory.git beidou && cd beidou
 cp deploy/docker/env.example deploy/docker/.env      # 填 DB_PASSWORD、LLM_* 六个键
+docker compose -f deploy/docker/docker-compose.yml pull app
+docker compose -f deploy/docker/docker-compose.yml up -d --no-build
+```
+镜像：`ghcr.io/tiger079/beidou-memory:latest`（版本 tag：`ghcr.io/tiger079/beidou-memory:1.95.0`）。
+
+<details>
+<summary>从源码构建（首次 5–15 分钟）</summary>
+
+```bash
 docker compose -f deploy/docker/docker-compose.yml up -d --build
 ```
+
+</details>
 打开 `http://<host>:8080/setup` 走安装向导即可（一次性 token 在容器内 `/app/config/setup-token`）。
 
 <details>
