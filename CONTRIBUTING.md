@@ -14,6 +14,7 @@ npm ci --ignore-scripts
 npm run type:check          # server + client 类型检查
 npm test                    # 344 条单测（不需要数据库；需要 DB 的会自动跳过）
 node scripts/selfhost/check-portability.mjs   # 导入图 / 共享层边界 / Dockerfile COPY 一致性
+node scripts/selfhost/check-legacy-residue.mjs # 旧平台残留（旧网关名 / 旧沙箱路径）必须 0 命中
 npm run build               # 品牌冻结断言 → 迁移基线 → 可移植性 → 服务端 swc → 前端 vite
 ```
 

@@ -64,7 +64,7 @@ new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversi
 
 - 测后端只用 `/api` `/openapi`，走接口测试工具。
 - 判服务存活：`curl -s localhost:$CLIENT_DEV_PORT/dev/health`（不带 basePath）。
-- 不要直连 NestJS `SERVER_PORT`（会丢 `x-larkgw-suda-webuser`，身份相关接口误判）。
+- 不要直连 NestJS `SERVER_PORT`（会绕开本地身份中间件，身份相关接口误判）。
 
 ---
 
@@ -165,16 +165,16 @@ new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversi
 
 ### 2.7 质量评测纪律（v1.35.0，改检索/提示词前必读）
 
-eval 体系在 `scripts/eval/`（黄金集与标注助手）+ `scripts/eval-*.mjs`（运行器），基线报告在 评测基线。
+eval 体系在 `scripts/eval/`（黄金集与标注助手）+ `scripts/eval-*.mjs`（运行器，仅开发仓；发布快照不含），基线报告在 评测基线。
 
 | 你要改 | 必须同步 |
 |---|---|
-| **recall 六通道 / RRF 融合 / 多样性截断 / token 预算截断 / M1 门槛** | `node scripts/eval-recall.mjs --out tmp/a.json` 跑 **≥3 次**（见下方方差告警），与 评测基线 同口径报告对比，报告落 评测基线 |
+| **recall 六通道 / RRF 融合 / 多样性截断 / token 预算截断 / M1 门槛** | `node scripts/eval-recall.mjs --out tmp/a.json`（仅开发仓）跑 **≥3 次**（见下方方差告警），与 评测基线 同口径报告对比，报告落 评测基线 |
 | **看到指标掉点（先做这个，再谈改代码）** | 用 `paired-compare` 逐题对照，算「单题差额 / 题数」是否等于总差距：v1.52.0 实测仅 q16 变化且 `-0.5/17 = -2.94pp` 与总差距分毫对应，定点查库确认真值仍在、基线日后新增同主题记忆把真值挤出 top5 → **活库漂移非回退**。同日三次逐位一致 + 与上轮全 ties 才是「未改变召回集合」的硬证据。**切勿因活库新增就改黄金集真值**（改真值 = 改度量标准，历史可比性断裂） |
 | **改 token 预算截断行为** | 三处同改：`post-process.ts`（break + 保底裁剪）、`shared` 的 `RecallTrace`（`clipped`/`skippedByBudget`）、前端 `RecallDebugPage` 展示；另同步 `docs/openapi.json` + 用户手册 + 接入卡（`ACCESS_CARD_SPEC_VERSION`）；跑单测 `reliability-flags.test.js` |
 | **改分块/二分提取的并发度** | 只能改并发度，**不能改合并顺序**：结果必须按块序合并（`outcomes[i]` ↔ `chunks[i]`），`factsMap` 首个命中与 `occurredAt` 首个非空时间的语义才能与串行等价；改后跑 `output-bisect.test.js`。限并发原语是 `common/utils/map-limit.ts`，不要再写第二套 |
 | **`fn_memory_refresh_embedding` / `fn_memory_embed_query`（嵌入输入文本变化）** | 同上；改完先对 1-2 个代表性库跑小批量回填验证新向量可召回，再全量 |
-| **`beidou_reflect_1` 提示词** | `node scripts/eval-reflect.mjs` 跑判分集，人工四维判分（groundedness/coverage/absence/hedging）与基线对比 |
+| **`beidou_reflect_1` 提示词** | `node scripts/eval-reflect.mjs`（仅开发仓）跑判分集，人工四维判分（groundedness/coverage/absence/hedging）与基线对比 |
 | **黄金集维护** | 真值口径 = 事实关键词对三网络的 ilike 检索（与召回通道正交）；新增/修改黄金集用 `scripts/eval/build-golden.mjs` 辅助，人工复核后写回 `scripts/eval/golden-queries.json` |
 
 ⚠️ **方差根因已定位（v1.37.1）**：旧基线的「运行间非确定性」主因是 **LLM 判重（dedup）默认随 bank 配置开启**而评测只固定了 rerank=false：同参数对照实验 dedup=false 三次运行指标完全一致（recall@5 71.5%），dedup=true 单次即掉到 41.2%（LLM 把互补的真值事实判为重复剔除，且判定随运行摆动）。评测运行器已改双关闭口径（`EVAL_DEDUP=true` 可显式打开对照）。**旧基线（recall-baseline.md，dedup 随 bank=true）与新口径不可直接比数值**；确定性新基准见 `tmp/eval/recall-v137-dedupoff-run1.md`。前后对比仍用 ≥3 次运行均值，且必须同口径。
@@ -194,7 +194,7 @@ eval 体系在 `scripts/eval/`（黄金集与标注助手）+ `scripts/eval-*.mj
 | **改实例输出结构时** | **服务侧拼装的输入尾部指令必须与实例 jsonStructure 逐字一致**。v1.49.1 空输出真因：实例已改扁平但 `buildRepairInput` 仍写「只输出 JSON：{...,card}」，契约冲突 → 模型返空串（~100ms，completion 0）。改实例后必须 grep 服务侧输入拼装同步；诊断时用 `/api/capability/<id>` 探针跑**服务真实输入**对照，先排除内容/身份因素再怀疑平台 |
 | **相似旧卡预筛 findSimilarCards** | 卡名 trigram 对**中文异名同义几乎为 0**（实测「拦截日志排障」vs「拦截规则排障与生效验证」=0.062，阈值 0.4）→ 分类器看不到旧卡，merge/supersede/ignore 分支全不可达。已补嵌入余弦兜底（同 GOAL_COSINE=0.55，最多探 20 张）；改阈值前先算真实卡名对分数 |
 | **本地验证 openapi 写入 / 黄金集评测** | 本地入口不经网关，**API Key 不生效**（user_id=null → RLS 拒写 500，手写 curl 同样）；自测用 `api_request`，脚本用 `EVAL_WEBUSER`（urlencode 的 `{user_id,app_id,env}` JSON，snake_case），生产用 `EVAL_AGENT_KEY`。黄金集 `expect=create` 隐含空库假设，**同库连跑多组互相污染**（已有同类卡时正确判 merge 却计 MISS），每组用独立新库 |
-| **聚簇逻辑/阈值** | 向量余弦 `GOAL_COSINE`（实测同义 0.637 / 跨域 0.436，取 0.55）+ 词法 Jaccard 0.35 兜底；改阈值后用 `scripts/eval-skill-autogen.mjs` 跑黄金集（需真实调用方 API Key，无凭证请求会被 RLS 正确拒绝） |
+| **聚簇逻辑/阈值** | 向量余弦 `GOAL_COSINE`（实测同义 0.637 / 跨域 0.436，取 0.55）+ 词法 Jaccard 0.35 兜底；改阈值后用 `scripts/eval-skill-autogen.mjs`（仅开发仓）跑黄金集（需真实调用方 API Key，无凭证请求会被 RLS 正确拒绝） |
 | **verifier 守卫** | 分词必须 CJK 二元组（中文整句 token 永不命中证据）；名称合法性用 `\p{L}\p{N}`，**`\W` 会把中文判成纯符号**；改后跑 `node scripts/run-v123-tests.mjs skill-signal.test.js` |
 | **自动生成开关/参数** | `SKILL_AUTOGEN_*` 全在 `skill-auto/skill-autogen.config.ts` 单点；**`mode=off` 必须零行为**（回滚承诺），任何新分支先过 mode 判定 |
 | **写入自动卡** | 唯一入口 `writeSkillCard`（不写第二套 INSERT）；新卡强制 `status=candidate`，`η` 由 `seedEtaOf(support,gain)` 推导，不得让生成器自评置信度 |
@@ -621,7 +621,7 @@ http + 未开 Secure + 带着 `X-Forwarded-For` 却缺 `X-Forwarded-Proto` → `
 3. **接口自测**：改了服务端接口就测，覆盖写操作不只 GET。单环境纪律见 §1.1。
 4. **运行时日志**：改了服务端逻辑读 `server-devserver`/`server`，改了前端运行时行为读 `client-devserver`。同一日志源无新改动不重复读。
 5. **联动对账**：回到 §2，把本轮改动落到的每一行右列逐项核对。
-5b. **质量评测**（§2.7）：改了 recall 检索链路/嵌入函数就 `node scripts/eval-recall.mjs` ≥3 次对比基线；改了 reflect 提示词就 `node scripts/eval-reflect.mjs` 人工判分对比。评测报告落 评测基线。
+5b. **质量评测**（§2.7）：改了 recall 检索链路/嵌入函数就 `node scripts/eval-recall.mjs` ≥3 次对比基线；改了 reflect 提示词就 `node scripts/eval-reflect.mjs` 人工判分对比（两者仅开发仓）。评测报告落 评测基线。
 5c. **业务不变量**（v1.40.0）：改了图接口（graph.service）/级联删除清单/技能来源豁免集/链接统计口径/观察写入路径，就 `node scripts/check-invariants.mjs` 复跑（只读零写入）。已知基准 FAIL：防火墙库 3 处历史遗留观察悬空引用（见 v1.40.0 报告，非新缺陷）；新增 FAIL 必须定位修复或写明理由。新增「保底/必须/豁免/幂等」类代码承诺时同步在脚本加断言。
 6. **自部署资产**：本轮有任何 DDL（建表/加列/加索引/改约束/改函数/改触发器）就重跑 `node scripts/export-db-assets.mjs`（§2.6），确认 exit 0、problems 清零，且 `deploy/db/` 变化符合预期。
 7. **文档三件套**：`docs/dev-handbook.md` + 用户手册 + `client/src/version-notes/` 新版本并登记。对外契约变更再加 `docs/openapi.json` + 接入卡（字段规范 **+ ACCESS_CARD_SPEC_VERSION 升版**）。

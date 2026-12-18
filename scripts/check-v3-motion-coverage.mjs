@@ -7,7 +7,7 @@
  *
  * 用法：
  *   node scripts/check-v3-motion-coverage.mjs
- *   BASE_URL=http://127.0.0.1:8001/app/app_xxx BANK_ID=<id> node scripts/check-v3-motion-coverage.mjs
+ *   BASE_URL=http://127.0.0.1:8080 BANK_ID=<id> node scripts/check-v3-motion-coverage.mjs
  *
  * 退出码：0 全覆盖 / 1 有路由缺动效 / 2 环境不可用（无 Chrome 或首页打不开）
  */
@@ -20,7 +20,7 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 
 const BASE =
-  process.env.BASE_URL ?? 'http://127.0.0.1:8001/app/app_17gbrhp6yta';
+  process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 const CHROME = process.env.CHROME_BIN ?? 'google-chrome';
 
 const GLOBAL_ROUTES = [

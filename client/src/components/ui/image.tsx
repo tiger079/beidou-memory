@@ -18,11 +18,7 @@ const DEFAULT_RESOLUTIONS: number[] = [
   3840,
 ];
 
-const SRC_ALLOWLIST = [
-  '/runtime/api/v1/storage/object/',
-  '/aily/api/v1/feisuda/attachments/',
-  '/aily/api/v1/files/static/',
-];
+const SRC_ALLOWLIST = ['/runtime/api/v1/storage/object/'];
 
 function getClosestResolution(target: number): number {
   return DEFAULT_RESOLUTIONS.reduce((prev, curr) => {

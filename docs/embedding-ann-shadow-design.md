@@ -364,7 +364,7 @@ FROM (
 | 维度 | 指标 | 门槛 | 测法 |
 |---|---|---|---|
 | 延迟 | 向量通道单条 SQL（三表并行合计）P95 | **< 50 ms** | ≥ 200 次采样；热缓存与冷缓存分开记录；不量整个 `/recall`（含 LLM 重排是秒级，会掩盖问题） |
-| 召回 | ANN+精确重排 vs exact 4096 全表扫描的 `recall@5` | **差 ≤ 1pp** | 评测库先重嵌为 4096；同口径各跑 3 次，`scripts/eval-recall.mjs --out` + `scripts/eval/lib/paired-compare.mjs` 看 ties 比例 |
+| 召回 | ANN+精确重排 vs exact 4096 全表扫描的 `recall@5` | **差 ≤ 1pp** | 评测库先重嵌为 4096；同口径各跑 3 次，`scripts/eval-recall.mjs --out` + `scripts/eval/lib/paired-compare.mjs`（仅开发仓）看 ties 比例 |
 | 召回（附加） | `MRR` | 不劣化 | 同上 |
 | 托管零影响 | ① 库内无 `embedding_ann` 列 ② `pg_indexes` 无 `idx_%_embedding_ann` ③ 评测集逐题结果与改前**逐位一致 ×3** ④ 启动日志含 `ANN shadow: disabled` | 全部满足 | 托管库跑一遍评测 + 启动日志断言 |
 | 计划（大库 > 50% / 单库） | `EXPLAIN (ANALYZE)` 含 `Index Scan using idx_*_embedding_ann`，且 `SHOW random_page_cost = 1.1` | 必须 | `ANALYZE` 后复跑；不符先修参数 |

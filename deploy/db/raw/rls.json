@@ -179,26 +179,6 @@
     },
     {
       "relforcerowsecurity": false,
-      "relname": "suda_buckets",
-      "relrowsecurity": false
-    },
-    {
-      "relforcerowsecurity": false,
-      "relname": "suda_objects",
-      "relrowsecurity": false
-    },
-    {
-      "relforcerowsecurity": false,
-      "relname": "suda_pats",
-      "relrowsecurity": false
-    },
-    {
-      "relforcerowsecurity": false,
-      "relname": "suda_users",
-      "relrowsecurity": false
-    },
-    {
-      "relforcerowsecurity": false,
       "relname": "usage_metrics",
       "relrowsecurity": true
     },

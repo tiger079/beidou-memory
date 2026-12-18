@@ -253,7 +253,7 @@ More in the console under “System → Version notes” (`/version-notes`).
 
 ## Contributing
 
-Pull requests for fixes and improvements are welcome — see [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details. Quick gates: `npm run type:check`, `npm test`, `node scripts/selfhost/check-portability.mjs`, `node scripts/selfhost/build.mjs`. For security issues, do not open a public issue; contact the maintainer privately.
+Pull requests for fixes and improvements are welcome — see [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details. Quick gates: `npm run type:check`, `npm test`, `node scripts/selfhost/check-portability.mjs`, `node scripts/selfhost/check-legacy-residue.mjs`, `node scripts/selfhost/build.mjs`. For security issues, do not open a public issue; contact the maintainer privately.
 
 ## License
 

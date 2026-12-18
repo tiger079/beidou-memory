@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process';
 
 const BASE =
-  process.env.BASE_URL ?? 'http://127.0.0.1:8001/app/app_17gbrhp6yta';
+  process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 const CHROME = process.env.CHROME_BIN ?? 'google-chrome';
 const BANK_ID = process.env.BANK_ID ?? '';
 const OFFSET = Number(process.env.OFFSET ?? 0);

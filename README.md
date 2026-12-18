@@ -252,7 +252,7 @@ flowchart LR
 
 ## 参与贡献
 
-欢迎通过 Pull Request 提交修复与改进，细节见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。快速门禁：`npm run type:check`、`npm test`、`node scripts/selfhost/check-portability.mjs`、`node scripts/selfhost/build.mjs`。安全相关问题请勿公开提交，私下联系维护者。
+欢迎通过 Pull Request 提交修复与改进，细节见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。快速门禁：`npm run type:check`、`npm test`、`node scripts/selfhost/check-portability.mjs`、`node scripts/selfhost/check-legacy-residue.mjs`、`node scripts/selfhost/build.mjs`。安全相关问题请勿公开提交，私下联系维护者。
 
 ## 许可
 

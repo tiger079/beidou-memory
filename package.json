@@ -154,6 +154,7 @@
     "test": "node scripts/run-tests.mjs",
     "type:check:server": "tsc --noEmit -p tsconfig.selfhost.server.json",
     "type:check:client": "tsc --noEmit -p tsconfig.selfhost.client.json",
-    "check:portability": "node scripts/selfhost/check-portability.mjs"
+    "check:portability": "node scripts/selfhost/check-portability.mjs",
+    "check:legacy": "node scripts/selfhost/check-legacy-residue.mjs"
   }
 }

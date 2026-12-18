@@ -72,7 +72,6 @@ export const PLATFORM_SCRIPT_EXCLUDES = [
   'scripts/export-db-assets.mjs',
   // 仓库维护者工具：只用于把快照导出到公开仓库，不属于自部署运行时
   'scripts/run-v123-tests.mjs',
-  'scripts/verify-v123.mjs',
   'scripts/eval-*.mjs',
   'scripts/hooks',
   'scripts/lib',

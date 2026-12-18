@@ -31,8 +31,7 @@ export interface CurrentUser {
 }
 
 /**
- * 请求身份挂载点。平台形态由 `x-larkgw-suda-webuser` 网关头解析后注入；
- * 本地形态由本地身份中间件按签名 cookie 注入。业务侧只读 `userId`。
+ * 请求身份挂载点。自部署形态由本地身份中间件按会话 cookie 注入；业务侧只读 `userId`。
  */
 export interface RequestWithUserContext {
   userContext?: CurrentUser;
