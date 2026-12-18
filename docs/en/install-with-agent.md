@@ -26,7 +26,7 @@ If Docker is missing, port 8080 is taken and the user didn't choose another, RAM
 
 ```bash
 git clone https://github.com/tiger079/beidou-memory.git beidou && cd beidou
-git checkout v1.94.7
+git checkout v1.95.0
 ls deploy server client package.json
 ```
 

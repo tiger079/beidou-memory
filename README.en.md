@@ -5,7 +5,7 @@
 **Auditable, restorable experience memory — long-term memory for AI agents**
 
 <p>
-  <a href="https://github.com/tiger079/beidou-memory/releases"><img src="https://img.shields.io/badge/release-v1.94.7-0EA5E9?style=for-the-badge" alt="Release v1.94.7" /></a>
+  <a href="https://github.com/tiger079/beidou-memory/releases"><img src="https://img.shields.io/badge/release-v1.95.0-0EA5E9?style=for-the-badge" alt="Release v1.95.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License MIT" /></a>
   <img src="https://img.shields.io/badge/Node-%E2%89%A522.0-43853D?style=for-the-badge&logo=node.js&logoColor=white" alt="Node >= 22" />
   <img src="https://img.shields.io/badge/Docker-Compose%20v2-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose v2" />
@@ -234,6 +234,7 @@ Generic configuration for any MCP client (Cursor, Claude Desktop, etc.):
 
 | Version | Date | Topic |
 |---|---|---|
+| v1.95.0 | 2026-12-18 | Memory extraction/recall quality improvements; legacy platform residue removed with a new residue gate |
 | v1.94.7 | 2026-12-16 | Let AI agents install and connect themselves (two machine-executable guides + copy-prompt entry) |
 | v1.94.0 | 2026-12-15 | Structured speaker attribution: speaker / context / tags |
 | v1.93.0 | 2026-12-15 | Credentials (`bdk_`), task center, danger zone, bank-level embedding config |

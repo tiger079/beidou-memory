@@ -8,4 +8,4 @@
  *
  * 改版本 = 只改这一个常量 + 新增一篇 `client/src/version-notes/`；`latest.ts` 只做转发。
  */
-export const APP_VERSION = 'v1.94.7';
+export const APP_VERSION = 'v1.95.0';

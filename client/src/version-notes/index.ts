@@ -16,6 +16,19 @@ export interface VersionNote {
 export const VERSION_NOTES: VersionNote[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-18",
+    title: "记忆抽取与召回质量优化，清理旧平台残留",
+    highlights: [
+      "抽取/整合提示词：输出语言与原文一致；保留数字/时长/日期，相对时间改写为绝对日期",
+      "抽取参考日期优先用记忆自带的 occurredAt（缺省才用今天），减少日期推算错误",
+      "召回候选放宽：RRF 融合上限 100、单通道上限 40、拉取上限 80、图扩散种子 16",
+      "新增 scripts/eval-locomo.mjs 评测脚本（支持分层子集 / 重排 / token 预算等参数）",
+      "清理旧平台残留（占位图外链、旧沙箱脚本、旧网关名）并新增 check-legacy-residue 门禁",
+    ],
+    content: "## 亮点\n\n- 抽取/整合提示词：输出语言与原文一致；保留数字/时长/日期，相对时间改写为绝对日期\n- 抽取参考日期优先用记忆自带的 occurredAt（缺省才用今天），减少日期推算错误\n- 召回候选放宽：RRF 融合上限 100、单通道上限 40、拉取上限 80、图扩散种子 16\n- 新增 scripts/eval-locomo.mjs 评测脚本（支持分层子集 / 重排 / token 预算等参数）\n- 清理旧平台残留（占位图外链、旧沙箱脚本、旧网关名）并新增 check-legacy-residue 门禁",
+  },
+  {
+    version: "v1.94.7",
     date: "2026-12-16",
     title: "让 AI Agent 自己完成安装与接入",
     highlights: [

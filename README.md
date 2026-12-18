@@ -5,7 +5,7 @@
 **可审计、可还原的经验记忆 —— 给 AI 智能体的长期记忆系统**
 
 <p>
-  <a href="https://github.com/tiger079/beidou-memory/releases"><img src="https://img.shields.io/badge/release-v1.94.7-0EA5E9?style=for-the-badge" alt="Release v1.94.7" /></a>
+  <a href="https://github.com/tiger079/beidou-memory/releases"><img src="https://img.shields.io/badge/release-v1.95.0-0EA5E9?style=for-the-badge" alt="Release v1.95.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License MIT" /></a>
   <img src="https://img.shields.io/badge/Node-%E2%89%A522.0-43853D?style=for-the-badge&logo=node.js&logoColor=white" alt="Node >= 22" />
   <img src="https://img.shields.io/badge/Docker-Compose%20v2-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose v2" />
@@ -234,6 +234,7 @@ flowchart LR
 
 | 版本 | 日期 | 主题 |
 |---|---|---|
+| v1.95.0 | 2026-12-18 | 记忆抽取与召回质量优化、清理旧平台残留并新增残留门禁 |
 | v1.94.7 | 2026-12-16 | 让 AI Agent 自己完成安装与接入（两份机器可执行指南 + 复制提示词入口） |
 | v1.94.0 | 2026-12-15 | 结构化说话人归属：speaker / context / tags |
 | v1.93.0 | 2026-12-15 | 凭证（`bdk_`）、任务中心、危险区、库级嵌入配置 |
