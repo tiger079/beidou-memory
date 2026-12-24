@@ -1,0 +1,1 @@
+const s="/beidou-memory/story/assets/mood-surprised_00-Bjhso-ZB.png",o="/beidou-memory/story/assets/mood-surprised_01-C2KajuhM.png",e="/beidou-memory/story/assets/mood-surprised_00-Bjhso-ZB.png",r="/beidou-memory/story/assets/mood-surprised_01-C2KajuhM.png",t={frames:[s,o,e,r],durationsMs:[120,160,160,400],loop:!0};export{t as default};

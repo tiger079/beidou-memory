@@ -1,0 +1,1 @@
+const s="/beidou-memory/story/assets/reading_00-DtAvByOr.png",e="/beidou-memory/story/assets/reading_01-aL69qnJt.png",o="/beidou-memory/story/assets/reading_02-qC7rDVA6.png",t="/beidou-memory/story/assets/reading_03-DSRHKYeD.png",r={frames:[s,e,o,t],durationsMs:[220,220,220,240],loop:!0};export{r as default};

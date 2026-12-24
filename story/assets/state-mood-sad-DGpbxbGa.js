@@ -1,0 +1,1 @@
+const s="/beidou-memory/story/assets/mood-sad_00-DCQL8W8f.png",o="/beidou-memory/story/assets/mood-sad_01-BzjDhj7F.png",t="/beidou-memory/story/assets/mood-sad_00-DCQL8W8f.png",e="/beidou-memory/story/assets/mood-sad_01-BzjDhj7F.png",d={frames:[s,o,t,e],durationsMs:[300,240,240,420],loop:!0};export{d as default};
