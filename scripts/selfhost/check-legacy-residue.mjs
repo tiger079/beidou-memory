@@ -33,14 +33,8 @@ const WORDS = ['bGFya2d3', 'ZmVpc3VkYQ==', 'YXBwXzE3Z2JyaHA2eXRh', 'c3VkYQ==', '
   .map((enc) => { const name = d(enc); return { name, re: new RegExp(name, 'i') }; });
 const PREFILTER = new RegExp(WORDS.map((w) => w.name).join('|'), 'i');
 
-/** 例外清单（逐条理由） */
-const EXCEPTIONS = [
-  {
-    id: 'legacy-db-env',
-    match: (line) => line.includes(d('U1VEQV9EQVRBQkFTRV9VUkw=')),
-    reason: '历史兼容的数据库连接串环境变量（既有部署 .env 可能已写它，改名会破坏既有部署）',
-  },
-];
+/** 例外清单（逐条理由）；当前无例外 */
+const EXCEPTIONS = [];
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

@@ -12,8 +12,7 @@ import { readIntEnv } from '@server/common/utils/env';
  * 自部署数据库：与托管形态使用同一 token（`DRIZZLE_DATABASE`），
  * 业务代码 42 个消费点零改动。
  *
- * 连接串读取顺序：DATABASE_URL → SUDA_DATABASE_URL（沙箱联调时复用平台库）。
- * 平台 DB 代理的身份注入（SET LOCAL ROLE / app.user_id）在自建连接下不存在，
+ * 连接串读取：`DATABASE_URL`。
  * `_created_by/_updated_by` 走列默认值 NULL —— 业务审计另走 retain_audit /
  * belief_events，不依赖这两列（见 docker-self-host-migration-plan §7.9）。
  */
@@ -43,8 +42,7 @@ export class LocalDatabaseConnection implements OnModuleDestroy {
 }
 
 function resolveDatabaseUrl(): string {
-  const url: string =
-    process.env.DATABASE_URL ?? process.env.SUDA_DATABASE_URL ?? '';
+  const url: string = process.env.DATABASE_URL ?? '';
   if (url.trim().length === 0) {
     throw new Error(
       '自部署模式缺少数据库连接串：请设置 DATABASE_URL（postgres://user:pass@host:5432/db）',

@@ -22,11 +22,7 @@ export interface TestContext {
 }
 
 /**
- * 单测连接管理器：优先用本地 postgres.js 直连。
- *
- * 历史实现直连平台 `DrizzleDatabaseManager`，这使 `server/tests` 无法离开平台
- * 私有包。现在改为自建连接：托管沙箱与本地版都只靠 `SUDA_DATABASE_URL` /
- * `DATABASE_URL` 就能跑单测，不引平台 SDK。
+ * 单测连接管理器：用本地 postgres.js 直连，连接串读取 `DATABASE_URL`。
  */
 export class TestDatabaseManager {
   private readonly client: ReturnType<typeof postgres>;
@@ -47,12 +43,9 @@ export class TestDatabaseManager {
 }
 
 export async function createTestContext(): Promise<TestContext> {
-  const connectionString =
-    process.env.SUDA_DATABASE_URL ?? process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error(
-      '缺少数据库连接串：请设置 SUDA_DATABASE_URL 或 DATABASE_URL',
-    );
+    throw new Error('缺少数据库连接串：请设置 DATABASE_URL');
   }
   const manager = new TestDatabaseManager(connectionString);
   return {

@@ -43,8 +43,7 @@ export function resolveAppVersion(): string {
 }
 
 function resolveDatabaseUrl(): string {
-  const url: string =
-    process.env.DATABASE_URL ?? process.env.SUDA_DATABASE_URL ?? '';
+  const url: string = process.env.DATABASE_URL ?? '';
   return url.trim();
 }
 

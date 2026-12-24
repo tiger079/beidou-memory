@@ -29,7 +29,7 @@ const SAMPLE_PATH = join('tmp', 'setup-health-sample.json');
 const VALID_STATUS: SetupCheckStatus[] = ['ok', 'warn', 'fail', 'unknown'];
 
 function databaseUrl(): string {
-  return (process.env.SUDA_DATABASE_URL ?? process.env.DATABASE_URL ?? '').trim();
+  return (process.env.DATABASE_URL ?? '').trim();
 }
 
 /** 脱敏：库名替换为占位符，避免样例里出现客户环境标识 */
@@ -49,7 +49,7 @@ function redact(result: SetupHealthResult): SetupHealthResult {
 test('真实库体检：10 组结构完整、状态合法、可落盘样例', async (t) => {
   const url: string = databaseUrl();
   if (url === '') {
-    t.skip('无 SUDA_DATABASE_URL / DATABASE_URL，跳过真实库冒烟');
+    t.skip('无 DATABASE_URL，跳过真实库冒烟');
     return;
   }
 
@@ -107,7 +107,7 @@ test('真实库体检：10 组结构完整、状态合法、可落盘样例', as
 test('事务内 SET LOCAL statement_timeout 能取消长查询（57014）', async (t) => {
   const url: string = databaseUrl();
   if (url === '') {
-    t.skip('无 SUDA_DATABASE_URL / DATABASE_URL，跳过超时机制验证');
+    t.skip('无 DATABASE_URL，跳过超时机制验证');
     return;
   }
 
