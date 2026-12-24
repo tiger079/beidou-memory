@@ -1,0 +1,1007 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "北斗 · 无人值守开放接口",
+    "version": "1.49.0",
+    "description": "智能体长期记忆的写入/召回/技能试验通道。鉴权用 Authorization: Bearer <API Key>（x-api-key 不认）；每枚 Key 的 scope 只授权所属智能体 agentId 的字面路径，跨智能体请求由网关直接 403。文中 agentId 示例均为占位值，接入时替换为接入卡上的真实智能体 ID。"
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization: Bearer <API Key>；Key 由应用所有者在接入卡一次性交付"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/openapi/memory/agents/{agentId}/retain": {
+      "post": {
+        "operationId": "retain",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "智能体编号（接入卡上的智能体 ID）；T6 通道隔离：每枚 Key 的 scope 只授权所属智能体的路径字面值，路径与请求体 agentId 必须一致"
+          }
+        ],
+        "summary": "  无人值守写入记忆  :  按请求体中的智能体编号定位其专属记忆库  ,  写入原文并自动抽取事实/实体/关系  ;  携带  skillCard  时跳过通用文本抽取  ,  结构化写入  L1  技能卡（同库同名卡归并更新：version+1、来源追加、η/试验计数保留，落 revised 事件；v1.48.0 归并改为 LLM 总结融合：步骤去重合并、参数并集、决策指引综合，旧版内容先存前像（最近 20 版可控制台还原）；融合失败/超时/防丢失守卫不过降级整体覆盖，revised 事件 mergeMode 标记 llm/overwrite）  ;  v1.47.0 跨期事件：原文表达持续时段时提取产物自动带区间终点 occurredEnd（无新入参），时间窗召回按区间与查询窗重叠判定  ;  v1.50.0 skillCard 支持可选 eta 声明新卡初始置信度（0-1，缺省 0.5，同名归并保留旧 η）",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "agentId",
+                  "content",
+                  "source"
+                ],
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "description": "智能体编号（接入卡上的智能体 ID，示例为占位值，接入时替换），由其自动定位记忆库，无需 bankId",
+                    "example": "00000000-0000-4000-8000-000000000001"
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 60000,
+                    "description": "记忆原文或结构化事实。上限 60000 字符，超限返回 400（v1.34.2 起；此前无上限且超 51200 静默截断）。超过 3000 字符走分块提取（块≤2500）；单块提取失败先对该块做输出超长二分重提（最多两层、块长下限 300 字符，v1.36.0），到底仍失败的子块才降级原文存 content_refs。v1.94.0 起传 messages 时可省略（原文由服务端拼装）",
+                    "example": "2026年10月20日，防火墙黑名单自动化脚本 v2.3 上线，处理时长由 40 分钟缩短到 6 分钟"
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "来源标记，如智能体名/任务号，用于审计追溯。上限 200 字符，超限返回 400（v1.34.2 起）",
+                    "example": "防火墙日志分析专家/FW-BL-20261020"
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "关联任务号（可选）；记录在写入审计 detail 与 experiences.task_id，不参与召回。上限 200 字符，超限返回 400（v1.34.2 起）",
+                    "example": "FW-BL-20261020"
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "事件发生时间，ISO 8601（可选）；传入则作为事件时间强制生效，优先于正文提取的时间；未传时按正文提取时间回退",
+                    "example": "2026-10-20T02:30:00.000Z"
+                  },
+                  "skipIntegration": {
+                    "type": "boolean",
+                    "description": "批量迁移场景置 true，跳过观察整合（可选）",
+                    "example": false
+                  },
+                  "speaker": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "assistant",
+                      "system",
+                      "tool",
+                      "external"
+                    ],
+                    "description": "单说话人（v1.94.0，可选）：整段内容都由该人输出，抽出的每条记忆继承该值。与 messages 互斥（同时传返回 400）；都不传则 speaker 为空，与旧行为一致",
+                    "example": "user"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "description": "结构化对话轮次（v1.94.0，可选）：服务端拼成「[role] content」标记原文并按来源轮次逐条归属（不是抽取模型自猜）。与 speaker 互斥；给出时不要再传 content。拼装后仍受 60000 字符上限",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "role",
+                        "content"
+                      ],
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant",
+                            "system",
+                            "tool"
+                          ]
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "该轮发生时间（可选，仅元信息，不进入正文）"
+                        }
+                      }
+                    },
+                    "example": [
+                      {
+                        "role": "user",
+                        "content": "黑名单为什么没生效？"
+                      },
+                      {
+                        "role": "assistant",
+                        "content": "把黑名单策略提到白名单之前再下发。"
+                      }
+                    ]
+                  },
+                  "context": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "自由上下文（v1.94.0，可选），如「来自运维群」；落记忆行与 content_refs，不参与向量",
+                    "example": "来自运维群"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "description": "标签数组（v1.94.0，可选）：落记忆行与 content_refs，召回可按标签过滤（支持前缀通配）",
+                    "example": [
+                      "ops",
+                      "user:ops"
+                    ]
+                  },
+                  "skillCard": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "description": "L1 技能卡（可选）：携带时跳过通用文本抽取，content 仍照常写入记忆网络，技能卡结构化入库并在召回结果中透出；同库同名卡（大小写不敏感）重报为归并更新既有卡：version+1、来源追加、η/试验计数保留，落 revised 事件",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "技能名（必填，≤255 字）",
+                        "example": "防火墙黑名单批量导入 SOP"
+                      },
+                      "invocationGuide": {
+                        "type": "string",
+                        "description": "调用指引：什么场景调用该技能（可选）"
+                      },
+                      "eta": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "新卡初始 η（置信度先验，0-1，缺省 0.5）。仅新建卡生效；同名归并保留旧卡 η 与试验计数不重置（v1.50.0）"
+                      },
+                      "procedure": {
+                        "description": "结构化步骤（可选）：字符串数组 / 步骤对象数组 [{step, detail?}] / 对象映射均可，服务端归一"
+                      },
+                      "parameters": {
+                        "description": "参数说明（可选）：对象数组 [{name, description?}] / 字符串数组 / 对象映射均可，服务端归一"
+                      },
+                      "examples": {
+                        "type": "array",
+                        "description": "示例（可选）：字符串或对象，对象会序列化为 JSON 字符串保存"
+                      },
+                      "decisionGuidance": {
+                        "type": "object",
+                        "description": "决策偏好（可选）：{ preference: string[], antiPattern: string[] }，全空则不保存"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "异步受理成功（秒级返回，不再受网关 30 秒超时影响）：status=accepted 已排队等待后台提取，duplicate 同库历史已写入，duplicate_processing 同内容提取中；轮询 GET /openapi/memory/agents/{agentId}/retain-status 确认最终落库",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "auditId",
+                    "status"
+                  ],
+                  "properties": {
+                    "auditId": {
+                      "type": "string",
+                      "description": "受理审计记录 ID，用于轮询 retain-status",
+                      "example": "131e3393-0d1f-4791-81e6-536f03d1d5cd"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "duplicate",
+                        "duplicate_processing"
+                      ],
+                      "description": "accepted=已排队等待后台提取；duplicate=同库历史已写入；duplicate_processing=同内容正在提取中",
+                      "example": "accepted"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agentId 非法（非 UUID）、路径与请求体 agentId 不一致，或请求体校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "BAD_REQUEST",
+                        "message": "agentId 必须是合法 UUID"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "智能体未处于接入状态（已停用/待确认），或 Key scope 未授权该路径（跨智能体请求被网关拒绝）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "FORBIDDEN",
+                        "message": "智能体未处于接入状态，操作被拒绝"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "智能体编号不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "NOT_FOUND",
+                        "message": "智能体不存在"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi/memory/agents/{agentId}/recall": {
+      "post": {
+        "operationId": "recall",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "智能体编号（接入卡上的智能体 ID）；T6 通道隔离：每枚 Key 的 scope 只授权所属智能体的路径字面值，路径与请求体 agentId 必须一致"
+          }
+        ],
+        "summary": "无人值守召回记忆：按请求体中的智能体编号定位其专属记忆库，五路检索 + 可选第六路图扩散（按库开关）+ 可选重排",
+        "description": "召回结果注入规范（调用方应遵循）：1) query 用自然语言问题（写清要找什么，而非关键词堆砌）；2) 只注入与当前任务相关的召回结果，按 tokenBudget 控制用量，禁止整库灌入或逐条碎片化注入；3) 注入 prompt 时保留每条的 id、network 与 content，并加来源标注（格式：[id] (network) content），便于模型引用与溯源；4) 建议注入前由上层模型对召回内容先归纳为带来源标注的合成结论，再进入任务上下文。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "agentId",
+                  "query"
+                ],
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "description": "智能体编号（接入卡上的智能体 ID，示例为占位值，接入时替换），由其自动定位记忆库，无需 bankId",
+                    "example": "00000000-0000-4000-8000-000000000001"
+                  },
+                  "query": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "自然语言查询。上限 8000 字符，超限返回 400（v1.34.2 起）。查询中的 % 与 _ 已作字面字符处理（不再当 SQL 通配符）",
+                    "example": "防火墙黑名单自动化脚本上线情况如何"
+                  },
+                  "tokenBudget": {
+                    "type": "integer",
+                    "description": "返回内容 token 预算（可选，默认服务端配置）",
+                    "example": 2000
+                  },
+                  "rerank": {
+                    "type": "boolean",
+                    "description": "是否开启 LLM 重排（可选，默认 false；开启耗时增加数秒到数十秒）",
+                    "example": true
+                  },
+                  "prune": {
+                    "type": "boolean",
+                    "description": "重排后剪除未被 LLM 返回的候选（可选；不传时用库配置，仅重排开启时生效）",
+                    "example": true
+                  },
+                  "dedup": {
+                    "type": "boolean",
+                    "description": "近似重复候选 LLM 去重（可选）。**openapi 通道未显式传参时默认 false**（与控制台默认 true 不同），避免每次召回都串一次 LLM 去重。v1.37.2 起「事实+吸收它的观察（source_ids 引用）」互补对受保护：LLM 误判为重复时双侧保留，只剔真重复",
+                    "example": false
+                  },
+                  "preferObservations": {
+                    "type": "boolean",
+                    "description": "过滤已被观察吸收的 world_facts（可选；不传时用库配置）",
+                    "example": false
+                  },
+                  "networks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "world_fact",
+                        "experience",
+                        "observation",
+                        "mental_model"
+                      ]
+                    },
+                    "minItems": 1,
+                    "description": "限定参与召回的记忆网络（v1.43.0，可选；缺省全部）。在各检索通道出口过滤后再融合，被排除网络不占候选名额；非法取值返回 400",
+                    "example": [
+                      "experience"
+                    ]
+                  },
+                  "includeSourceFacts": {
+                    "type": "boolean",
+                    "description": "观察条目同时返回其归纳自的源事实（v1.43.0，可选，默认 false）。命中观察的 items[].sourceFacts 携带 {id, content, occurredAt}，独立 token 预算不占主 tokenBudget",
+                    "example": true
+                  },
+                  "sourceFactsTokenBudget": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 20000,
+                    "description": "源事实回捞的独立 token 预算（v1.43.0，可选，默认 2000；仅 includeSourceFacts=true 时生效，超出丢弃尾部源事实）",
+                    "example": 2000
+                  },
+                  "speakers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "assistant",
+                        "system",
+                        "tool",
+                        "external"
+                      ]
+                    },
+                    "description": "只要这些说话人的记忆（v1.94.0，可选，多选取并集）。speaker 为空的记忆在指定该参数时被排除；被剔除的命中数见 trace.filterDropped",
+                    "example": [
+                      "user"
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "description": "只看带这些标签的记忆（v1.94.0，可选，多值 AND）。元素可写「前缀:*」通配（如 user:*）；在融合前于各通道出口剔除，不占候选名额",
+                    "example": [
+                      "user:ops"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "召回成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "trace"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "description": "单条召回结果（深层结构见 example）",
+                        "example": {
+                          "id": "44e829f3-03d8-44fc-aedd-8191023be991",
+                          "network": "world_fact",
+                          "content": "2026年10月20日，天津信息分部运维组完成防火墙黑名单自动化脚本 v2.3 的上线",
+                          "sourceRef": "防火墙日志分析专家",
+                          "occurredAt": "2026-10-20T00:00:00.000Z",
+                          "confidence": null,
+                          "entities": [
+                            "防火墙黑名单自动化脚本 v2.3"
+                          ],
+                          "refId": null,
+                          "lowRelevance": false,
+                          "supersededBy": null,
+                          "supersededAt": null,
+                          "skillCardId": null,
+                          "category": null,
+                          "eta": null,
+                          "status": null
+                        }
+                      }
+                    },
+                    "trace": {
+                      "type": "object",
+                      "description": "全链路检索轨迹：各通道命中、RRF 融合、重排结果、token 用量（深层结构省略）。截断类标记：truncated 表示发生过 token 预算截断或保底（预算不足时按排名自第一条放不下的位置起整批停止，不再跳过它去捞低排名短条目）；itemLimitHit 表示因条数上限截断（上限由环境变量 RECALL_ITEM_LIMIT 控制，缺省 8）；budgetExceeded 表示保底首条正文短到无法再裁剪、只能整条超发；clipped 表示保底首条正文已按预算裁剪（content 非全文、以 … 结尾）；skippedByBudget 为因预算被排除的候选条数；sourceFactsTruncated 表示观察源事实回捞被独立预算截断；graphDegraded 表示 graph 通道超时或失败降级为空命中。",
+                      "example": {
+                        "channels": [
+                          {
+                            "channel": "keyword",
+                            "hits": [
+                              {
+                                "id": "44e829f3-03d8-44fc-aedd-8191023be991",
+                                "network": "world_fact",
+                                "content": "2026年10月20日，防火墙黑名单自动化脚本 v2.3 上线",
+                                "score": 11
+                              }
+                            ]
+                          }
+                        ],
+                        "rrf": [],
+                        "rerankApplied": true,
+                        "rerank": [],
+                        "tokenBudget": 2000,
+                        "usedTokens": 222,
+                        "truncated": false,
+                        "itemLimitHit": false,
+                        "budgetExceeded": false,
+                        "clipped": false,
+                        "skippedByBudget": 0,
+                        "sourceFactsTruncated": false,
+                        "graphDegraded": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agentId 非法（非 UUID）、路径与请求体 agentId 不一致，或请求体校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "BAD_REQUEST",
+                        "message": "agentId 必须是合法 UUID"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "智能体未处于接入状态（已停用/待确认），或 Key scope 未授权该路径（跨智能体请求被网关拒绝）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "FORBIDDEN",
+                        "message": "智能体未处于接入状态，操作被拒绝"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "智能体编号不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "description": "错误详情",
+                      "example": {
+                        "code": "NOT_FOUND",
+                        "message": "智能体不存在"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi/memory/agents/{agentId}/retain-status": {
+      "get": {
+        "operationId": "retainStatus",
+        "summary": "查询异步写入进度：retain 受理返回的 auditId 对应的提取状态",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "智能体编号，用于校验审计记录归属；T6 通道隔离：每枚 Key 的 scope 只授权所属智能体的路径字面值"
+          },
+          {
+            "name": "auditId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "retain 受理响应返回的审计记录 ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功；status: processing=排队 / extracting=后台提取中 / ok=已落库 / degraded=降级原文整存 / failed=失败可重发",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "auditId",
+                    "status",
+                    "createdAt"
+                  ],
+                  "properties": {
+                    "auditId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "processing",
+                        "extracting",
+                        "ok",
+                        "degraded",
+                        "failed"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "处理说明（排队期不暴露原文信封）"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agentId/auditId 非法（非 UUID）或缺失 auditId"
+          },
+          "403": {
+            "description": "智能体非 active 状态，或 Key scope 未授权该路径"
+          },
+          "404": {
+            "description": "智能体不存在，或审计记录不存在/不属于该智能体的记忆库"
+          }
+        }
+      }
+    },
+    "/openapi/memory/agents/{agentId}/content-ref": {
+      "get": {
+        "operationId": "contentRef",
+        "summary": "取回降级原文整存条目的全文（M5 大块内容 offload）：world_facts 中 [ref:...] 占位条目的全文存于 content_refs，经本接口按引用 ID 取回",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "智能体编号，用于校验内容引用归属；T6 通道隔离：每枚 Key 的 scope 只授权所属智能体的路径字面值"
+          },
+          {
+            "name": "refId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "条目返回的 refId 字段（降级原文整存条目才有）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取回成功，fulltext 为完整原文",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "bankId",
+                    "refType",
+                    "fulltext",
+                    "charCount",
+                    "tokenEstimate",
+                    "createdAt"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "bankId": {
+                      "type": "string"
+                    },
+                    "refType": {
+                      "type": "string",
+                      "description": "degraded_fulltext=降级原文整存"
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "写入来源"
+                    },
+                    "fulltext": {
+                      "type": "string",
+                      "description": "完整原文"
+                    },
+                    "charCount": {
+                      "type": "integer"
+                    },
+                    "tokenEstimate": {
+                      "type": "integer",
+                      "description": "粗估 token（中文口径 1 token ≈ 2 字符）"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agentId/refId 非法（非 UUID）或缺失 refId"
+          },
+          "403": {
+            "description": "智能体非 active 状态，或 Key scope 未授权该路径"
+          },
+          "404": {
+            "description": "智能体不存在，或引用不存在/不属于该智能体的记忆库"
+          }
+        }
+      }
+    },
+    "/openapi/memory/agents/{agentId}/skill-trial": {
+      "post": {
+        "tags": [
+          "memory"
+        ],
+        "operationId": "skillTrial",
+        "summary": "技能卡 trial 上报（L1 阶段 2）",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "智能体编号（接入卡上的智能体 ID）；T6 通道隔离：每枚 Key 的 scope 只授权所属智能体的路径字面值，路径与请求体 agentId 必须一致"
+          }
+        ],
+        "description": "同步处理（区别于 retain 的异步受理）：上报一次技能卡试验结果 pass/fail，服务端立即更新计数并按先验折叠公式演进 η（参考值：η₀=0.5 的新卡首次 pass → 0.75，首次 fail → 0.25），随后评估生命周期迁移：candidate 累计试验数达到 candidateTrials（默认 3）时，η ≥ 0.5 晋升 active、否则归档 archived；active 卡 η < 0.25 时自动归档；archived 仅能经控制台手工复健恢复。幂等：同一 agentId + skillCardId + occurredAt 的重复上报返回 status=duplicate，不重复计数；occurredAt 缺省取服务端当前时间。",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "agentId",
+                  "skillCardId",
+                  "outcome"
+                ],
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "description": "智能体编号（接入卡上的智能体 ID，示例为占位值，接入时替换），由其自动定位记忆库",
+                    "example": "00000000-0000-4000-8000-000000000001"
+                  },
+                  "skillCardId": {
+                    "type": "string",
+                    "description": "技能卡编号（recall 返回的 skillCardId 或控制台技能页查看）",
+                    "example": "0d7a7f4e-1c2b-4d3e-9f8a-7b6c5d4e3f21"
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail"
+                    ],
+                    "description": "本次试验结果",
+                    "example": "pass"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "可选备注（≤500 字），记入技能事件时间线",
+                    "example": "日志分析任务中调用成功"
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "试验发生时间（ISO8601），缺省取服务端时间；参与幂等键；日历非法日期（如 2026-02-30）返回 400",
+                    "example": "2026-11-03T10:00:00+08:00"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "上报成功；status=accepted=已计入 / duplicate=重复上报未计数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "eta",
+                    "trialsAttempted",
+                    "trialsPassed",
+                    "cardStatus"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "duplicate"
+                      ]
+                    },
+                    "eta": {
+                      "type": "number",
+                      "description": "更新后的技能先验 η（0-1）"
+                    },
+                    "trialsAttempted": {
+                      "type": "integer",
+                      "description": "累计试验次数"
+                    },
+                    "trialsPassed": {
+                      "type": "integer",
+                      "description": "累计通过次数"
+                    },
+                    "cardStatus": {
+                      "type": "string",
+                      "enum": [
+                        "candidate",
+                        "active",
+                        "archived"
+                      ],
+                      "description": "更新后的卡状态"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "agentId/skillCardId 非法（非 UUID）、路径与请求体 agentId 不一致、outcome 不在枚举内、occurredAt 日历非法或 note 超长（>500 字）；技能卡已归档（archived）也返回 400「技能卡已归档，请先复健后再上报试验」，需先在控制台 /skill-cards 页复健为 candidate 后恢复上报"
+          },
+          "403": {
+            "description": "智能体非 active 状态（已停用/待确认），或 Key scope 未授权该路径"
+          },
+          "404": {
+            "description": "智能体不存在，或技能卡不存在/不属于该智能体的记忆库"
+          }
+        }
+      }
+    },
+    "/openapi/memory/agents/{agentId}/episodes": {
+      "post": {
+        "summary": "任务轨迹上报（技能卡自动生成数据流）",
+        "description": "同步受理。准入门（goal 非空、steps≥2、有工具调用或明确 outcome）不过时返回 rejected+reason（拒收行仍落库可审计）；同 agentId+taskId 重复上报幂等返回 duplicate。SKILL_AUTOGEN_MODE=off 时只落库不触发任何生成。归属校验：路径 agentId 与请求体 agentId 必须一致；Key scope 按字面路径隔离。",
+        "operationId": "ingestEpisode",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "agentId",
+                  "goal",
+                  "outcome",
+                  "steps"
+                ],
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "智能体编号，与路径一致"
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "幂等键：同库同 taskId 重复上报返回 duplicate"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "任务目标"
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "failure",
+                      "unknown"
+                    ]
+                  },
+                  "steps": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "obs",
+                        "action"
+                      ],
+                      "properties": {
+                        "obs": {
+                          "type": "string"
+                        },
+                        "action": {
+                          "type": "string"
+                        },
+                        "tool": {
+                          "type": "string"
+                        },
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "reward": {
+                    "type": "object",
+                    "description": "三轴奖励 0-1，缺省按 outcome 取确定性锚",
+                    "properties": {
+                      "goalAchievement": {
+                        "type": "number"
+                      },
+                      "processQuality": {
+                        "type": "number"
+                      },
+                      "userSatisfaction": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "缺省取服务端时间；日历非法值 400"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "受理结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "episodeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "duplicate",
+                        "rejected"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "beidou_triage_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "智能体记忆巩固分诊",
+  "description": "用于记忆库 consolidation，对候选记忆条目列表进行分诊，判断条目间的语义重复与过时关系，生成对应的处理决策",
+  "icon": "",
+  "paramsSchema": {
+    "required": [
+      "memory_entries"
+    ],
+    "type": "object",
+    "properties": {
+      "memory_entries": {
+        "description": "候选记忆条目列表文本，每条包含条目ID、所属网络、内容",
+        "type": "string"
+      }
+    }
+  },
+  "formValue": {
+    "modelID": "2015",
+    "modelParams": {
+      "maxTokens": 8192,
+      "temperature": 0.5
+    },
+    "prompt": "你是专业的记忆库管理专家，负责对候选记忆条目进行分诊处理，判断条目间的语义重复与过时关系。\n\n候选记忆条目列表：\n{{input.memory_entries}}\n\n候选记忆条目说明：候选记忆条目行首除 id 与网络标签外，可能带日期标注「[发生于 YYYY-MM-DD；陈述于 YYYY-MM-DD]」「[发生于 YYYY-MM-DD]」或「[陈述于 YYYY-MM-DD]」。\n\n判定规则：\n1. 过时判定（verdict=stale）：某条记忆内容已被后续记忆明确推翻或过时。判定时必须参考日期标注——同一事实主题下，发生于更晚日期的陈述可信度高于更早日期的陈述，更早日期且被更晚日期陈述取代或修正的条目应判为过时；无日期标注时按原规则处理。dropId填过时条目ID，keepId留空字符串，mergedContent留空字符串\n2. 重复判定（verdict=duplicate）：两条记忆表达同一事实且语义等价、信息无独有部分。判定时参考日期标注，避免把不同时期的有效信息误判为重复。保留信息更完整/更早的keepId，语义重复者为dropId，mergedContent留空字符串\n3. 合并判定（verdict=merge）：两条记忆部分重叠且各有独有信息、谁都不过时。判定时参考日期标注，确保合并内容包含不同时期的有效信息。综合两条信息写出一条完整的新陈述放在mergedContent，dropId为信息较少的一条，keepId为要接收合并内容保留的一条\n4. 其余情况 → verdict=keep，keepId与dropId都留空字符串，mergedContent留空字符串\n\n输出要求：\n- 只返回JSON格式数据，不要其他内容\n- JSON顶级字段只有一个decisions，类型为Array\n- 每个数组元素结构为：{\"verdict\": \"duplicate\" 或 \"stale\" 或 \"merge\" 或 \"keep\", \"keepId\": \"保留条目的ID字符串\", \"dropId\": \"应撤回条目的ID字符串\", \"reason\": \"判定理由字符串\", \"mergedContent\": \"合并后的新陈述字符串\"}",
+    "jsonStructure": [
+      {
+        "paramType": "Array",
+        "paramDescription": "记忆条目处理决策列表，items schema: {verdict: string(判定结果，只能是duplicate/stale/merge/keep), keepId: string(保留条目的ID，keep和stale时留空), dropId: string(应撤回条目的ID，keep时留空), reason: string(判定理由), mergedContent: string(合并后的新陈述，仅当verdict为merge时必填，其余情况为空字符串)}",
+        "name": "decisions"
+      }
+    ]
+  },
+  "createdAt": 1792461521536,
+  "updatedAt": 1793590183806,
+  "createdBy": 7652571148699012286
+}

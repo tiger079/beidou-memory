@@ -1,0 +1,29 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.belief_events (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  subject character varying(255) NOT NULL,
+  event_type character varying(20) NOT NULL,
+  old_id uuid NULL,
+  old_hash character varying(128) NULL,
+  new_id uuid NULL,
+  new_hash character varying(128) NULL,
+  preimage text NULL,
+  detail text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT belief_events_pkey PRIMARY KEY (id),
+  CONSTRAINT belief_events_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_belief_events_bank ON workspace_aadkzyogiuqfw.belief_events USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_belief_events_old ON workspace_aadkzyogiuqfw.belief_events USING btree (old_id) TABLESPACE pg_default;
+

@@ -1,0 +1,20 @@
+export default {
+  checkingAria: 'Checking the setup entry',
+  statusLoadFailed: 'Unable to read the setup status',
+  errorTitle: 'Unable to open the setup entry',
+  retry: 'Retry',
+  prompt: 'Click the brightest star to start setup',
+  hint: 'Enter to start, Esc to skip',
+  srHint: '{{prompt}}. {{hint}}.',
+  skip: 'Skip',
+  brand: 'BEIDOU',
+  stars: {
+    tianshu: 'Tianshu',
+    tianxuan: 'Tianxuan',
+    tianji: 'Tianji',
+    tianquan: 'Tianquan',
+    yuheng: 'Yuheng',
+    kaiyang: 'Kaiyang',
+    yaoguang: 'Yaoguang',
+  },
+};

@@ -1,0 +1,38 @@
+{
+  "id": "beidou_contradict_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "Beidou L5 一致性巡检 - 矛盾判定",
+  "description": "输入同库候选记忆对列表（每对含 A/B 两条记忆的 id、来源网络、发生/陈述时间与内容摘录），由 LLM 逐对判定双方陈述是否互相矛盾，输出每对的判定结果（contradiction / difference / complement）及中文理由，判定数量与输入对数严格一致。",
+  "icon": "",
+  "paramsSchema": {
+    "type": "object",
+    "properties": {
+      "pairs_text": {
+        "type": "string",
+        "description": "编号的候选记忆对列表文本，每对包含记忆 A 与记忆 B 的 id、来源网络、发生或陈述时间、内容摘录"
+      }
+    },
+    "required": [
+      "pairs_text"
+    ]
+  },
+  "formValue": {
+    "jsonStructure": [
+      {
+        "name": "decisions",
+        "paramType": "Array",
+        "paramDescription": "逐对判定结果列表，元素数量与输入的记忆对数量一致，items schema: {aId: string(A 条记忆 id，原样回填), bId: string(B 条记忆 id，原样回填), verdict: string(判定结论，只能取 contradiction 表示针对同一主题给出互相矛盾的陈述 / difference 表示仅为表述差异而非实质矛盾 / complement 表示双方互补补充关系), reason: string(中文判定理由，简要说明矛盾点或为何不矛盾，50 字以内)}"
+      }
+    ],
+    "modelID": "2015",
+    "modelParams": {
+      "maxTokens": 8192,
+      "temperature": 0.5
+    },
+    "prompt": "你是企业知识库「北斗」的一致性审核专家，负责 L5 级一致性巡检：识别同库中互相冲突的记忆条目，避免错误记忆被持续复用。\n\n下面是待审核的候选记忆对列表（每对包含记忆 A 与记忆 B 的 id、所属来源网络、发生或陈述时间、内容摘录）：\n{{input.pairs_text}}\n\n请对输入的每一对记忆逐一进行判定，规则如下：\n\n1. 判定维度：先对齐两条记忆所指向的「同一主题」（同一实体、同一属性、同一事实点、同一业务规则）。\n   - 若两者指向不同主题，属于不同事实维度，应判为 complement。\n   - 若两者指向同一主题，再比较语义是否冲突。\n\n2. verdict 取值只能为以下三者之一：\n   - contradiction：两条记忆针对同一主题给出了互相矛盾的陈述，语义上无法同时为真（如数值不同、状态相反、时间点冲突、结论对立、规则互斥）。\n   - difference：两条记忆指向同一主题且可以同时为真，仅为表述方式、措辞、粒度、详略或视角的差异，不构成实质矛盾。\n   - complement：两条记忆内容互补，分别补充同一主题的不同方面或不同细节，合并后信息更完整。\n\n3. 判定要点：\n   - 注意区分「时间性更新」与「内容矛盾」：若来源网络或时间显示后者是对前者的正常更新迭代，且表述为演进关系（如版本升级、状态流转、阶段变更），宜判为 complement 或 difference，不轻易判为 contradiction；但若为同一时点上的互斥事实，则判为 contradiction。\n   - 数值、单位、日期、人名、地点、责任主体等硬事实不一致，通常为 contradiction。\n   - 仅同义替换、中英文混写、繁简差异、标点与格式差异、概括与展开的差异，判为 difference。\n   - 一方描述整体、另一方描述局部细节，判为 complement。\n\n4. 数量约束：decisions 数组元素个数必须与输入的记忆对数量完全一致，且顺序与输入编号顺序一致，不得合并、跳过或新增任何一对。每对都必须给出 aId、bId、verdict、reason 四个字段，其中 aId/bId 必须原样回填输入中该对的记忆 id。\n\n5. reason 使用中文撰写，简明扼要（50 字以内），直接说明矛盾点在哪（如：A 称预算为 100 万，B 称预算为 80 万），或说明为何不构成矛盾（如：A 描述流程整体，B 补充审批节点细节）。\n\n6. 若某对记忆内容残缺、信息不足无法判断，仍须输出该项，verdict 取 difference，并在 reason 中注明信息不足。\n\n输出要求：只输出符合 jsonStructure 定义的 JSON 对象，不要输出任何解释性文字或 Markdown 代码块标记。"
+  },
+  "createdAt": 1793672889532,
+  "updatedAt": 1793672889532,
+  "createdBy": 7652571148699012286
+}

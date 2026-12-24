@@ -1,0 +1,40 @@
+export default {
+  title: '库内总览',
+  descriptionWithBank: '{{name}} 的体量、走势、治理待办与最近活动',
+  descriptionFallback: '当前记忆库的体量、走势、治理待办与最近活动',
+  loadFailed: '库内总览数据加载失败',
+  noBanks: '尚无记忆库。先在库档案创建第一个记忆库，再回到这里看它的总览。',
+  openProfile: '打开库档案',
+  selectBank: '请在顶部选择一个记忆库',
+  memoryTotal: '记忆总量',
+  memoryHint: '事实 {{facts}}，经验 {{experiences}}，观察 {{observations}}，心智 {{models}}',
+  entities: '实体',
+  relationsHint: '关系 {{count}} 条',
+  skillCards: '技能卡',
+  candidatesPending: '{{count}} 张候选待评审',
+  noCandidates: '无待评审候选',
+  documents: '文档任务',
+  agentsHint: '{{count}} 个接入智能体',
+  trendTitle: '近 14 天新增趋势',
+  governance: '治理待办',
+  governanceTotal: '合计 {{count}}',
+  govAria: '{{label}} {{count}} 条，打开治理页面',
+  govItems: {
+    contradictionsPending: {
+      label: '待裁决矛盾对',
+      hint: 'L5 一致性巡检发现的 pending 矛盾',
+    },
+    invalidatedActive: {
+      label: '待还原失效单元',
+      hint: '巩固判定过时但尚未还原的记忆',
+    },
+    degradedAudits: {
+      label: '降级写入',
+      hint: 'retain 主流程降级、非结构化部分失败',
+    },
+    failedAudits: {
+      label: '失败写入',
+      hint: 'retain 整体失败，需排查来源',
+    },
+  },
+};

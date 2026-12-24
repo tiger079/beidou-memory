@@ -1,0 +1,43 @@
+export default {
+  title: 'Settings',
+  description: 'UI version and migration switches. The legacy UI is kept — you can switch back at any time.',
+  uiVersion: {
+    label: 'UI version',
+    hint: 'Takes effect immediately and is remembered; no reload needed.',
+    current: 'Current',
+    v2Title: 'New UI',
+    v2Body: 'Default. During the v2 migration pages are replaced stage by stage; pages not yet migrated still reuse the existing implementation.',
+    v1Title: 'Legacy (compatibility)',
+    v1Body: 'The UI currently in production, kept for comparison and rollback. Only bug fixes, no new features.',
+    sourceQuery: 'from URL parameter',
+    sourceStorage: 'saved choice',
+    sourceDefault: 'default',
+    persistHint: 'The choice is stored in localStorage ({{key}}); a link carrying ?ui=v1 overrides it once.',
+  },
+  introReplay: {
+    title: 'Setup intro animation',
+    body: 'Replay the five-act setup intro. On an initialized deployment it lands on deployment health, not another installation.',
+    action: 'Replay intro',
+  },
+  legacy: {
+    title: 'Rollback entry points',
+    body: 'If anything goes wrong during the migration you can switch back to the legacy UI yourself; behaviour is identical to production.',
+    byQuery: 'Append this parameter to any page URL to enter the legacy UI temporarily.',
+    byPrefix: 'Legacy prefix entry; opening it switches to the legacy UI and lands on the same page.',
+  },
+  banner: {
+    title: 'Legacy UI (compatibility)',
+    body: 'You are on the pre-migration UI; behaviour matches production.',
+    action: 'Switch to new UI',
+  },
+  backdrop: {
+    title: 'Backdrop quality',
+    hint: 'The decorative layer picks its tier from the measured frame rate and climbs back when the frame rate recovers; it only stops at genuinely very low frame rates.',
+    qualityHigh: 'High (all effects)',
+    qualityLow: 'Low (links, parallax and grain off)',
+    qualityStatic: 'Static (frame rate too low)',
+    qualityMotionOff: 'Static (motion turned off)',
+    sampling: 'Sampling',
+    withFps: 'last sample {{fps}} fps',
+  },
+};

@@ -1,0 +1,38 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.task_episodes (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  agent character varying(255) NULL,
+  task_id character varying(255) NULL,
+  goal text NOT NULL,
+  outcome character varying(20) NOT NULL DEFAULT 'unknown'::character varying,
+  steps_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  reward_json jsonb NULL,
+  source character varying(30) NOT NULL DEFAULT 'openapi'::character varying,
+  outcome_reason character varying(120) NULL,
+  processed_at timestamp(6) with time zone NULL,
+  occurred_at timestamp(3) with time zone NULL,
+  fingerprint character varying(64) NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT task_episodes_pkey PRIMARY KEY (id),
+  CONSTRAINT task_episodes_bank_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT task_episodes_outcome_check CHECK (((outcome)::text = ANY ((ARRAY['success'::character varying, 'failure'::character varying, 'unknown'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_task_episodes_bank_task ON workspace_aadkzyogiuqfw.task_episodes USING btree (bank_id, task_id)  TABLESPACE pg_default WHERE (task_id IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_task_episodes_scan ON workspace_aadkzyogiuqfw.task_episodes USING btree (bank_id, processed_at) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_task_episodes_occurred ON workspace_aadkzyogiuqfw.task_episodes USING btree (bank_id, occurred_at) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.task_episodes.steps_json IS '@type { obs: string, action: string, tool?: string, ok?: boolean, detail?: string }[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.task_episodes.reward_json IS '@type { goalAchievement?: number, processQuality?: number, userSatisfaction?: number, rHuman?: number, vMean?: number }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.task_episodes.processed_at IS '候选扫描行级已处理标记，NULL=未扫描';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.task_episodes.outcome_reason IS '准入门拒收原因，NULL=通过';
+

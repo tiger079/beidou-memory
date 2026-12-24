@@ -1,0 +1,210 @@
+@keyframes theater-scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes theater-bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes theater-chip-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes theater-char-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes theater-cal-flip {
+  0% {
+    opacity: 1;
+    transform: rotateX(0deg);
+  }
+  55% {
+    opacity: 1;
+    transform: rotateX(-75deg) translateY(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(-92deg) translateY(-6px);
+  }
+}
+
+@keyframes theater-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes theater-bubble-gray {
+  0% {
+    filter: saturate(1) grayscale(0);
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    filter: saturate(0.35) grayscale(0.8);
+    opacity: 0.62;
+  }
+  100% {
+    filter: saturate(0) grayscale(1);
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes theater-bubble-relight {
+  0% {
+    filter: saturate(0) grayscale(1);
+    opacity: 0.3;
+  }
+  45% {
+    filter: saturate(0.45) grayscale(0.55);
+    opacity: 0.72;
+  }
+  100% {
+    filter: saturate(1) grayscale(0);
+    opacity: 1;
+  }
+}
+
+@keyframes theater-mascot-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes theater-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.theater-scene {
+  animation: theater-scene-in var(--dur-slow) var(--ease-motion) both;
+}
+
+.theater-bubble {
+  animation: theater-bubble-in var(--dur-base) var(--ease-motion) both;
+}
+
+.theater-chip {
+  animation: theater-chip-in var(--dur-base) var(--ease-motion) both;
+}
+
+.theater-char {
+  animation: theater-char-in var(--dur-fast) ease-out both;
+}
+
+.theater-cal-page {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  animation: theater-cal-flip var(--dur-story) ease-in-out both;
+}
+
+.theater-progress-fill {
+  transform-origin: left center;
+  animation: theater-progress-fill var(--dur-progress) var(--ease-motion) both;
+}
+
+.theater-bubble-gray {
+  animation: theater-bubble-gray var(--dur-slow) ease-in both;
+}
+
+.theater-bubble-relight {
+  animation: theater-bubble-relight var(--dur-story) var(--ease-motion) both;
+}
+
+.theater-bubble-grayed {
+  filter: saturate(0) grayscale(1);
+  opacity: 0.35;
+  transform: translateY(3px);
+}
+
+.theater-break-stage {
+  background-color: var(--sea-deep);
+  background-image: linear-gradient(
+    168deg,
+    var(--sea-deep) 0%,
+    var(--foreground) 100%
+  );
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-lg);
+}
+
+.theater-mascot-pop {
+  animation: theater-mascot-pop var(--dur-slow) var(--ease-motion) both;
+}
+
+.theater-spin {
+  animation: theater-spin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theater-scene,
+  .theater-bubble,
+  .theater-chip,
+  .theater-char,
+  .theater-cal-page,
+  .theater-progress-fill,
+  .theater-bubble-gray,
+  .theater-bubble-relight,
+  .theater-mascot-pop,
+  .theater-spin {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .theater-progress-fill {
+    transform: none !important;
+  }
+
+  .theater-bubble-grayed {
+    filter: saturate(0) grayscale(1) !important;
+    opacity: 0.35 !important;
+    transform: translateY(3px) !important;
+  }
+}

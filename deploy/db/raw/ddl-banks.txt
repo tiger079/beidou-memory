@@ -1,0 +1,35 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.banks (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  name character varying(100) NOT NULL,
+  background text NOT NULL DEFAULT ''::text,
+  skepticism integer NOT NULL DEFAULT 50,
+  literalism integer NOT NULL DEFAULT 50,
+  empathy integer NOT NULL DEFAULT 50,
+  is_shared boolean NOT NULL DEFAULT false,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  recall_prune_enabled boolean NOT NULL DEFAULT true,
+  recall_dedup_enabled boolean NOT NULL DEFAULT true,
+  prefer_observations boolean NOT NULL DEFAULT false,
+  recall_gate_enabled boolean NOT NULL DEFAULT true,
+  recall_min_score real NULL,
+  recall_skill_gate_enabled boolean NOT NULL DEFAULT false,
+  recall_graph_enabled boolean NOT NULL DEFAULT false,
+  link_incremental_on_retain boolean NOT NULL DEFAULT false,
+  link_semantic_threshold double precision NULL,
+  CONSTRAINT banks_pkey PRIMARY KEY (id)
+) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.banks.recall_skill_gate_enabled IS 'L1 技能门控：开启后召回仅返回 status∈(candidate,active) 且 η≥minEtaForRetrieval 的技能卡，archived 永不返回；默认关闭';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.banks.link_semantic_threshold IS 'link-build 实测语义距离阈值（P90），增量建边复用';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.banks.link_incremental_on_retain IS 'retain 写入路径增量建边开关（默认关闭）';
+

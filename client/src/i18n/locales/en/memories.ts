@@ -1,0 +1,38 @@
+export default {
+  title: 'Memories',
+  description: 'Four-network data view (full-text search / filter) with constellation graph',
+  selectBankFirst: 'Select a memory bank at the top first',
+  keywordPlaceholder: 'Search memory content',
+  keywordAria: 'Memory keyword search',
+  searchAria: 'Search memories',
+  tableView: 'Table',
+  graphView: 'Constellation',
+  columns: {
+    content: 'Content',
+    entities: 'Entities',
+  },
+  time: {
+    occurredAt: 'Occurred At',
+    updatedAt: 'Updated At',
+    refreshedAt: 'Refreshed At',
+  },
+  meta: {
+    agent: 'Agent',
+    confidence: 'Confidence',
+    evidence: 'Evidence {{count}}',
+  },
+  degradedBadge: 'Full text',
+  openRefFulltextAria: 'View degraded full text {{id}}',
+  listLoadFailed: 'Failed to load memory list, please retry later',
+  emptySearch: 'No matching memories found',
+  emptyBank: 'No memories in this bank yet. Import documents or write via retain first',
+  qaTooltip: 'Q: {{question}}\nA: {{answer}}',
+  refTitle: 'Degraded Full Text',
+  refDescription: 'Original content that timed out during AI extraction is stored whole in content_refs and fetched on demand',
+  refSize: '({{chars}} chars / about {{tokens}} tokens)',
+  refLoadFailed: 'Failed to load degraded full text, please retry later',
+  refMeta: {
+    type: 'Type {{value}}',
+    source: 'Source {{value}}',
+  },
+};

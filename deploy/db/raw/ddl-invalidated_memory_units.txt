@@ -1,0 +1,32 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.invalidated_memory_units (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  source_table character varying(20) NOT NULL,
+  source_id uuid NOT NULL,
+  content text NOT NULL,
+  reason character varying(50) NOT NULL,
+  detail text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  causal_links jsonb NOT NULL DEFAULT '[]'::jsonb,
+  preimage jsonb NULL,
+  restored_at timestamp(3) with time zone NULL,
+  CONSTRAINT invalidated_memory_units_pkey PRIMARY KEY (id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_invalidated_bank ON workspace_aadkzyogiuqfw.invalidated_memory_units USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_invalidated_source ON workspace_aadkzyogiuqfw.invalidated_memory_units USING btree (source_table, source_id) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.invalidated_memory_units.source_table IS 'world_facts | experiences | observations';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.invalidated_memory_units.reason IS 'duplicate | stale | reflect_revision';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.invalidated_memory_units.preimage IS '@type { [key: string]: unknown } | null 撤回前原行完整快照（ camelCase 字段），还原必需；旧存档行为 NULL';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.invalidated_memory_units.causal_links IS '@type { srcId: string; dstId: string; srcNetwork: string; dstNetwork: string; linkType: string; family: string; relation: string | null; weight: number; validFrom: string | null }[] 撤回时该记忆全部端点边描述符（含四族），还原时按此重建';
+

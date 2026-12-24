@@ -1,0 +1,26 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.retain_audit (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  source character varying(255) NOT NULL,
+  raw_digest text NOT NULL,
+  hash character varying(128) NOT NULL,
+  status character varying(20) NOT NULL,
+  detail text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT retain_audit_pkey PRIMARY KEY (id),
+  CONSTRAINT retain_audit_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_retain_audit_bank ON workspace_aadkzyogiuqfw.retain_audit USING btree (bank_id) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_retain_audit_inflight ON workspace_aadkzyogiuqfw.retain_audit USING btree (bank_id, hash)  TABLESPACE pg_default WHERE ((status)::text = ANY ((ARRAY['processing'::character varying, 'extracting'::character varying])::text[]));
+

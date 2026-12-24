@@ -1,0 +1,38 @@
+export default {
+  title: '记忆 Memories',
+  description: '四网络数据视图（全文搜索 / 过滤）与星座图',
+  selectBankFirst: '请先在顶部选择记忆库',
+  keywordPlaceholder: '搜索记忆内容关键词',
+  keywordAria: '记忆关键词搜索',
+  searchAria: '搜索记忆',
+  tableView: '表格视图',
+  graphView: '星座图',
+  columns: {
+    content: '内容',
+    entities: '实体',
+  },
+  time: {
+    occurredAt: '发生时间',
+    updatedAt: '更新时间',
+    refreshedAt: '刷新时间',
+  },
+  meta: {
+    agent: 'Agent',
+    confidence: '置信度',
+    evidence: '佐证 {{count}}',
+  },
+  degradedBadge: '降级原文',
+  openRefFulltextAria: '查看降级原文全文 {{id}}',
+  listLoadFailed: '记忆列表加载失败，请稍后重试',
+  emptySearch: '未找到匹配的记忆条目',
+  emptyBank: '该库暂无记忆，可先在文档导入或通过 retain 写入',
+  qaTooltip: '问：{{question}}\n答：{{answer}}',
+  refTitle: '降级原文全文',
+  refDescription: 'AI 提取超时的原始内容整存于 content_refs，按需取回查看',
+  refSize: '（{{chars}} 字符 / 约 {{tokens}} tokens）',
+  refLoadFailed: '降级原文加载失败，请稍后重试',
+  refMeta: {
+    type: '类型 {{value}}',
+    source: '来源 {{value}}',
+  },
+};

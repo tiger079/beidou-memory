@@ -1,0 +1,157 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "has_more": false,
+    "items": [
+      {
+        "name": "link_build_runs",
+        "description": "链接层构造运行记录：每库每族一条，失败留痕",
+        "estimated_row_count": 24,
+        "size_bytes": 90112,
+        "column_count": 15
+      },
+      {
+        "name": "memory_links",
+        "description": "",
+        "estimated_row_count": 142492,
+        "size_bytes": 85000192,
+        "column_count": 15
+      },
+      {
+        "name": "contradiction_pairs",
+        "description": "L5 一致性巡检矛盾对：候选对经 LLM 判定为 contradiction 后落库，pending 等待人工裁决（keep_a/keep_b/dismissed），无序对唯一索引保证同对只上报一次",
+        "estimated_row_count": 4,
+        "size_bytes": 65536,
+        "column_count": 16
+      },
+      {
+        "name": "skill_events",
+        "description": "",
+        "estimated_row_count": 84,
+        "size_bytes": 131072,
+        "column_count": 9
+      },
+      {
+        "name": "skill_cards",
+        "description": "",
+        "estimated_row_count": 15,
+        "size_bytes": 122880,
+        "column_count": 19
+      },
+      {
+        "name": "content_refs",
+        "description": "",
+        "estimated_row_count": 4,
+        "size_bytes": 65536,
+        "column_count": 12
+      },
+      {
+        "name": "belief_events",
+        "description": "",
+        "estimated_row_count": 304,
+        "size_bytes": 311296,
+        "column_count": 14
+      },
+      {
+        "name": "usage_metrics",
+        "description": "",
+        "estimated_row_count": 4321,
+        "size_bytes": 1384448,
+        "column_count": 14
+      },
+      {
+        "name": "consolidation_runs",
+        "description": "",
+        "estimated_row_count": 19,
+        "size_bytes": 106496,
+        "column_count": 10
+      },
+      {
+        "name": "invalidated_memory_units",
+        "description": "",
+        "estimated_row_count": 397,
+        "size_bytes": 491520,
+        "column_count": 14
+      },
+      {
+        "name": "documents",
+        "description": "",
+        "estimated_row_count": 3,
+        "size_bytes": 65536,
+        "column_count": 12
+      },
+      {
+        "name": "retain_audit",
+        "description": "",
+        "estimated_row_count": 889,
+        "size_bytes": 966656,
+        "column_count": 11
+      },
+      {
+        "name": "relations",
+        "description": "",
+        "estimated_row_count": 12402,
+        "size_bytes": 5414912,
+        "column_count": 12
+      },
+      {
+        "name": "entities",
+        "description": "",
+        "estimated_row_count": 8976,
+        "size_bytes": 2326528,
+        "column_count": 8
+      },
+      {
+        "name": "mental_models",
+        "description": "",
+        "estimated_row_count": 9,
+        "size_bytes": 106496,
+        "column_count": 10
+      },
+      {
+        "name": "observations",
+        "description": "",
+        "estimated_row_count": 3588,
+        "size_bytes": 61931520,
+        "column_count": 16
+      },
+      {
+        "name": "experiences",
+        "description": "",
+        "estimated_row_count": 1430,
+        "size_bytes": 22888448,
+        "column_count": 15
+      },
+      {
+        "name": "world_facts",
+        "description": "",
+        "estimated_row_count": 10001,
+        "size_bytes": 155516928,
+        "column_count": 16
+      },
+      {
+        "name": "agents",
+        "description": "",
+        "estimated_row_count": 2,
+        "size_bytes": 49152,
+        "column_count": 15
+      },
+      {
+        "name": "banks",
+        "description": "",
+        "estimated_row_count": 3,
+        "size_bytes": 65536,
+        "column_count": 20
+      },
+      {
+        "name": "entity_merge_decisions",
+        "description": "实体合并人工裁决留痕：dismissed 否决出队 / merged 已合并含前像 / restored 已还原",
+        "estimated_row_count": 0,
+        "size_bytes": 0,
+        "column_count": 16
+      }
+    ],
+    "page_token": ""
+  }
+}

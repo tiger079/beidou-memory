@@ -1,0 +1,43 @@
+/* 六路召回融合面板：汇入小流的虚线流动与源头呼吸，全部由 .is-flowing 开关控制 */
+.recall-flow-path {
+  stroke-dasharray: 8 10;
+  stroke-dashoffset: 0;
+}
+
+.recall-source-dot {
+  opacity: 0.7;
+}
+
+.recall-fusion.is-flowing .recall-flow-path {
+  animation: recall-stream 2.6s linear infinite;
+}
+
+.recall-fusion.is-flowing .recall-source-dot {
+  animation: recall-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes recall-stream {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+
+@keyframes recall-dot {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recall-fusion.is-flowing .recall-flow-path,
+  .recall-fusion.is-flowing .recall-source-dot {
+    animation: none;
+  }
+}

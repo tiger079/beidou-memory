@@ -1,0 +1,43 @@
+export default {
+  title: '设置',
+  description: '界面版本与迁移期开关。老界面不删除，随时可以切回去。',
+  uiVersion: {
+    label: '界面版本',
+    hint: '切换立即生效并记住选择，不需要刷新页面。',
+    current: '当前',
+    v2Title: '新版',
+    v2Body: '默认。v2 迁移期间按阶段替换页面，未替换的页面仍复用现有实现。',
+    v1Title: '旧版（兼容用）',
+    v1Body: '当前线上界面，用于对比与回退。迁移期只修缺陷，不再加新功能。',
+    sourceQuery: '来自地址参数',
+    sourceStorage: '已保存的选择',
+    sourceDefault: '默认值',
+    persistHint: '选择保存在浏览器 localStorage（{{key}}）；带 ?ui=v1 的链接会一次性覆盖偏好。',
+  },
+  introReplay: {
+    title: '安装开场动画',
+    body: '重播安装入口的五幕开场。已初始化的部署进入后会落到部署体检，不会重复安装。',
+    action: '重播开场动画',
+  },
+  legacy: {
+    title: '回退入口',
+    body: '迁移期出现任何问题，都可以不找研发自己切回老界面：切回后功能与当前线上完全一致。',
+    byQuery: '在任意页面地址后追加该参数即可临时进入旧版。',
+    byPrefix: '旧版前缀入口；打开后自动切到旧版并落到同一页面。',
+  },
+  banner: {
+    title: '旧版界面（兼容）',
+    body: '你正在使用迁移前的界面，功能与线上一致。',
+    action: '切到新版',
+  },
+  backdrop: {
+    title: '背景星野画质',
+    hint: '装饰层按实际帧率自动调档，帧率回升后会自动升回去；只有真的掉到极低帧才会静止。',
+    qualityHigh: '高（全部效果）',
+    qualityLow: '低（已关连线、视差与颗粒）',
+    qualityStatic: '已静止（帧率过低）',
+    qualityMotionOff: '已静止（动效已关闭）',
+    sampling: '采样中',
+    withFps: '最近采样 {{fps}} fps',
+  },
+};

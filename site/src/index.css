@@ -1,0 +1,26 @@
+@import "./styles/toolkit/theme-layer.css";
+@import "./styles/toolkit/tailwind-theme.css";
+@import "./styles/toolkit/override.css";
+@import "./styles/toolkit/font-family.css";
+@import "tw-animate-css";
+@import "./styles/beidou-tokens.css";
+@import "./tailwind-theme.css";
+@config "../tailwind.config.ts";
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+    transition:
+      opacity 800ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 800ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      filter 800ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .section-reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}

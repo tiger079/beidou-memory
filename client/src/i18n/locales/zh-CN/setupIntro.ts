@@ -1,0 +1,20 @@
+export default {
+  checkingAria: '正在检查安装入口',
+  statusLoadFailed: '无法读取安装状态',
+  errorTitle: '无法打开安装入口',
+  retry: '重试',
+  prompt: '点击最亮的星，开始配置',
+  hint: 'Enter 开始，Esc 跳过',
+  srHint: '{{prompt}}。{{hint}}。',
+  skip: '跳过',
+  brand: '北斗',
+  stars: {
+    tianshu: '天枢',
+    tianxuan: '天璇',
+    tianji: '天玑',
+    tianquan: '天权',
+    yuheng: '玉衡',
+    kaiyang: '开阳',
+    yaoguang: '摇光',
+  },
+};

@@ -1,0 +1,26 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.skill_events (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  skill_id uuid NOT NULL,
+  event_type character varying(20) NOT NULL,
+  payload_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT skill_events_pkey PRIMARY KEY (id),
+  CONSTRAINT skill_events_skill_fkey FOREIGN KEY (skill_id) REFERENCES workspace_aadkzyogiuqfw.skill_cards(id),
+  CONSTRAINT skill_events_type_check CHECK (((event_type)::text = ANY ((ARRAY['created'::character varying, 'trial'::character varying, 'promoted'::character varying, 'archived'::character varying, 'rehabbed'::character varying, 'note'::character varying, 'thumbs_up'::character varying, 'thumbs_down'::character varying, 'revised'::character varying, 'restored'::character varying, 'extracted'::character varying, 'classified'::character varying, 'verified'::character varying, 'verify_failed'::character varying, 'candidate_rejected'::character varying, 'repaired'::character varying, 'retired'::character varying, 'superseded'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_skill_events_bank ON workspace_aadkzyogiuqfw.skill_events USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_skill_events_skill ON workspace_aadkzyogiuqfw.skill_events USING btree (skill_id) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_events.payload_json IS '@type { [key: string]: unknown }';
+

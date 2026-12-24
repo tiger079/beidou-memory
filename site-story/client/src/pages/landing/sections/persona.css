@@ -1,0 +1,25 @@
+/* 人设预设章：标签 chip 依次 pop 加载进角色卡，鲸鱼娘角色卡轻漂浮 */
+.persona-chip {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.persona-chips.is-loaded .persona-chip {
+  animation: bubble-pop var(--dur-slow) var(--ease-motion) both;
+}
+
+.persona-float {
+  animation: float-slow 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona-chip {
+    opacity: 1;
+    transform: none;
+  }
+
+  .persona-chips.is-loaded .persona-chip,
+  .persona-float {
+    animation: none;
+  }
+}

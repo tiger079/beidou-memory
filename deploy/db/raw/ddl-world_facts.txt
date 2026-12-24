@@ -1,0 +1,51 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.world_facts (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  content text NOT NULL,
+  source character varying(255) NOT NULL,
+  occurred_at timestamp(3) with time zone NULL,
+  entities jsonb NOT NULL DEFAULT '[]'::jsonb,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  embedding workspace_aadkzyogiuqfw.vector NULL,
+  bm25_terms text NULL,
+  ref_id uuid NULL,
+  entities_backfilled_at timestamp with time zone NULL,
+  date_precision character varying(10) NULL,
+  caused_by jsonb NOT NULL DEFAULT '[]'::jsonb,
+  occurred_end timestamp(3) with time zone NULL,
+  CONSTRAINT world_facts_pkey PRIMARY KEY (id),
+  CONSTRAINT world_facts_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT world_facts_ref_id_fkey FOREIGN KEY (ref_id) REFERENCES workspace_aadkzyogiuqfw.content_refs(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_bank ON workspace_aadkzyogiuqfw.world_facts USING btree (bank_id) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_occurred ON workspace_aadkzyogiuqfw.world_facts USING btree (bank_id, occurred_at) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_embedding ON workspace_aadkzyogiuqfw.world_facts USING hnsw (embedding workspace_aadkzyogiuqfw.vector_cosine_ops) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_bm25 ON workspace_aadkzyogiuqfw.world_facts USING gin (to_tsvector('simple'::regconfig, bm25_terms)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_entities_gin ON workspace_aadkzyogiuqfw.world_facts USING gin (entities) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_entities_backfill ON workspace_aadkzyogiuqfw.world_facts USING btree (id)  TABLESPACE pg_default WHERE (entities_backfilled_at IS NULL);
+CREATE INDEX IF NOT EXISTS idx_world_facts_bank_created ON workspace_aadkzyogiuqfw.world_facts USING btree (bank_id, _created_at) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_world_facts_occurred_end ON workspace_aadkzyogiuqfw.world_facts USING btree (bank_id, occurred_end)  TABLESPACE pg_default WHERE (occurred_end IS NOT NULL);
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.world_facts.occurred_end IS '跨期事件区间终点（v1.47.0）：NULL=单点事件；非空时与 occurred_at 构成闭区间，temporal 召回按区间与查询窗重叠判定';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.world_facts.entities IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.world_facts.embedding IS 'AI embedding：由 rds_ai.ai_embed 根据 content 生成；模型 Doubao-embedding-vision，1024 维。';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.world_facts.date_precision IS '日期粒度 day/month/year，NULL=未知不参与 recency 封顶';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.world_facts.caused_by IS '@type string[] 导致该事实的原因描述列表（AI 提取，优先复用原因事实原文），无因果为空数组';
+
+
+
+CREATE TRIGGER tg_world_facts_embedding 
+    BEFORE INSERT OR UPDATE OF content, entities, occurred_at ON workspace_aadkzyogiuqfw.world_facts 
+    FOR EACH ROW 
+EXECUTE FUNCTION fn_memory_refresh_embedding() 
+;

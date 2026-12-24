@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.selfhost.server.json",
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "@server/*": ["server/*"],
+      "@shared/*": ["shared/*"]
+    }
+  },
+  "include": ["server/**/*", "shared/**/*.ts"]
+}

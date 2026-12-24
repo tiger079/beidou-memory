@@ -1,0 +1,33 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.contradiction_pairs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  side_a_id uuid NOT NULL,
+  side_a_network character varying(20) NOT NULL,
+  side_b_id uuid NOT NULL,
+  side_b_network character varying(20) NOT NULL,
+  side_a_excerpt text NOT NULL,
+  side_b_excerpt text NOT NULL,
+  llm_reason text NULL,
+  status character varying(20) NOT NULL DEFAULT 'pending'::character varying,
+  resolved_by character varying(255) NULL,
+  resolved_at timestamp(3) with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT contradiction_pairs_pkey PRIMARY KEY (id),
+  CONSTRAINT contradiction_pairs_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id),
+  CONSTRAINT contradiction_pairs_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'keep_a'::character varying, 'keep_b'::character varying, 'dismissed'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_contradiction_pairs_unordered ON workspace_aadkzyogiuqfw.contradiction_pairs USING btree (bank_id, LEAST(side_a_id, side_b_id), GREATEST(side_a_id, side_b_id)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_contradiction_pairs_bank ON workspace_aadkzyogiuqfw.contradiction_pairs USING btree (bank_id) TABLESPACE pg_default;
+COMMENT ON TABLE workspace_aadkzyogiuqfw.contradiction_pairs IS 'L5 一致性巡检矛盾对：候选对经 LLM 判定为 contradiction 后落库，pending 等待人工裁决（keep_a/keep_b/dismissed），无序对唯一索引保证同对只上报一次';
+

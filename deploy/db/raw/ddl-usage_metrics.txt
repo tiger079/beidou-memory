@@ -1,0 +1,28 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.usage_metrics (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NULL,
+  phase character varying(40) NOT NULL,
+  plugin_key character varying(100) NULL,
+  call_count integer NOT NULL DEFAULT 1,
+  prompt_tokens integer NOT NULL DEFAULT 0,
+  completion_tokens integer NOT NULL DEFAULT 0,
+  duration_ms integer NOT NULL DEFAULT 0,
+  success boolean NOT NULL DEFAULT true,
+  detail text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT usage_metrics_pkey PRIMARY KEY (id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_usage_metrics_phase ON workspace_aadkzyogiuqfw.usage_metrics USING btree (phase) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_usage_metrics_created ON workspace_aadkzyogiuqfw.usage_metrics USING btree (_created_at) TABLESPACE pg_default;
+

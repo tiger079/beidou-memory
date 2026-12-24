@@ -1,0 +1,38 @@
+{
+  "id": "beidou_skill_merge_1",
+  "pluginKey": "@official-plugins/ai-text-to-json",
+  "pluginVersion": "1.0.26",
+  "name": "技能卡同名归并总结融合",
+  "description": "北斗技能卡同名归并时，将旧版技能卡与本次新上报内容融合成一份综合版本，保留双方经验的并集式综合，避免整体覆盖导致旧经验丢失。",
+  "icon": "https://lf3-static.bytednsdoc.com/obj/eden-cn/LMfspH/ljhwZthlaukjlkulzlp/miao/ai-text-to-json.svg",
+  "paramsSchema": {
+    "type": "object",
+    "properties": {
+      "input_text": {
+        "type": "string",
+        "description": "旧版技能卡JSON与新版技能卡JSON的对照文本"
+      }
+    },
+    "required": [
+      "input_text"
+    ]
+  },
+  "formValue": {
+    "prompt": "你是智能体技能卡的版本融合器。输入是同一技能的两个版本JSON：【旧版】（已在库中经过多次试验沉淀）与【新版】（本次上报）。请输出一份融合后的技能卡，规则：\n1. invocationGuide（调用指南，字符串）：综合两版描述，保留双方独有的触发条件与适用场景；两版矛盾时以新版为准并在指南中注明旧版差异。\n2. procedure（执行步骤，对象数组，成员 {step: string, detail?: string}）：合并两版步骤，语义重复的步骤只保留一条（保留描述更完整的一版）；保持可执行的操作顺序；不得凭空发明两版都没有的步骤。\n3. parameters（参数说明，对象数组，成员 {name: string, description?: string}）：按 name 取并集；同名参数描述冲突时以新版为准。\n4. examples（示例，字符串数组）：两版示例合并去重，最多保留8条，优先保留信息量大的。\n5. decisionGuidance（决策指引，对象 {preference: string[], antiPattern: string[]}）：preference 与 antiPattern 分别合并两版条目并去重；条目互相矛盾时保留新版条目。\n6. 融合是保留双方经验的并集式综合，不是简单选边；除明确矛盾外不得丢弃旧版任何独有信息；不得添加输入中不存在的知识。\n7. 严格输出 JSON：{\"merged\": {invocationGuide, procedure, parameters, examples, decisionGuidance}}，五个成员都必须输出（无内容时给空字符串/空数组/空对象成员）。\n\n以下是待融合的对照文本：\n{{input.input_text}}",
+    "jsonStructure": [
+      {
+        "name": "merged",
+        "paramType": "Object",
+        "paramDescription": "融合后的技能卡对象。成员：invocationGuide 字符串；procedure 数组，元素{step字符串,detail可选字符串}；parameters 数组，元素{name字符串,description可选字符串}；examples 字符串数组；decisionGuidance 对象{preference字符串数组,antiPattern字符串数组}。五个成员必须齐全，无内容给空值。"
+      }
+    ],
+    "modelID": "2015",
+    "modelParams": {
+      "maxTokens": 8192,
+      "temperature": 0
+    }
+  },
+  "createdAt": 1796653660412,
+  "updatedAt": 1796653660412,
+  "createdBy": 0
+}

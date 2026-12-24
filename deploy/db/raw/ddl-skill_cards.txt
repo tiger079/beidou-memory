@@ -1,0 +1,60 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.skill_cards (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  name character varying(255) NOT NULL,
+  invocation_guide text NULL,
+  procedure_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  parameters_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  examples_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  decision_guidance_json jsonb NULL,
+  eta real NOT NULL DEFAULT 0.5,
+  trials_attempted integer NOT NULL DEFAULT 0,
+  trials_passed integer NOT NULL DEFAULT 0,
+  status character varying(20) NOT NULL DEFAULT 'candidate'::character varying,
+  source_memory_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+  version integer NOT NULL DEFAULT 1,
+  last_used_at timestamp with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  content_history jsonb NOT NULL DEFAULT '[]'::jsonb,
+  trigger_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  context_json jsonb NULL,
+  io_json jsonb NULL,
+  preconditions_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  verification_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  evidence_json jsonb NULL,
+  invalidators_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  origin character varying(20) NOT NULL DEFAULT 'manual'::character varying,
+  provenance_json jsonb NULL,
+  superseded_by uuid NULL,
+  CONSTRAINT skill_cards_pkey PRIMARY KEY (id),
+  CONSTRAINT skill_cards_status_check CHECK (((status)::text = ANY ((ARRAY['candidate'::character varying, 'active'::character varying, 'archived'::character varying])::text[])))
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_skill_cards_bank ON workspace_aadkzyogiuqfw.skill_cards USING btree (bank_id) TABLESPACE pg_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_skill_cards_bank_lower_name ON workspace_aadkzyogiuqfw.skill_cards USING btree (bank_id, lower((name)::text)) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.verification_json IS '@type { type: string, content?: string }[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.trigger_json IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.source_memory_ids IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.provenance_json IS '@type { candidateId?: string, classifier?: { action: string, reason: string }, repairCount?: number, rediscovery?: number }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.procedure_json IS '@type { step: string, detail?: string }[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.preconditions_json IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.parameters_json IS '@type { name: string, description?: string }[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.origin IS 'manual=人工上报 auto=自动生成 repair=失败修复 merge=同名归并';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.io_json IS '@type { inputs?: { name: string, type?: string, required?: boolean }[], outputs?: { name: string, type?: string }[] }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.invalidators_json IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.examples_json IS '@type string[]';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.evidence_json IS '@type { memoryIds?: string[], episodeIds?: string[], toolWhitelist?: string[], support?: number, gain?: number }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.decision_guidance_json IS '@type { preference: string[], antiPattern: string[] }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.context_json IS '@type { project?: string, tools?: string[], env?: string, tags?: string[] }';
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.skill_cards.content_history IS '@type { version: number, invocationGuide?: string, procedure?: { step: string, detail?: string }[], parameters?: { name: string, description?: string }[], examples?: unknown[], decisionGuidance?: { preference: string[], antiPattern: string[] }, capturedAt: string, reason: string }[]';
+

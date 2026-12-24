@@ -1,0 +1,23 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.consolidation_runs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  candidates integer NOT NULL DEFAULT 0,
+  merged integer NOT NULL DEFAULT 0,
+  invalidated integer NOT NULL DEFAULT 0,
+  detail text NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  CONSTRAINT consolidation_runs_pkey PRIMARY KEY (id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_consolidation_runs_bank ON workspace_aadkzyogiuqfw.consolidation_runs USING btree (bank_id) TABLESPACE pg_default;
+

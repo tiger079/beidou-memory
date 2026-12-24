@@ -1,0 +1,30 @@
+CREATE  TABLE workspace_aadkzyogiuqfw.agents (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  agent_name character varying(100) NOT NULL,
+  agent_type character varying(50) NOT NULL,
+  bank_id uuid NOT NULL,
+  channel character varying(10) NOT NULL DEFAULT 'B'::character varying,
+  status character varying(20) NOT NULL DEFAULT 'pending'::character varying,
+  skepticism integer NOT NULL DEFAULT 50,
+  literalism integer NOT NULL DEFAULT 50,
+  empathy integer NOT NULL DEFAULT 50,
+  onboarded_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by workspace_aadkzyogiuqfw.user_profile NULL DEFAULT 
+CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL::workspace_aadkzyogiuqfw.user_profile
+    ELSE (concat('(', current_setting('app.user_id'::text, true), ')'))::workspace_aadkzyogiuqfw.user_profile
+END,
+  api_key_ref character varying(255) NULL,
+  CONSTRAINT agents_pkey PRIMARY KEY (id),
+  CONSTRAINT agents_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES workspace_aadkzyogiuqfw.banks(id)
+) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_agents_bank ON workspace_aadkzyogiuqfw.agents USING btree (bank_id) TABLESPACE pg_default;
+COMMENT ON COLUMN workspace_aadkzyogiuqfw.agents.api_key_ref IS '智能体持有的 OpenAPI Key 标识（登记用，非密钥本身）';
+

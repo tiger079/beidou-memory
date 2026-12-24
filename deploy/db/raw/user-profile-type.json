@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": [
+    {
+      "attname": "user_id",
+      "coltype": "character varying",
+      "typname": "user_profile",
+      "typtype": "c"
+    }
+  ]
+}

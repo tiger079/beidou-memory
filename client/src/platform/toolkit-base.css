@@ -1,0 +1,6 @@
+/**
+ * 基础样式出口（主线默认本地实现）。
+ *
+ * 默认引同源本地副本 `./local/toolkit-base.css`（主题层 / 主题变量 / 覆盖 / 字体），
+ */
+@import './local/toolkit-base.css';

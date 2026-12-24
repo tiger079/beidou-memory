@@ -1,0 +1,7 @@
+# 该目录是安装向导的落盘目录（宿主侧），通过 compose 挂载到容器 /app/config。
+#
+# 内容含密钥（runtime.env 的 SESSION_SECRET / LLM_API_KEY、一次性 setup-token），
+# 因此整目录忽略：根 .gitignore 是保护文件，无法在根上声明，用本文件达到同样效果。
+*
+!.gitignore
+!README.md

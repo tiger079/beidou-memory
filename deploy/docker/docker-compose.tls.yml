@@ -1,0 +1,59 @@
+# 可选叠加文件：给 docker-compose.yml 加一层 Caddy + TLS（**不替换主 compose**）
+#
+# 用法（完整步骤见 deploy/docker/README.md「HTTPS / 反向代理」）：
+#   1. 在 deploy/docker/.env 里设 COOKIE_SECURE=true、SITE_ADDRESS=<裸主机名或 IP>
+#      （SITE_ADDRESS 写 `203.0.113.10` 这种裸值，不要带 https://：它同时用作站点地址与
+#        Caddy 的 default_sni，带 scheme 的值不能当 SNI，用 IP 访问会握手失败）
+#      ⚠️ COOKIE_SECURE 必须与实际访问协议一致：开了 Secure 却让人走 http，
+#         浏览器会拒收会话 cookie，表现为「登录接口 200、随后仍然未登录」。
+#   2. docker compose -f deploy/docker/docker-compose.yml \
+#                     -f deploy/docker/docker-compose.tls.yml \
+#                     --env-file deploy/docker/.env up -d
+#   3. 浏览器打开 https://<域名或 IP>
+#
+# 设计约束（别在评审里再讨论一遍）：
+# 1. **只做三件事**：摘掉 app 的宿主端口、加 caddy、声明 caddy 的卷。不重写 app 的
+#    env_file / volumes / 健康检查——叠加文件里重写这些等于维护第二份主配置。
+# 2. **app 只 expose，不 publish**：宿主机只能经 80/443 进来。排障仍可在容器内直连：
+#    docker compose exec app curl -s localhost:3000/api/auth/me
+# 3. **这里不写 COOKIE_SECURE**：compose 的 environment 优先级高于 env_file，
+#    写死会盖掉 .env 与向导写入的 runtime.env（v1.60.0 踩过）。配错由体检
+#    「TLS 与 Cookie」组（tls-cookie）拦下，不靠模板兜。
+# 4. `ports: !reset []` 需要 Docker Compose **v2.24+**（!reset 标签 v2.20 引入）。
+#    老版本 compose 会报 unknown tag，那就退回「主 compose 把 APP_PORT 绑内网」：
+#    APP_PORT=127.0.0.1:8080
+# 5. caddy 只挂 Caddyfile 与 certs 两个只读目录，证书私钥不进镜像。
+
+services:
+  app:
+    # 摘掉主 compose 的 "${APP_PORT:-8080}:3000"，改为仅容器网络内可达
+    ports: !reset []
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - app
+    environment:
+      # Caddy 站点地址 + 无 SNI 时的兜底证书名（Caddyfile 的 default_sni 复用同一个值）。
+      # 必须写**裸主机名**：`memory.corp.internal` 或 `203.0.113.10`，不带 https://。
+      # 用 IP 访问（浏览器对 IP 不发 SNI）靠的就是它；细节见 README「HTTPS / 反向代理」§6。
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      # 只暴露 80/443；8080 不再对外（主 compose 的端口已被上面的 !reset 摘掉）
+      - "${TLS_HTTP_PORT:-80}:80"
+      - "${TLS_HTTPS_PORT:-443}:443"
+      # HTTP/3（可选，UDP 443 不通不影响 HTTPS）
+      - "${TLS_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # 企业/自签证书放这里；用 tls internal 时该目录可以为空
+      - ./certs:/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
