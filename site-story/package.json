@@ -3,7 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "scripts": {
+    "fonts": "node scripts/build-fonts.mjs",
+    "predev": "node scripts/build-fonts.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/build-fonts.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
     "@fontsource/zcool-kuaile": "^5.3.1",
@@ -29,6 +36,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "autoprefixer": "^10.4.21",
     "postcss-import": "^16.1.1",
+    "subset-font": "^2.10.0",
     "tailwindcss": "^4.1.13",
     "tw-animate-css": "^1.3.8",
     "typescript": "^5.9.2",

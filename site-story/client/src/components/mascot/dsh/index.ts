@@ -1,9 +1,11 @@
 import type { DshStateModule } from './types';
+import idleState from './state-idle';
 
 export const DSH_CANVAS: { width: number; height: number } = { width: 192, height: 208 };
 
 const STATE_LOADERS: Record<string, () => Promise<{ default: DshStateModule }>> = {
-  'idle': () => import('./state-idle'),
+  // 首屏吉祥物用 idle：静态引入，省掉一次动态 chunk 往返，首帧 PNG 才能与主包并行下载
+  'idle': () => Promise.resolve({ default: idleState }),
   'jumping': () => import('./state-jumping'),
   'waving': () => import('./state-waving'),
   'speaking': () => import('./state-speaking'),

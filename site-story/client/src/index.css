@@ -1,8 +1,4 @@
-@import "@fontsource/baloo-2/500.css";
-@import "@fontsource/baloo-2/600.css";
-@import "@fontsource/baloo-2/700.css";
-@import "@fontsource/baloo-2/800.css";
-@import "@fontsource/zcool-kuaile/400.css";
+@import "./assets/fonts-subset/fonts-subset.css";
 @import "./styles/toolkit/theme-layer.css";
 @import "./styles/toolkit/tailwind-theme.css";
 @import "./styles/toolkit/override.css";
@@ -10,7 +6,6 @@
 @import "tw-animate-css";
 @import "./tailwind-theme.css";
 @import "./typography.css";
-@import "./assets/fonts/fusion-pixel/Fusion-Pixel-12px-Proportional-Simplified-Chinese.css";
 
 @config "../../tailwind.config.ts";
 
