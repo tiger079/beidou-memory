@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/beidou-memory/story/favicon.png">
-  <link rel="preload" as="image" href="/beidou-memory/story/assets/idle_00-CXcMRrLP.png" fetchpriority="high">
+  <link rel="preload" as="image" href="/beidou-memory/story/assets/idle_00-CXcMRrLP.png" fetchpriority="high" media="not all">
   <title>北斗记忆 Beidou Memory · 给智能体一份会生长的长期记忆</title>
   <meta name="description" content="你的智能体不该每次都从零认识你。北斗记忆给它一份会生长的长期记忆：五层记忆、六路召回、技能卡、信念账本，一条命令自部署。" />
   <meta property="og:type" content="website" />
@@ -32,12 +32,15 @@
       }
       if (stored !== '0') {
         document.documentElement.classList.add('pixel-mode');
+        // 像素模式才预载首帧精灵；高清模式保持 media="not all"，不产生 dsh PNG 请求
+        var pre = document.querySelector('link[rel="preload"][as="image"]');
+        if (pre) pre.media = 'all';
       }
     })();
   </script>
   <script>window.__BASENAME__ = '/beidou-memory/story/';</script>
-  <script type="module" crossorigin src="/beidou-memory/story/assets/index-B6veLUIH.js"></script>
-  <link rel="stylesheet" crossorigin href="/beidou-memory/story/assets/index-Cr76KvNl.css">
+  <script type="module" crossorigin src="/beidou-memory/story/assets/index-tjFcq2tm.js"></script>
+  <link rel="stylesheet" crossorigin href="/beidou-memory/story/assets/index-BbnhIA9l.css">
 </head>
 
 <body>
