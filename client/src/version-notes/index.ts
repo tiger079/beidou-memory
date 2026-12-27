@@ -16,6 +16,18 @@ export interface VersionNote {
 export const VERSION_NOTES: VersionNote[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-26",
+    title: "常驻画布、窗口账本与可验证进化账本",
+    highlights: [
+      "新增常驻小画布：promote / rewrite / evict、引用校验、硬预算、operationId 幂等、按 revision 回滚",
+      "新增窗口小账本：set / append / replace、expectedVersion 版本 CAS（不符 409）、commandId 幂等回执与回滚",
+      "新增技能卡进化账本：预注册基线/候选快照与回滚阈值 → 确定性回放/消融裁决 → 接受或自动/手动回滚",
+      "红线保护：人工上报或 pinned 技能卡拒绝自动演进；控制台新增「常驻画布」「进化账本」两个库内视图",
+    ],
+    content: "## 亮点\n\n- 新增常驻小画布：promote / rewrite / evict、引用校验、硬预算、operationId 幂等、按 revision 回滚\n- 新增窗口小账本：set / append / replace、expectedVersion 版本 CAS（不符 409）、commandId 幂等回执与回滚\n- 新增技能卡进化账本：预注册基线/候选快照与回滚阈值 → 确定性回放/消融裁决 → 接受或自动/手动回滚\n- 红线保护：人工上报或 pinned 技能卡拒绝自动演进；控制台新增「常驻画布」「进化账本」两个库内视图",
+  },
+  {
+    version: "v1.95.0",
     date: "2026-12-18",
     title: "记忆抽取与召回质量优化，清理旧平台残留",
     highlights: [

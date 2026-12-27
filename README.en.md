@@ -69,7 +69,7 @@ cp deploy/docker/env.example deploy/docker/.env      # fill DB_PASSWORD etc. (se
 docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env pull app
 docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env up -d --no-build
 ```
-Image: `ghcr.io/tiger079/beidou-memory:latest` (version tag: `ghcr.io/tiger079/beidou-memory:1.95.0`).
+Image: `ghcr.io/tiger079/beidou-memory:latest` (version tag: `ghcr.io/tiger079/beidou-memory:1.96.0`).
 
 <details>
 <summary>Build from source (first build: 5–15 minutes)</summary>
@@ -179,6 +179,7 @@ One agent = one memory bank. There are only two ways to connect: **MCP (Streamab
 | 🔎 | **Six-way recall + RRF fusion + rerank** | Keyword / entity graph / temporal / vector (pgvector) / Chinese full-text BM25 / memory-link diffusion. Results go through reciprocal-rank fusion, optional LLM rerank, then dedupe, session diversity and token-budget trimming |
 | 🕸️ | **Memory links** | Four edge families: temporal, semantic, entity and causal. At recall time, expand one hop from top-scoring seeds (500 ms hard timeout; degrades to empty without slowing the main path) |
 | 🛠️ | **Skill cards (procedural memory)** | Turn “how to do it” into skill cards with a reliability score η, a three-state lifecycle (candidate → active → archived) and trial feedback — improving with use |
+| 🧭 | **Resident canvas and evolution ledger** | A hard-budget resident canvas per bank plus a per-window ledger (revision rollback, idempotency, CAS); skill-card changes are pre-registered, judged by deterministic replay / ablation, and accepted or auto-rolled back — manual and pinned cards are protected redlines |
 | 📒 | **Trustworthy governance** | Every write has an audit row; a belief ledger records who superseded whom and keeps pre-images; a contradiction check records issues instead of silently overwriting them, waiting for human arbitration; offline dedup and a retract archive allow one-click restore |
 | 🗣️ | **Speaker attribution** | Every memory can carry `speaker` (user / assistant / system / tool / external) + `context` + `tags`; recall can filter by speaker and tags |
 | 🔌 | **Native MCP endpoint** | Self-hosted builds include a Streamable HTTP MCP server (6 tools); any MCP-capable assistant connects with a one-line config change |
@@ -281,13 +282,14 @@ With neither source the two channels fail closed with **503** (the console is un
   ```
 
   A database that already holds data cannot be recreated — migrate the column by hand as described in [`deploy/db/README.md`](./deploy/db/README.md) ("embedding 维度与 HNSW 上限"). `EMBED_PROBE_ON_STARTUP=false` skips the probe temporarily (not recommended).
-- **How do I stop / upgrade / uninstall?** Stop with `docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env down` (add `-v` to drop the data volume too — **deletes all data**). Upgrade: point `BEIDOU_IMAGE` at the target version tag (e.g. `ghcr.io/tiger079/beidou-memory:1.95.0`) → `pull app` → `up -d --no-build`; for production, pin `BEIDOU_IMAGE` to a specific version instead of `latest`. Change the port via `APP_PORT` in `.env`.
+- **How do I stop / upgrade / uninstall?** Stop with `docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env down` (add `-v` to drop the data volume too — **deletes all data**). Upgrade: point `BEIDOU_IMAGE` at the target version tag (e.g. `ghcr.io/tiger079/beidou-memory:1.96.0`) → `pull app` → `up -d --no-build`; for production, pin `BEIDOU_IMAGE` to a specific version instead of `latest`. Change the port via `APP_PORT` in `.env`.
 - **Upgrade / backup / restore, TLS, non-443 ports?** See [`deploy/docker/README.md`](./deploy/docker/README.md) and [`docs/selfhost-release.md`](./docs/selfhost-release.md).
 
 ## Recent updates
 
 | Version | Date | Topic |
 |---|---|---|
+| v1.96.0 | 2026-12-26 | Always-on canvas, window ledger and verifiable evolution ledger (skill-card pre-registration → replay/ablation verdict → automatic rollback) |
 | v1.95.0 | 2026-12-18 | Memory extraction/recall quality improvements; legacy platform residue removed with a new residue gate |
 | v1.94.7 | 2026-12-16 | Let AI agents install and connect themselves (two machine-executable guides + copy-prompt entry) |
 | v1.94.0 | 2026-12-15 | Structured speaker attribution: speaker / context / tags |

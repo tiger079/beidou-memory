@@ -70,7 +70,7 @@ cp deploy/docker/env.example deploy/docker/.env      # 填 DB_PASSWORD 等必填
 docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env pull app
 docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env up -d --no-build
 ```
-镜像：`ghcr.io/tiger079/beidou-memory:latest`（版本 tag：`ghcr.io/tiger079/beidou-memory:1.95.0`）。
+镜像：`ghcr.io/tiger079/beidou-memory:latest`（版本 tag：`ghcr.io/tiger079/beidou-memory:1.96.0`）。
 
 <details>
 <summary>从源码构建（首次 5–15 分钟）</summary>
@@ -179,6 +179,7 @@ claude mcp add --transport http beidou http://<host>:8080/mcp/<agentId> \
 | 🔎 | **六路召回 + RRF 融合 + 重排** | 关键词 / 实体图 / 时序 / 向量（pgvector）/ 中文全文 BM25 / 记忆链接扩散，倒排名融合后可选大模型重排，最后去重、会话多样性、token 预算裁剪 |
 | 🕸️ | **记忆链接** | 时序、语义、实体、因果四族边；召回时从高分种子沿边扩一跳（500ms 硬超时，超时降级不拖慢主链路） |
 | 🛠️ | **技能卡（程序性记忆）** | 把「怎么做」沉淀成带可靠性评分 η、三态生命周期（候选 → 活跃 → 归档）和试验回报的技能卡，越用越准 |
+| 🧭 | **常驻画布与进化账本** | 每库一份硬预算常驻画布与每会话窗口小账本（版本回滚、幂等、CAS）；技能卡候选改动先预注册，经确定性回放 / 消融裁决后接受或自动回滚，人工卡与 pinned 属红线保护 |
 | 📒 | **可信治理** | 每条写入有审计行；信念账本逐条记账「谁取代谁」并保留前像；矛盾自检只记账不静默覆盖，等人裁决；离线去重与撤回存档可一键还原 |
 | 🗣️ | **说话人归属** | 每条记忆可带 `speaker`（user / assistant / system / tool / external）+ `context` + `tags`，召回可按说话人与标签过滤 |
 | 🔌 | **原生 MCP 端点** | 自部署形态自带 Streamable HTTP MCP server（6 个工具），任何支持 MCP 的助手改一行配置即可接入 |
@@ -281,13 +282,14 @@ flowchart LR
   ```
 
   已有数据的库不能重建，按 [`deploy/db/README.md`](./deploy/db/README.md)「embedding 维度与 HNSW 上限」手工改列。临时跳过探测可设 `EMBED_PROBE_ON_STARTUP=false`（不建议）。
-- **怎么停 / 升级 / 卸载？** `docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env down` 停掉（加 `-v` 连数据卷一起删，**会清空全部数据**）；升级：把 `BEIDOU_IMAGE` 换成目标版本 tag（如 `ghcr.io/tiger079/beidou-memory:1.95.0`）→ `pull app` → `up -d --no-build`；生产建议把 `BEIDOU_IMAGE` **固定到具体版本**而不是 `latest`。端口改 `.env` 的 `APP_PORT`。
+- **怎么停 / 升级 / 卸载？** `docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env down` 停掉（加 `-v` 连数据卷一起删，**会清空全部数据**）；升级：把 `BEIDOU_IMAGE` 换成目标版本 tag（如 `ghcr.io/tiger079/beidou-memory:1.96.0`）→ `pull app` → `up -d --no-build`；生产建议把 `BEIDOU_IMAGE` **固定到具体版本**而不是 `latest`。端口改 `.env` 的 `APP_PORT`。
 - **升级 / 备份 / 恢复、TLS、非 443 端口？** 见 [`deploy/docker/README.md`](./deploy/docker/README.md#备份与恢复) 与 [`docs/selfhost-release.md`](./docs/selfhost-release.md)。
 
 ## 最近更新
 
 | 版本 | 日期 | 主题 |
 |---|---|---|
+| v1.96.0 | 2026-12-26 | 常驻画布、窗口小账本与可验证进化账本（技能卡预注册 → 回放/消融裁决 → 自动回滚） |
 | v1.95.0 | 2026-12-18 | 记忆抽取与召回质量优化、清理旧平台残留并新增残留门禁 |
 | v1.94.7 | 2026-12-16 | 让 AI Agent 自己完成安装与接入（两份机器可执行指南 + 复制提示词入口） |
 | v1.94.0 | 2026-12-15 | 结构化说话人归属：speaker / context / tags |

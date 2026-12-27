@@ -26,6 +26,7 @@ import {
 } from './skill-lifecycle.config';
 import { sanitizeUtf8 } from './text-sanitize';
 import { SkillRepairService } from './skill-auto/skill-repair.service';
+import { EvolutionLedgerService } from './evolution-ledger.service';
 
 interface TransitionOutcome {
   to: SkillCardStatus;
@@ -41,6 +42,9 @@ export class SkillLifecycleService {
     /** 失败驱动 repair 旁路（repair 不依赖 lifecycle，方向安全） */
     @Optional()
     private readonly skillRepairService?: SkillRepairService,
+    /** 进化账本：trial 接受后检查已接受试验的回滚阈值（不依赖 lifecycle，方向安全） */
+    @Optional()
+    private readonly evolutionLedger?: EvolutionLedgerService,
   ) {}
 
   /**
@@ -187,6 +191,13 @@ export class SkillLifecycleService {
         cardStatus: transition !== null ? transition.to : this.coerceStatus(card.status),
       };
     });
+
+    // 可验证进化账本：已接受试验的回归阈值检查（独立事务、吞错不阻断上报）
+    if (result.status === 'accepted') {
+      await this.evolutionLedger
+        ?.maybeAutoRollback(bankId, skillCardId, result.eta)
+        .catch(() => undefined);
+    }
 
     // 失败驱动 repair 旁路：事务已提交，去重/预算/吞错都在 repair 内部
     if (outcome === 'fail' && result.status === 'accepted') {

@@ -58,7 +58,7 @@ export default function BeidouFooter() {
             <div className="flex flex-col gap-1.5 text-xs leading-5 text-bd-fg-muted md:text-right">
               <p>
                 开源企业级多智能体记忆层 ·{' '}
-                <span className="font-display">v1.95.0</span>
+                <span className="font-display">v1.96.0</span>
               </p>
               <p>MIT · 自部署 / 托管同源 · 作者 武子涵</p>
               <p>

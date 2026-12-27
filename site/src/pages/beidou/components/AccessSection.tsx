@@ -515,22 +515,17 @@ export default function AccessSection() {
                   <div className="flex flex-wrap items-baseline gap-2 text-sm">
                     <span className="text-bd-fg-muted">当前版本</span>
                     <span className="font-display text-bd-accent-soft">
-                      <Ticker value="v1.95.0" />
+                      <Ticker value="v1.96.0" />
                     </span>
                     <span className="text-bd-fg-muted">·</span>
                     <span className="font-display text-bd-fg-muted">
-                      2026-12-18
+                      2026-12-26
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-6 text-bd-fg-muted">
-                    中 /
-                    英双语覆盖控制台（全局总览 / 智能体 / 实体星座 / 接入 /
-                    治理）、安装向导（六步）与开场动画；向导第一步可切换中文 /
-                    English，选择写入{' '}
-                    <code className="inline-block whitespace-nowrap font-mono text-bd-accent-soft">
-                      localStorage['beidou-lang']
-                    </code>{' '}
-                    并持久化。
+                    新增常驻画布、窗口小账本与可验证进化账本：技能卡候选改动先预注册基线 /
+                    候选快照，经确定性回放与消融裁决后接受或自动回滚，人工卡与 pinned
+                    属红线保护；控制台新增「常驻画布」「进化账本」两个库内视图。
                   </p>
                 </div>
               </div>
@@ -547,7 +542,7 @@ export default function AccessSection() {
                   </code>
                   <code className="max-w-full rounded-full border border-bd-border bg-bd-veil-04 px-2.5 py-1 font-mono text-xs text-bd-accent-soft">
                     ghcr.io/tiger079/beidou-memory:<wbr />
-                    1.95.0
+                    1.96.0
                   </code>
                 </div>
                 <pre className="bd-panel-inset mt-4 overflow-x-auto rounded-xl p-4 font-mono text-xs leading-6 text-bd-fg-muted">
@@ -565,7 +560,7 @@ export default function AccessSection() {
                   四条命令：克隆并进入目录、复制 env 模板、拉取并启动；起容器前先填好{' '}
                   <code className="font-mono text-bd-fg">deploy/docker/.env</code>{' '}
                   里的 DB_PASSWORD 与 LLM_* 六个键（LLM_BASE_URL 要带 /v1，LLM_EMBED_DIMS 必须与模型一致）。需要固定版本时把 tag 换成{' '}
-                  <code className="font-mono text-bd-fg">1.95.0</code>。
+                  <code className="font-mono text-bd-fg">1.96.0</code>。
                 </p>
               </div>
             </div>

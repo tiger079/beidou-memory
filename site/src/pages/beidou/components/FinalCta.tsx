@@ -257,7 +257,7 @@ export default function FinalCta() {
                 </SequenceItem>
                 <SequenceItem className="mt-8 flex flex-col gap-2 border-t border-bd-border pt-5 text-xs leading-5 text-bd-fg-muted">
                   <span>
-                    <span className="font-display">v1.95.0</span> · 开源 MIT ·
+                    <span className="font-display">v1.96.0</span> · 开源 MIT ·
                     自部署 / 托管同源
                   </span>
                   <span>

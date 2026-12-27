@@ -1,11 +1,9 @@
 /**
  * 库视图 ↔ 路径的单一事实源（v3 定稿）。
  *
- * 库内一级视图统一走 `/banks/:bankId?view=<视图>`，视图 id 采用 v3 定稿的 16 项
- * （home / memories / mental-models / entities / skills / recall / reflect /
- * consolidation / contradictions / entity-merge / operations / documents / audit /
- * config / profile / danger）。老地址保留为「快捷入口」，命中后由
- * `LegacyBankRedirect` 以 replace 跳到新地址，旧书签不会 404。
+ * 库内一级视图统一走 `/banks/:bankId?view=<视图>`，视图 id 为 18 项
+ * （16 项 v3 定稿 + v1.96.0 的 canvas / evolution）。老地址保留为「快捷入口」，
+ * 命中后由 `LegacyBankRedirect` 以 replace 跳到新地址，旧书签不会 404。
  */
 export type BankView =
   | 'home'
@@ -13,11 +11,13 @@ export type BankView =
   | 'mental-models'
   | 'entities'
   | 'skills'
+  | 'canvas'
   | 'recall'
   | 'reflect'
   | 'consolidation'
   | 'contradictions'
   | 'entity-merge'
+  | 'evolution'
   | 'operations'
   | 'documents'
   | 'audit'
@@ -31,11 +31,13 @@ export const BANK_VIEWS: BankView[] = [
   'mental-models',
   'entities',
   'skills',
+  'canvas',
   'recall',
   'reflect',
   'consolidation',
   'contradictions',
   'entity-merge',
+  'evolution',
   'operations',
   'documents',
   'audit',
@@ -54,11 +56,13 @@ export const BANK_VIEW_PATHS: Record<BankView, string> = {
   'mental-models': '/mental-models',
   entities: '/bank-entities',
   skills: '/skill-cards',
+  canvas: '/canvas',
   recall: '/recall-debug',
   reflect: '/reflect',
   consolidation: '/consolidation',
   contradictions: '/contradictions',
   'entity-merge': '/entity-merge',
+  evolution: '/evolution',
   operations: '/bank-tasks',
   documents: '/documents',
   audit: '/bank-audit',

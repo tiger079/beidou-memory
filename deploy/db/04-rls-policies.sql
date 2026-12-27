@@ -171,3 +171,29 @@ CREATE POLICY "匿名写入埋点" ON public.api_call_logs AS PERMISSIVE FOR INS
 CREATE POLICY "service_role_bypass_policy" ON public.bank_snapshots AS PERMISSIVE FOR ALL TO service_role USING (true);
 CREATE POLICY "修改全部数据" ON public.bank_snapshots AS PERMISSIVE FOR ALL TO authenticated USING (true);
 CREATE POLICY "查看全部数据" ON public.bank_snapshots AS PERMISSIVE FOR SELECT TO authenticated USING (true);
+
+-- -----------------------------------------------------------------------------
+-- v1.96.0 新增表（004/005）的 RLS 与默认策略
+--   memory_canvas / memory_canvas_revisions / window_ledgers /
+--   window_ledger_revisions / evolution_trials
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.memory_canvas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.memory_canvas_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.window_ledgers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.window_ledger_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.evolution_trials ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "service_role_bypass_policy" ON public.memory_canvas AS PERMISSIVE FOR ALL TO service_role USING (true);
+CREATE POLICY "修改全部数据" ON public.memory_canvas AS PERMISSIVE FOR ALL TO authenticated USING (true);
+CREATE POLICY "查看全部数据" ON public.memory_canvas AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "service_role_bypass_policy" ON public.memory_canvas_revisions AS PERMISSIVE FOR ALL TO service_role USING (true);
+CREATE POLICY "修改全部数据" ON public.memory_canvas_revisions AS PERMISSIVE FOR ALL TO authenticated USING (true);
+CREATE POLICY "查看全部数据" ON public.memory_canvas_revisions AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "service_role_bypass_policy" ON public.window_ledgers AS PERMISSIVE FOR ALL TO service_role USING (true);
+CREATE POLICY "修改全部数据" ON public.window_ledgers AS PERMISSIVE FOR ALL TO authenticated USING (true);
+CREATE POLICY "查看全部数据" ON public.window_ledgers AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "service_role_bypass_policy" ON public.window_ledger_revisions AS PERMISSIVE FOR ALL TO service_role USING (true);
+CREATE POLICY "修改全部数据" ON public.window_ledger_revisions AS PERMISSIVE FOR ALL TO authenticated USING (true);
+CREATE POLICY "查看全部数据" ON public.window_ledger_revisions AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "service_role_bypass_policy" ON public.evolution_trials AS PERMISSIVE FOR ALL TO service_role USING (true);
+CREATE POLICY "修改全部数据" ON public.evolution_trials AS PERMISSIVE FOR ALL TO authenticated USING (true);
+CREATE POLICY "查看全部数据" ON public.evolution_trials AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);

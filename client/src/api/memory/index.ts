@@ -5,3 +5,5 @@ export * from './agents';
 export * from './console';
 export * from './overview';
 export * from './skill-candidates';
+export * from './canvas';
+export * from './evolution';

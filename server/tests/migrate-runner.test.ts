@@ -377,6 +377,34 @@ test('真实 001 迁移文件（注释含 CONCURRENTLY）：通过预检并可�
   );
 });
 
+test('真实 004/005 迁移文件（v1.96.0）：通过预检并可应用', async () => {
+  const names = [
+    '004-canvas-and-window-ledger.sql',
+    '005-evolution-ledger.sql',
+  ];
+  const contents: string[] = [];
+  for (const name of names) {
+    contents.push(
+      await readFile(join(process.cwd(), 'deploy/db/migrations', name), 'utf8'),
+    );
+  }
+  assert.equal(hasConcurrentStatement(contents[0]), false);
+  assert.equal(hasConcurrentStatement(contents[1]), false);
+  await withMigrationsDir(
+    [
+      { name: names[0], content: contents[0] },
+      { name: names[1], content: contents[1] },
+    ],
+    async (dir: string): Promise<void> => {
+      const { db, state } = fakeDb({ businessTable: true, historyTable: true });
+      const result = await runMigrations(inputOf(db, dir));
+      assert.equal(result.outcome, 'applied');
+      assert.deepEqual(state.inserts, ['004', '005']);
+      assert.equal(state.failures.length, 0);
+    },
+  );
+});
+
 test('预检词法：注释与字面量里的 CONCURRENTLY 不算语句', () => {
   assert.equal(
     hasConcurrentStatement('-- 不用 CONCURRENTLY\nselect 1;'),

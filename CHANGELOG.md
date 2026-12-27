@@ -3,6 +3,12 @@
 本项目的重要变更。版本号以 `shared/version.ts` 的 `APP_VERSION` 与 GitHub Releases 为准；
 更细的版本说明在控制台「系统 → 版本说明」（`/version-notes`）。
 
+## v1.96.0 — 2026-12-26
+
+- 新增常驻小画布与窗口小账本：promote / rewrite / evict、按 revision 回滚、operationId / commandId 幂等、版本 CAS
+- 新增可验证进化账本：技能卡预注册基线/候选快照 → 确定性回放与消融裁决 → 接受后自动/手动回滚，人工卡与 pinned 红线保护
+- 召回注入规范补充前缀缓存、不可信数据与硬预算要求
+
 ## v1.95.0 — 2026-12-18
 
 - 记忆抽取与召回质量优化

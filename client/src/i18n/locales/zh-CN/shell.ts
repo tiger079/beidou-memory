@@ -31,6 +31,8 @@ export default {
     documents: '文档导入',
     skills: '技能卡',
     skillCards: '技能卡',
+    canvas: '常驻画布',
+    evolution: '进化账本',
     consolidation: '巩固分诊',
     contradictions: '一致性巡检',
     entityMerge: '实体合并',

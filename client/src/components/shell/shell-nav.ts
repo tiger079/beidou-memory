@@ -1,6 +1,7 @@
 import {
   Activity,
   Award,
+  BookOpen,
   Boxes,
   Brain,
   BrainCircuit,
@@ -8,6 +9,7 @@ import {
   Database,
   FileClock,
   FileText,
+  FlaskConical,
   Gauge,
   GitMerge,
   Handshake,
@@ -111,6 +113,7 @@ export const BANK_GROUPS: ShellNavGroup[] = [
       { id: 'mental-models', labelKey: 'items.mentalModels', icon: BrainCircuit, view: 'mental-models' },
       { id: 'entities', labelKey: 'items.entitiesRelations', icon: Database, view: 'entities' },
       { id: 'skills', labelKey: 'items.skills', icon: Award, view: 'skills' },
+      { id: 'canvas', labelKey: 'items.canvas', icon: BookOpen, view: 'canvas' },
     ],
   },
   {
@@ -128,6 +131,7 @@ export const BANK_GROUPS: ShellNavGroup[] = [
       { id: 'consolidation', labelKey: 'items.consolidation', icon: Layers, view: 'consolidation' },
       { id: 'contradictions', labelKey: 'items.contradictions', icon: Scale, view: 'contradictions' },
       { id: 'entity-merge', labelKey: 'items.entityMerge', icon: GitMerge, view: 'entity-merge' },
+      { id: 'evolution', labelKey: 'items.evolution', icon: FlaskConical, view: 'evolution' },
     ],
   },
   {

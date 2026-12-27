@@ -31,6 +31,8 @@ export default {
     documents: 'Documents',
     skills: 'Skill cards',
     skillCards: 'Skill cards',
+    canvas: 'Always-on canvas',
+    evolution: 'Evolution ledger',
     consolidation: 'Consolidation',
     contradictions: 'Contradictions',
     entityMerge: 'Entity merge',

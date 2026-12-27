@@ -414,8 +414,8 @@ export default function DataSection() {
         <p className="pt-5 text-xs leading-5 text-bd-fg-muted">
           数据截至 <span className="font-display">2026-11-28</span> ·
           实测案例非全量统计 · 当前版本{' '}
-          <span className="font-display">v1.95.0</span>（
-          <span className="font-display">2026-12-18</span>）
+          <span className="font-display">v1.96.0</span>（
+          <span className="font-display">2026-12-26</span>）
         </p>
       </div>
     </SectionShell>

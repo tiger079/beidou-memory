@@ -117,6 +117,192 @@ export const fileAttachmentArray = customType<{
   },
 });
 
+export const evolutionTrials = pgTable("evolution_trials", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankId: uuid("bank_id").notNull(),
+  proposalId: varchar("proposal_id", { length: 128 }).notNull().default('manual'),
+  category: varchar("category", { length: 64 }).notNull().default('manual'),
+  targetType: varchar("target_type", { length: 32 }).notNull().default('skill_card'),
+  targetId: uuid("target_id").notNull(),
+  action: varchar("action", { length: 64 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default('registered'),
+  baselineHash: varchar("baseline_hash", { length: 64 }).notNull(),
+  candidateHash: varchar("candidate_hash", { length: 64 }).notNull(),
+  /**
+   * @type { [key: string]: unknown }
+   */
+  baselineSnapshot: jsonb("baseline_snapshot").notNull().default('{}'),
+  /**
+   * @type { [key: string]: unknown }
+   */
+  candidateSnapshot: jsonb("candidate_snapshot").notNull().default('{}'),
+  /**
+   * @type { [key: string]: unknown }
+   */
+  predictionJson: jsonb("prediction_json").notNull().default('{}'),
+  /**
+   * @type { maxEtaDrop?: number; minNewTrials?: number; minPassRate?: number; maxTokenIncrease?: number }
+   */
+  rollbackThresholdsJson: jsonb("rollback_thresholds_json").notNull().default('{}'),
+  /**
+   * @type { protectedRedline?: boolean; requiresReplayAcceptance?: boolean }
+   */
+  guardrailsJson: jsonb("guardrails_json").notNull().default('{}'),
+  /**
+   * @type { [key: string]: unknown }
+   */
+  measuredDeltaJson: jsonb("measured_delta_json").notNull().default('{}'),
+  /**
+   * @type string[]
+   */
+  decisionReasonsJson: jsonb("decision_reasons_json").notNull().default('[]'),
+  evaluatedAt: customTimestamptz("evaluated_at", { precision: 3 }),
+  // System field: Creation time (auto-filled, do not modify)
+  createdAt: customTimestamptz("_created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Creator (auto-filled, do not modify)
+  createdBy: userProfile("_created_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+  // System field: Update time (auto-filled, do not modify)
+  updatedAt: customTimestamptz("_updated_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Updater (auto-filled, do not modify)
+  updatedBy: userProfile("_updated_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+}, (table) => [
+  index("idx_evolution_trials_bank_status").on(table.bankId, table.status),
+  index("idx_evolution_trials_bank_target").on(table.bankId, table.targetId),
+  index("idx_evolution_trials_bank_created").on(table.bankId, table.createdAt),
+  foreignKey({
+    columns: [table.bankId],
+    foreignColumns: [banks.id],
+    name: "evolution_trials_bank_id_fkey",
+  }).onDelete("cascade"),
+]);
+
+export const windowLedgerRevisions = pgTable("window_ledger_revisions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankId: uuid("bank_id").notNull(),
+  windowKey: varchar("window_key", { length: 100 }).notNull(),
+  revision: integer("revision").notNull(),
+  mode: varchar("mode", { length: 16 }).notNull(),
+  section: varchar("section", { length: 255 }),
+  summary: text("summary"),
+  reason: varchar("reason", { length: 255 }),
+  previousContent: text("previous_content"),
+  content: text("content").notNull(),
+  commandId: varchar("command_id", { length: 128 }),
+  // System field: Creation time (auto-filled, do not modify)
+  createdAt: customTimestamptz("_created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Creator (auto-filled, do not modify)
+  createdBy: userProfile("_created_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+  // System field: Update time (auto-filled, do not modify)
+  updatedAt: customTimestamptz("_updated_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Updater (auto-filled, do not modify)
+  updatedBy: userProfile("_updated_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+}, (table) => [
+  uniqueIndex("uq_window_ledger_revisions_bank_window_revision").on(table.bankId, table.windowKey, table.revision),
+  uniqueIndex("uq_window_ledger_revisions_bank_window_command").on(table.bankId, table.windowKey, table.commandId),
+  index("idx_window_ledger_revisions_bank_window_created").on(table.bankId, table.windowKey, table.createdAt),
+  foreignKey({
+    columns: [table.bankId],
+    foreignColumns: [banks.id],
+    name: "window_ledger_revisions_bank_id_fkey",
+  }).onDelete("cascade"),
+]);
+
+export const windowLedgers = pgTable("window_ledgers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankId: uuid("bank_id").notNull(),
+  windowKey: varchar("window_key", { length: 100 }).notNull().default('default'),
+  content: text("content").notNull().default(''),
+  revision: integer("revision").notNull().default(1),
+  maxChars: integer("max_chars").notNull().default(8000),
+  // System field: Creation time (auto-filled, do not modify)
+  createdAt: customTimestamptz("_created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Creator (auto-filled, do not modify)
+  createdBy: userProfile("_created_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+  // System field: Update time (auto-filled, do not modify)
+  updatedAt: customTimestamptz("_updated_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Updater (auto-filled, do not modify)
+  updatedBy: userProfile("_updated_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+}, (table) => [
+  uniqueIndex("uq_window_ledgers_bank_window").on(table.bankId, table.windowKey),
+  foreignKey({
+    columns: [table.bankId],
+    foreignColumns: [banks.id],
+    name: "window_ledgers_bank_id_fkey",
+  }).onDelete("cascade"),
+]);
+
+export const memoryCanvasRevisions = pgTable("memory_canvas_revisions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankId: uuid("bank_id").notNull(),
+  revision: integer("revision").notNull(),
+  action: varchar("action", { length: 16 }).notNull(),
+  section: varchar("section", { length: 255 }),
+  previousText: text("previous_text"),
+  newText: text("new_text"),
+  content: text("content").notNull(),
+  reason: text("reason"),
+  sourceRef: varchar("source_ref", { length: 255 }),
+  /**
+   * @type string[]
+   */
+  refsJson: jsonb("refs_json").notNull().default('[]'),
+  /**
+   * @type string[]
+   */
+  unverifiedRefsJson: jsonb("unverified_refs_json").notNull().default('[]'),
+  operationId: varchar("operation_id", { length: 128 }),
+  // System field: Creation time (auto-filled, do not modify)
+  createdAt: customTimestamptz("_created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Creator (auto-filled, do not modify)
+  createdBy: userProfile("_created_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+  // System field: Update time (auto-filled, do not modify)
+  updatedAt: customTimestamptz("_updated_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Updater (auto-filled, do not modify)
+  updatedBy: userProfile("_updated_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+}, (table) => [
+  uniqueIndex("uq_memory_canvas_revisions_bank_revision").on(table.bankId, table.revision),
+  uniqueIndex("uq_memory_canvas_revisions_bank_operation").on(table.bankId, table.operationId),
+  index("idx_memory_canvas_revisions_bank_created").on(table.bankId, table.createdAt),
+  foreignKey({
+    columns: [table.bankId],
+    foreignColumns: [banks.id],
+    name: "memory_canvas_revisions_bank_id_fkey",
+  }).onDelete("cascade"),
+]);
+
+export const memoryCanvas = pgTable("memory_canvas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankId: uuid("bank_id").notNull().unique(),
+  content: text("content").notNull().default(''),
+  revision: integer("revision").notNull().default(1),
+  maxChars: integer("max_chars").notNull().default(16000),
+  // System field: Creation time (auto-filled, do not modify)
+  createdAt: customTimestamptz("_created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Creator (auto-filled, do not modify)
+  createdBy: userProfile("_created_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+  // System field: Update time (auto-filled, do not modify)
+  updatedAt: customTimestamptz("_updated_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  // System field: Updater (auto-filled, do not modify)
+  updatedBy: userProfile("_updated_by").default(sql`CASE
+    WHEN (current_setting('app.user_id'::text, true) = ''::text) THEN NULL`),
+}, (table) => [
+  uniqueIndex("uq_memory_canvas_bank").on(table.bankId),
+  foreignKey({
+    columns: [table.bankId],
+    foreignColumns: [banks.id],
+    name: "memory_canvas_bank_id_fkey",
+  }).onDelete("cascade"),
+]);
+
 export const bankSnapshots = pgTable("bank_snapshots", {
   id: uuid("id").primaryKey().defaultRandom(),
   bankId: uuid("bank_id").notNull(),
@@ -348,7 +534,7 @@ export const linkBuildRuns = pgTable("link_build_runs", {
   status: varchar("status", { length: 16 }).notNull().default('running'),
   error: text("error"),
   mode: varchar("mode", { length: 16 }).notNull().default('incremental'),
-  bankName: varchar("bank_name", { length: 255 }).notNull(),
+  bankName: varchar("bank_name", { length: 255 }).notNull().default(''),
   /**
    * @type { recallGraphEnabled: boolean; linkIncrementalOnRetain: boolean; linkSemanticThreshold: number | null }
    */
@@ -820,7 +1006,7 @@ export const mentalModels = pgTable("mental_models", {
   id: uuid("id").primaryKey().defaultRandom(),
   bankId: uuid("bank_id").notNull(),
   question: text("question").notNull(),
-  answer: text("answer").notNull(),
+  answer: text("answer").notNull().default(''),
   refreshedAt: customTimestamptz("refreshed_at", { precision: 3 }),
   /**
    * @type { answer: string; refreshedAt: string | null; capturedAt: string }[]
@@ -910,7 +1096,7 @@ export const experiences = pgTable("experiences", {
   id: uuid("id").primaryKey().defaultRandom(),
   bankId: uuid("bank_id").notNull(),
   content: text("content").notNull(),
-  agent: varchar("agent", { length: 255 }).notNull(),
+  agent: varchar("agent", { length: 255 }).notNull().default(''),
   taskId: varchar("task_id", { length: 255 }),
   occurredAt: customTimestamptz("occurred_at", { precision: 3 }),
   /**
@@ -1050,7 +1236,7 @@ export const agents = pgTable("agents", {
 export const banks = pgTable("banks", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull(),
-  background: text("background").notNull(),
+  background: text("background").notNull().default(''),
   skepticism: integer("skepticism").notNull().default(50),
   literalism: integer("literalism").notNull().default(50),
   empathy: integer("empathy").notNull().default(50),
@@ -1090,9 +1276,12 @@ export const contradictionPairsTable = contradictionPairs;
 export const documentsTable = documents;
 export const entitiesTable = entities;
 export const entityMergeDecisionsTable = entityMergeDecisions;
+export const evolutionTrialsTable = evolutionTrials;
 export const experiencesTable = experiences;
 export const invalidatedMemoryUnitsTable = invalidatedMemoryUnits;
 export const linkBuildRunsTable = linkBuildRuns;
+export const memoryCanvasTable = memoryCanvas;
+export const memoryCanvasRevisionsTable = memoryCanvasRevisions;
 export const memoryLinksTable = memoryLinks;
 export const mentalModelsTable = mentalModels;
 export const observationsTable = observations;
@@ -1103,4 +1292,6 @@ export const skillCardsTable = skillCards;
 export const skillEventsTable = skillEvents;
 export const taskEpisodesTable = taskEpisodes;
 export const usageMetricsTable = usageMetrics;
+export const windowLedgerRevisionsTable = windowLedgerRevisions;
+export const windowLedgersTable = windowLedgers;
 export const worldFactsTable = worldFacts;

@@ -1,7 +1,9 @@
 /**
- * 记忆库级联删除原语（v1.33.0）：schema 中含 bank_id 的 22 张表删除清单与顺序
+ * 记忆库级联删除原语（v1.33.0）：schema 中含 bank_id 的 27 张表删除清单与顺序
  * 在此单点维护（子表 → 智能体 → 库，按 FK 依赖序）。控制台删智能体与单测
  * 清理共用本原语，避免清单副本漂移（历史上已两次漏表：skill 系 6 张、link_build_runs）。
+ * v1.96.0 新增 5 张：memory_canvas / memory_canvas_revisions / window_ledgers /
+ * window_ledger_revisions / evolution_trials。
  */
 import { eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from '@server/database/database.provider';
@@ -16,8 +18,11 @@ import {
   entities,
   entityMergeDecisions,
   experiences,
+  evolutionTrials,
   invalidatedMemoryUnits,
   linkBuildRuns,
+  memoryCanvas,
+  memoryCanvasRevisions,
   mentalModels,
   memoryLinks,
   observations,
@@ -28,6 +33,8 @@ import {
   skillEvents,
   taskEpisodes,
   usageMetrics,
+  windowLedgerRevisions,
+  windowLedgers,
   worldFacts,
 } from '@server/database/schema';
 
@@ -71,6 +78,18 @@ export async function deleteBankCascade(
     await tx
       .delete(entityMergeDecisions)
       .where(eq(entityMergeDecisions.bankId, bankId));
+    // v1.96.0：常驻画布 / 窗口小账本 / 进化账本（均 FK 指向 banks）
+    await tx
+      .delete(memoryCanvasRevisions)
+      .where(eq(memoryCanvasRevisions.bankId, bankId));
+    await tx.delete(memoryCanvas).where(eq(memoryCanvas.bankId, bankId));
+    await tx
+      .delete(windowLedgerRevisions)
+      .where(eq(windowLedgerRevisions.bankId, bankId));
+    await tx.delete(windowLedgers).where(eq(windowLedgers.bankId, bankId));
+    await tx
+      .delete(evolutionTrials)
+      .where(eq(evolutionTrials.bankId, bankId));
     const agentCond = agentId ? eq(agents.id, agentId) : eq(agents.bankId, bankId);
     await tx.delete(agents).where(agentCond);
     await tx.delete(banks).where(eq(banks.id, bankId));

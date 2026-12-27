@@ -54,6 +54,7 @@ import { EpisodeIngestService } from './skill-auto/episode-ingest.service';
 import { SkillAutogenTriggerService } from './skill-auto/skill-autogen-trigger.service';
 import { SkillAutogenService } from './skill-auto/skill-autogen.service';
 import { SkillRepairService } from './skill-auto/skill-repair.service';
+import { EvolutionLedgerService } from './evolution-ledger.service';
 
 @Module({
   imports: [AiProvidersModule],
@@ -98,8 +99,9 @@ import { SkillRepairService } from './skill-auto/skill-repair.service';
     SkillAutogenTriggerService,
     SkillAutogenService,
     SkillRepairService,
+    EvolutionLedgerService,
   ],
   // BankImportService：危险区「按快照恢复」在 memory-console 侧调用
-  exports: [AiService, RetainService, ConsolidationService, MentalModelRefreshService, OfflineDedupService, SkillLifecycleService, ContradictionService, LinkIncrementalService, BanksService, BankImportService, RecallService, ReflectService, BankDispositionService, EpisodeIngestService, SkillAutogenService, SkillRepairService, SkillAutogenTriggerService, OpenApiAccessService, ApiCallLogWriter],
+  exports: [AiService, RetainService, ConsolidationService, MentalModelRefreshService, OfflineDedupService, SkillLifecycleService, ContradictionService, LinkIncrementalService, BanksService, BankImportService, RecallService, ReflectService, BankDispositionService, EpisodeIngestService, SkillAutogenService, SkillRepairService, SkillAutogenTriggerService, EvolutionLedgerService, OpenApiAccessService, ApiCallLogWriter],
 })
 export class MemoryModule {}

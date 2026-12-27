@@ -7,6 +7,10 @@ import { ApiKeysService } from './api-keys.service';
 import { AccessController } from './access.controller';
 import { BankEmbeddingService } from './bank-embedding.service';
 import { BankSnapshotService } from './bank-snapshot.service';
+import { CanvasController } from './canvas.controller';
+import { EvolutionController } from './evolution.controller';
+import { CanvasService } from './canvas.service';
+import { WindowLedgerService } from './window-ledger.service';
 import { ConsoleOpsController } from './console-ops.controller';
 import { OperationsController } from './operations.controller';
 import { OperationsService } from './operations.service';
@@ -42,6 +46,8 @@ import { SkillCandidatesConsoleService } from './skill-candidates.service';
     AccessController,
     OperationsController,
     ConsoleOpsController,
+    CanvasController,
+    EvolutionController,
   ],
   providers: [
     NetworksService,
@@ -67,6 +73,8 @@ import { SkillCandidatesConsoleService } from './skill-candidates.service';
     OperationsService,
     BankSnapshotService,
     BankEmbeddingService,
+    CanvasService,
+    WindowLedgerService,
   ],
   exports: [
     NetworksService,

@@ -11,7 +11,7 @@ import { AGENT_CHANNEL_LABEL_KEYS } from './agent-constants';
 const RETAIN_API_PATH = '/api/memory/retain';
 
 /** 口径版本号（“口径版本”前缀与英文措辞走 i18n 的 card.specVersion） */
-export const ACCESS_CARD_SPEC_VERSION = 'v1.94.0 · 2026-12-16';
+export const ACCESS_CARD_SPEC_VERSION = 'v1.96.0 · 2026-12-26';
 
 /**
  * 通道 D 的形态提示（v1.65.1 按构建形态分支）：

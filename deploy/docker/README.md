@@ -463,7 +463,7 @@ curl: (35) OpenSSL/3.0.3: error:0A000438:SSL routines::tlsv1 alert internal erro
 `Caddyfile` 全局块已默认带 `default_sni {$SITE_ADDRESS:localhost}`（v1.78.5），因此**只写对
 `SITE_ADDRESS` 就够了**，不必额外配置。两个必须遵守的点：
 
-1. `SITE_ADDRESS` 写**裸主机名**（`10.22.100.150` / `memory.corp.internal`）——它同时喂给
+1. `SITE_ADDRESS` 写**裸主机名**（`192.0.2.10` / `memory.corp.internal`）——它同时喂给
    `default_sni`，带 `https://` 的值不能当 SNI，会又回到握手失败。
 2. 浏览器里访问的 host **必须与 `SITE_ADDRESS` 一致**。不一致时 Caddy 可能不报 502，而是
    兜一个**空 200**（看似请求成功、响应体为空）——比 502 难查得多。
@@ -483,15 +483,15 @@ Caddy 的 http→https 跳转按**站点地址**（`SITE_ADDRESS`）拼 `Locatio
 443。所以宿主端口不是 443 时会丢端口（所有者实测）：
 
 ```
-$ curl -sI http://10.22.100.150/api/auth/me | grep -i location
-location: https://10.22.100.150/api/auth/me      ← 丢了 :18058
+$ curl -sI http://192.0.2.10/api/auth/me | grep -i location
+location: https://192.0.2.10/api/auth/me      ← 丢了 :18058
 ```
 
 生产用 `TLS_HTTPS_PORT=443`（缺省）时没有这个问题，**不要为了「端口好看」改它**。
 
 确实必须用别的端口（如测试机 18058）时：
 
-1. **千万不要把端口写进 `SITE_ADDRESS`**（`10.22.100.150:18058`）——同一个值还要喂
+1. **千万不要把端口写进 `SITE_ADDRESS`**（`192.0.2.10:18058`）——同一个值还要喂
    `default_sni`，而 SNI 只能是纯主机名，带上端口会让 `default_sni` 成为非法值，**又绕回握手
    失败**。两条修法不能叠加。
 2. 直接访问 `https://<host>:18058/...`，把 308 当成「这个端口还有 http 入口」的提示；或

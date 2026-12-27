@@ -2429,3 +2429,328 @@ export interface AuditChannelFilter {
   from: string | null;
   to: string | null;
 }
+
+/* ==========================================================================
+ * v1.96.0 常驻小画布 + 窗口小账本 + 可验证进化账本
+ * 借鉴 cortico-self-mem（SELF.md 画布 / 窗口账本 / 引用溯源）与
+ * cortico-self-evo（预注册账本 / 回放消融 / 自动回滚 / 红线保护）。
+ * ========================================================================== */
+
+/** 常驻画布修订动作（rollback 只由还原接口写入） */
+export const CANVAS_ACTIONS = ['promote', 'rewrite', 'evict', 'rollback'] as const;
+export type CanvasAction = (typeof CANVAS_ACTIONS)[number];
+export const isCanvasAction = (value: string): value is CanvasAction =>
+  (CANVAS_ACTIONS as readonly string[]).includes(value);
+export const CANVAS_ACTION_LABELS: Record<CanvasAction, string> = {
+  promote: '晋升',
+  rewrite: '改写',
+  evict: '退居冷库',
+  rollback: '版本还原',
+};
+
+/** 画布写入动作（不含 rollback） */
+export const CANVAS_PATCH_ACTIONS = ['promote', 'rewrite', 'evict'] as const;
+export type CanvasPatchAction = (typeof CANVAS_PATCH_ACTIONS)[number];
+export const isCanvasPatchAction = (value: string): value is CanvasPatchAction =>
+  (CANVAS_PATCH_ACTIONS as readonly string[]).includes(value);
+
+/** 单库常驻小画布视图（SELF 画布） */
+export interface CanvasView {
+  bankId: string;
+  content: string;
+  /** 当前内容版本；0 = 尚未写入过 */
+  revision: number;
+  usedChars: number;
+  maxChars: number;
+  updatedAt: string | null;
+}
+
+/** 画布修订记录（前像 + 快照，可按 revision 还原） */
+export interface CanvasRevisionItem {
+  id: string;
+  revision: number;
+  action: CanvasAction;
+  section: string | null;
+  previousText: string | null;
+  newText: string | null;
+  reason: string | null;
+  sourceRef: string | null;
+  refs: string[];
+  unverifiedRefs: string[];
+  operationId: string | null;
+  createdAt: string;
+}
+
+export interface CanvasHistoryResult {
+  items: CanvasRevisionItem[];
+  total: number;
+  maxChars: number;
+}
+
+/** POST /api/memory/canvas/patch 请求体 */
+export interface CanvasPatchReq {
+  bankId: string;
+  action: CanvasPatchAction;
+  /** 目标小节标题（promote 用；缺省追加到画布末尾） */
+  heading?: string;
+  /** rewrite / evict 的原文片段（必须唯一命中） */
+  oldText?: string;
+  /** promote / rewrite 的新文本 */
+  newText?: string;
+  reason?: string;
+  /** 引用来源（mem:<uuid> / skill:<uuid>）；未验证会带 [unverified:…] 徽标 */
+  sourceRef?: string;
+  /** evict 时保留的指针行 */
+  leavePointer?: string;
+  /** 幂等键；同一库重放返回原结果 */
+  operationId?: string;
+}
+
+export interface CanvasPatchResult {
+  action: CanvasAction;
+  revision: number;
+  usedChars: number;
+  maxChars: number;
+  remainingChars: number;
+  refs: string[];
+  unverifiedRefs: string[];
+  replayed: boolean;
+}
+
+export interface CanvasRollbackReq {
+  bankId: string;
+  revision: number;
+  reason?: string;
+}
+
+export interface CanvasRollbackResult {
+  revision: number;
+  rolledBackTo: number;
+  usedChars: number;
+  maxChars: number;
+}
+
+/** 窗口小账本修订模式（rollback 只由还原接口写入） */
+export const LEDGER_MODES = ['set', 'append', 'replace', 'rollback'] as const;
+export type LedgerMode = (typeof LEDGER_MODES)[number];
+export const isLedgerMode = (value: string): value is LedgerMode =>
+  (LEDGER_MODES as readonly string[]).includes(value);
+export const LEDGER_MODE_LABELS: Record<LedgerMode, string> = {
+  set: '覆盖小节',
+  append: '追加',
+  replace: '替换片段',
+  rollback: '版本还原',
+};
+export const LEDGER_PATCH_MODES = ['set', 'append', 'replace'] as const;
+export type LedgerPatchMode = (typeof LEDGER_PATCH_MODES)[number];
+export const isLedgerPatchMode = (value: string): value is LedgerPatchMode =>
+  (LEDGER_PATCH_MODES as readonly string[]).includes(value);
+
+/** 窗口小账本视图（windowKey 缺省 default） */
+export interface LedgerView {
+  bankId: string;
+  windowKey: string;
+  content: string;
+  revision: number;
+  usedChars: number;
+  maxChars: number;
+  updatedAt: string | null;
+}
+
+export interface LedgerListItem {
+  windowKey: string;
+  revision: number;
+  usedChars: number;
+  maxChars: number;
+  updatedAt: string | null;
+}
+
+export interface LedgerListResult {
+  items: LedgerListItem[];
+}
+
+export interface LedgerRevisionItem {
+  id: string;
+  revision: number;
+  mode: LedgerMode;
+  section: string | null;
+  summary: string | null;
+  reason: string | null;
+  commandId: string | null;
+  createdAt: string;
+}
+
+export interface LedgerHistoryResult {
+  items: LedgerRevisionItem[];
+  total: number;
+  maxChars: number;
+}
+
+/** POST /api/memory/ledger 请求体（set/append/replace 三种模式） */
+export interface LedgerPatchReq {
+  bankId: string;
+  windowKey?: string;
+  mode: LedgerPatchMode;
+  /** mode=set 的小节标题 */
+  section?: string;
+  /** mode=replace 的旧片段（空或 '*' = 整体覆盖） */
+  oldText?: string;
+  newText: string;
+  summary?: string;
+  reason?: string;
+  /** 乐观锁：必须等于当前 revision，否则 409 */
+  expectedVersion?: number;
+  /** 幂等键：同窗口重放返回原回执 */
+  commandId?: string;
+}
+
+export interface LedgerPatchResult {
+  bankId: string;
+  windowKey: string;
+  mode: LedgerPatchMode;
+  revision: number;
+  previousRevision: number;
+  content: string;
+  usedChars: number;
+  maxChars: number;
+  remainingChars: number;
+  changed: boolean;
+  replayed: boolean;
+}
+
+export interface LedgerRollbackReq {
+  bankId: string;
+  windowKey?: string;
+  revision: number;
+  reason?: string;
+}
+
+export interface LedgerRollbackResult {
+  bankId: string;
+  windowKey: string;
+  revision: number;
+  rolledBackTo: number;
+  content: string;
+  usedChars: number;
+  maxChars: number;
+}
+
+/** 技能卡进化试验状态 */
+export const EVOLUTION_TRIAL_STATUSES = [
+  'registered',
+  'accepted',
+  'rejected',
+  'rolled_back',
+] as const;
+export type EvolutionTrialStatus =
+  (typeof EVOLUTION_TRIAL_STATUSES)[number];
+export const isEvolutionTrialStatus = (
+  value: string,
+): value is EvolutionTrialStatus =>
+  (EVOLUTION_TRIAL_STATUSES as readonly string[]).includes(value);
+export const EVOLUTION_TRIAL_STATUS_LABELS: Record<
+  EvolutionTrialStatus,
+  string
+> = {
+  registered: '已预注册',
+  accepted: '已接受',
+  rejected: '已拒绝',
+  rolled_back: '已回滚',
+};
+
+/** 进化动作：退役卡片（archive）/ 还原历史内容版本（restore_version） */
+export const EVOLUTION_ACTIONS = ['archive', 'restore_version'] as const;
+export type EvolutionAction = (typeof EVOLUTION_ACTIONS)[number];
+export const isEvolutionAction = (
+  value: string,
+): value is EvolutionAction =>
+  (EVOLUTION_ACTIONS as readonly string[]).includes(value);
+export const EVOLUTION_ACTION_LABELS: Record<EvolutionAction, string> = {
+  archive: '退役卡片',
+  restore_version: '还原历史版本',
+};
+
+export interface EvolutionTrialView {
+  id: string;
+  bankId: string;
+  proposalId: string;
+  category: string;
+  targetType: 'skill_card';
+  targetId: string;
+  /** 关联技能卡名称（仅列表/详情回显；卡被删后为 null） */
+  targetName: string | null;
+  action: EvolutionAction;
+  status: EvolutionTrialStatus;
+  baselineHash: string;
+  candidateHash: string;
+  baselineSnapshot: Record<string, unknown>;
+  candidateSnapshot: Record<string, unknown>;
+  prediction: Record<string, unknown>;
+  rollbackThresholds: Record<string, unknown>;
+  guardrails: Record<string, unknown>;
+  measuredDelta: Record<string, unknown>;
+  decisionReasons: string[];
+  evaluatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EvolutionTrialListResult extends PageResult<EvolutionTrialView> {}
+
+export interface EvolutionRollbackThresholds {
+  maxEtaDrop?: number;
+  minNewTrials?: number;
+  minPassRate?: number;
+  maxTokenIncrease?: number;
+}
+
+export interface EvolutionRegisterReq {
+  bankId: string;
+  /** 目标技能卡 id */
+  targetId: string;
+  action: EvolutionAction;
+  /** action=restore_version 时必填：要还原到的 contentHistory 版本号 */
+  version?: number;
+  proposalId?: string;
+  category?: string;
+  /** 可证伪预测（如 minTrials / maxEta / minTokenReductionPct） */
+  prediction?: Record<string, unknown>;
+  rollbackThresholds?: EvolutionRollbackThresholds;
+}
+
+export interface EvolutionEvaluateReq {
+  bankId: string;
+}
+
+export interface EvolutionRollbackReq {
+  bankId: string;
+  reason?: string;
+}
+
+export interface EvolutionAblationCard {
+  skillCardId: string;
+  name: string;
+  status: SkillCardStatus;
+  origin: SkillCardOrigin;
+  eta: number;
+  trialsAttempted: number;
+  trialsPassed: number;
+  estTokens: number;
+  salvageHits: number;
+  salvagePer1kTok: number;
+  protectedRedline: boolean;
+  verdict: 'keep' | 'retire_candidate' | 'protected_redline';
+  verdictReason: string;
+}
+
+export interface EvolutionAblationReport {
+  bankId: string;
+  generatedAt: string;
+  cards: EvolutionAblationCard[];
+  totals: {
+    cards: number;
+    retireCandidates: number;
+    protectedCards: number;
+    estTokens: number;
+  };
+}

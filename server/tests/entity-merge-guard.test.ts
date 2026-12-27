@@ -14,12 +14,12 @@ import {
  */
 
 test('单侧厂商词 + 泛核心词不得归并', () => {
-  assert.equal(diffIsDecorative('核心交换机', 'Cisco核心10.253.30.6'), false);
+  assert.equal(diffIsDecorative('核心交换机', 'Cisco核心10.0.0.6'), false);
   assert.equal(
-    diffIsDecorative('核心交换机', 'Cisco核心交换机10.253.30.6'),
+    diffIsDecorative('核心交换机', 'Cisco核心交换机10.0.0.6'),
     false,
   );
-  assert.equal(diffIsDecorative('核心交换机', '核心交换机10.253.30.6'), false);
+  assert.equal(diffIsDecorative('核心交换机', '核心交换机10.0.0.6'), false);
 });
 
 test('泛核心词形态不得归并（主墙/备墙/主备）', () => {
@@ -48,7 +48,7 @@ test('大小写与标点变体仍视为同一实体', () => {
 test('两个归并入口与终判同源', () => {
   assert.equal(canMergeIntoExisting('USG6565F', '华为USG6565F'), true);
   assert.equal(
-    canClusterNewNames('核心交换机', 'Cisco核心10.253.30.6'),
+    canClusterNewNames('核心交换机', 'Cisco核心10.0.0.6'),
     false,
   );
 });

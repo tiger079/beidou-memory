@@ -1,6 +1,6 @@
 {
   "name": "beidou-memory",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "description": "北斗 / BEIDOU —— 智能体长期记忆系统：四张记忆网络表 + retain / recall / reflect + 技能卡，自带控制台与 MCP 通道",
   "license": "SEE LICENSE IN LICENSE",
   "author": "tiger079",

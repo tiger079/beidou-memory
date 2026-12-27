@@ -973,3 +973,125 @@ CREATE INDEX IF NOT EXISTS idx_bank_snapshots_bank ON public.bank_snapshots USIN
 COMMENT ON COLUMN public.api_keys.key_hash IS 'API Key 的 sha256；明文只在签发响应中返回一次';
 COMMENT ON COLUMN public.api_call_logs.detail IS '调用摘要（不记正文与密钥）';
 COMMENT ON COLUMN public.bank_snapshots.payload IS '@type { bank: object; networks: object[]; skills: object[] } 快照内容';
+
+-- ---------------------------------------------------------------------------
+-- v1.96.0 新增表（004-canvas-and-window-ledger.sql / 005-evolution-ledger.sql）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.memory_canvas (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  content text NOT NULL DEFAULT ''::text,
+  revision integer NOT NULL DEFAULT 1,
+  max_chars integer NOT NULL DEFAULT 16000,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by public.user_profile NULL,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by public.user_profile NULL,
+  CONSTRAINT memory_canvas_pkey PRIMARY KEY (id),
+  CONSTRAINT memory_canvas_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES public.banks(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_memory_canvas_bank ON public.memory_canvas USING btree (bank_id);
+CREATE TABLE IF NOT EXISTS public.memory_canvas_revisions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  revision integer NOT NULL,
+  action character varying(16) NOT NULL,
+  section character varying(255) NULL,
+  previous_text text NULL,
+  new_text text NULL,
+  content text NOT NULL,
+  reason text NULL,
+  source_ref character varying(255) NULL,
+  refs_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  unverified_refs_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  operation_id character varying(128) NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by public.user_profile NULL,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by public.user_profile NULL,
+  CONSTRAINT memory_canvas_revisions_pkey PRIMARY KEY (id),
+  CONSTRAINT memory_canvas_revisions_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES public.banks(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_memory_canvas_revisions_bank_revision ON public.memory_canvas_revisions USING btree (bank_id, revision);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_memory_canvas_revisions_bank_operation ON public.memory_canvas_revisions USING btree (bank_id, operation_id);
+CREATE INDEX IF NOT EXISTS idx_memory_canvas_revisions_bank_created ON public.memory_canvas_revisions USING btree (bank_id, _created_at DESC);
+CREATE TABLE IF NOT EXISTS public.window_ledgers (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  window_key character varying(100) NOT NULL DEFAULT 'default'::character varying,
+  content text NOT NULL DEFAULT ''::text,
+  revision integer NOT NULL DEFAULT 1,
+  max_chars integer NOT NULL DEFAULT 8000,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by public.user_profile NULL,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by public.user_profile NULL,
+  CONSTRAINT window_ledgers_pkey PRIMARY KEY (id),
+  CONSTRAINT window_ledgers_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES public.banks(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_window_ledgers_bank_window ON public.window_ledgers USING btree (bank_id, window_key);
+CREATE TABLE IF NOT EXISTS public.window_ledger_revisions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  window_key character varying(100) NOT NULL,
+  revision integer NOT NULL,
+  mode character varying(16) NOT NULL,
+  section character varying(255) NULL,
+  summary text NULL,
+  reason character varying(255) NULL,
+  previous_content text NULL,
+  content text NOT NULL,
+  command_id character varying(128) NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by public.user_profile NULL,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by public.user_profile NULL,
+  CONSTRAINT window_ledger_revisions_pkey PRIMARY KEY (id),
+  CONSTRAINT window_ledger_revisions_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES public.banks(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_window_ledger_revisions_bank_window_revision ON public.window_ledger_revisions USING btree (bank_id, window_key, revision);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_window_ledger_revisions_bank_window_command ON public.window_ledger_revisions USING btree (bank_id, window_key, command_id);
+CREATE INDEX IF NOT EXISTS idx_window_ledger_revisions_bank_window_created ON public.window_ledger_revisions USING btree (bank_id, window_key, _created_at DESC);
+CREATE TABLE IF NOT EXISTS public.evolution_trials (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  bank_id uuid NOT NULL,
+  proposal_id character varying(128) NOT NULL DEFAULT 'manual'::character varying,
+  category character varying(64) NOT NULL DEFAULT 'manual'::character varying,
+  target_type character varying(32) NOT NULL DEFAULT 'skill_card'::character varying,
+  target_id uuid NOT NULL,
+  action character varying(64) NOT NULL,
+  status character varying(20) NOT NULL DEFAULT 'registered'::character varying,
+  baseline_hash character varying(64) NOT NULL,
+  candidate_hash character varying(64) NOT NULL,
+  baseline_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
+  candidate_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
+  prediction_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  rollback_thresholds_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  guardrails_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  measured_delta_json jsonb NOT NULL DEFAULT '{}'::jsonb,
+  decision_reasons_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+  evaluated_at timestamp(3) with time zone NULL,
+  _created_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _created_by public.user_profile NULL,
+  _updated_at timestamp(3) with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  _updated_by public.user_profile NULL,
+  CONSTRAINT evolution_trials_pkey PRIMARY KEY (id),
+  CONSTRAINT evolution_trials_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES public.banks(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_evolution_trials_bank_status ON public.evolution_trials USING btree (bank_id, status);
+CREATE INDEX IF NOT EXISTS idx_evolution_trials_bank_target ON public.evolution_trials USING btree (bank_id, target_id);
+CREATE INDEX IF NOT EXISTS idx_evolution_trials_bank_created ON public.evolution_trials USING btree (bank_id, _created_at DESC);
+COMMENT ON TABLE public.memory_canvas IS '每库一份常驻小画布（SELF 画布）：Agent 主动 promote/rewrite/evict 的长期常驻上下文，带硬字符预算';
+COMMENT ON TABLE public.memory_canvas_revisions IS '常驻画布修订留痕：每次 promote/rewrite/evict/rollback 的完整快照与前像，可按 revision 还原';
+COMMENT ON COLUMN public.memory_canvas_revisions.refs_json IS '@type string[]';
+COMMENT ON COLUMN public.memory_canvas_revisions.unverified_refs_json IS '@type string[]';
+COMMENT ON TABLE public.window_ledgers IS '窗口小账本：按 window_key 保存当前窗口的进度/结论/避坑点，带硬字符预算与版本 CAS';
+COMMENT ON TABLE public.window_ledger_revisions IS '窗口小账本修订留痕：command_id 幂等回执 + 前后快照，可按 revision 还原';
+COMMENT ON TABLE public.evolution_trials IS '可验证自我进化账本：预注册（基线/候选快照、预测、回滚阈值、红线保护）→ 回放/消融裁决 → 接受或回滚';
+COMMENT ON COLUMN public.evolution_trials.baseline_snapshot IS '@type { [key: string]: unknown }';
+COMMENT ON COLUMN public.evolution_trials.candidate_snapshot IS '@type { [key: string]: unknown }';
+COMMENT ON COLUMN public.evolution_trials.prediction_json IS '@type { [key: string]: unknown }';
+COMMENT ON COLUMN public.evolution_trials.rollback_thresholds_json IS '@type { maxEtaDrop?: number; minNewTrials?: number; minPassRate?: number; maxTokenIncrease?: number }';
+COMMENT ON COLUMN public.evolution_trials.guardrails_json IS '@type { protectedRedline?: boolean; requiresReplayAcceptance?: boolean }';
+COMMENT ON COLUMN public.evolution_trials.measured_delta_json IS '@type { [key: string]: unknown }';
+COMMENT ON COLUMN public.evolution_trials.decision_reasons_json IS '@type string[]';
